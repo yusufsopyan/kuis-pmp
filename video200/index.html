@@ -1265,7 +1265,7 @@ async function tryCode(code){
  if(!/^[A-Z2-9]{5}$/.test(code))return er(x().noCode);
  let d;try{d=await api("GET","rooms/"+code)}catch(e){return er(x().net)}
  if(!d||!d.meta)return er(x().noRoom);
- if(d.meta.quiz!==K){const o=(window.KUIS_LIST||[]).find(q=>q.key===d.meta.quiz);if(o){location.href=`../${o.dir}/#${code}`;return}return er(x().other)}
+ if(d.meta.quiz!==K){const o=/^pmp-kuis-([a-z0-9]+)-v\d+$/.exec(d.meta.quiz);if(o){location.href=`../${o[1]}/#${code}`;return}return er(x().other)}
  const ses=mem.get("kuis-pid-"+code,sessionStorage);if(ses&&d.players?.[ses]?.info)return enter(code,ses,d);
  if(mem.get("kuis-host-"+code)==="1"&&!mem.get("kuis-pid-"+code))return enter(code,null,d);
  const off=await clock(rnd(8)),old=mem.get("kuis-pid-"+code),op=old&&d.players?.[old]?.info,late=d.start&&Date.now()+off>=d.start;
