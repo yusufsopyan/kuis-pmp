@@ -1,2 +1,2 @@
 window.KUIS_DB="https://kuis-pmp-5657e-default-rtdb.asia-southeast1.firebasedatabase.app";
-window.KUIS_LIST=[{"key": "pmp-kuis-miniexam3-v1", "dir": "miniexam3", "title": "Mini Exam 3", "n": 10, "mins": 13}];
+window.KUIS_LIST=[{"key": "pmp-kuis-miniexam1-v1", "dir": "miniexam1", "title": "Mini Exam 1", "n": 10, "mins": 13}, {"key": "pmp-kuis-miniexam2-v1", "dir": "miniexam2", "title": "Mini Exam 2", "n": 10, "mins": 13}, {"key": "pmp-kuis-miniexam3-v1", "dir": "miniexam3", "title": "Mini Exam 3", "n": 10, "mins": 13}, {"key": "pmp-kuis-miniexam4-v1", "dir": "miniexam4", "title": "Mini Exam 4", "n": 10, "mins": 13}, {"key": "pmp-kuis-situasional10-v1", "dir": "situasional10", "title": "Kuis PMP Situasional: Tindakan Paling Tepat", "n": 10, "mins": 13}];

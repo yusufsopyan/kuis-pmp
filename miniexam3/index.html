@@ -232,10 +232,14 @@ mark{background:var(--y);color:#111;padding:0 1px;cursor:pointer}
 #lane .av.mine{z-index:2;filter:drop-shadow(0 0 3px #ffe14d) drop-shadow(0 0 2px #ffe14d)}
 #tbarx{height:6px;background:#0b2a2c}#tbarx i{display:block;height:100%;background:var(--y);transform-origin:0 50%}
 #tbarx.low i{background:#ff6b5e}
-body.test #menuB,body.test #flg,body.test #prev,body.test #navB,body.test #tRun,body.test #tBrk,body.test #tStart{display:none}
+body.test #menuB,body.test #prev,body.test:not(.auto) #navB,body.test #tRun,body.test #tStart{display:none}
 body.test .ft{justify-content:center}
 body.test #next{background:var(--y);color:#111;font-weight:800;font-size:18px;min-height:48px;padding:6px 34px;border-radius:8px}
 body.test #next:disabled{background:rgba(255,255,255,.22);color:#fff;opacity:1}
+#tBrk[data-q="1"]{background:var(--y);color:#111;font-weight:800}
+.grid .a.f,.grid .f{border-color:#c0261c}
+.dur{display:flex;flex-wrap:wrap;gap:0 28px}.ms{display:flex;align-items:center;gap:8px;font-weight:700}#tm .ms input{width:92px;text-align:center;padding:8px 6px}
+#tm .qn .fl{position:relative}#tm .qn .fl::after{content:"⚑";position:absolute;top:-8px;right:-3px;color:var(--y);font-size:18px}
 .lockmsg{display:inline-flex;gap:8px;align-items:center;margin-top:16px;padding:8px 14px;border-radius:8px;background:var(--hd);color:#fff;font-weight:700}
 /* menunggu, ranking */
 .lanes{display:grid;gap:8px}
@@ -323,6 +327,7 @@ body.test #next:disabled{background:rgba(255,255,255,.22);color:#fff;opacity:1}
 @keyframes flip{from{transform:perspective(1200px) rotateY(-14deg);opacity:0}to{transform:none}}
 @keyframes grow{from{width:0}}
 @keyframes pulse{to{opacity:.45}}
+#brk{background:#0f3639}
 @media(prefers-reduced-motion:no-preference){.opt{transition:background-color .12s,border-color .12s}}
 </style>
 </head>
@@ -335,7 +340,7 @@ body.test #next:disabled{background:rgba(255,255,255,.22);color:#fff;opacity:1}
    <span class="qchip" id="tQ" title=""></span>
    <button class="go" id="tStart" hidden></button>
    <button class="ib" id="tRun"></button>
-   <button class="ib" id="tBrk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg></button>
+   <button class="ib" id="tBrk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg><span></span></button>
    <div class="tt" id="tt" role="timer"><b id="tMin"></b><span id="tUnit">menit</span></div>
   </div>
  </header>
@@ -453,7 +458,7 @@ const u=()=>U[S.lang];
 const F=(q,f)=>S.lang==="en"&&q.en&&q.en[f]!=null?q.en[f]:q[f];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inT=()=>R&&R.play;
-const save=()=>{if(inT())return;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(inT())return mem.set("kuis-s-"+R.pid,JSON.stringify(S));try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const isOk=(q,c)=>q.dd?q.a.every((x,i)=>c[i]===x):c.length===q.a.length&&q.a.every(x=>c.includes(x));
@@ -537,6 +542,7 @@ function ui(){
  $("tBrk").title=u().brk;$("tBrk").setAttribute("aria-label",u().brk);$("tStart").textContent=u().start;
 }
 function render(){
+ if(inT()&&R.i<0)return revV();
  ui();
  $("brk").hidden=!(S.bk>0);
  const ls=list();
@@ -575,13 +581,13 @@ function render(){
  ${allDone&&i===ls.length-1?`<p class="hint">${u().allDone}</p>`:""}`;
  $("pos").textContent=`${i+1} ${u().of} ${ls.length}`;
  $("prev").disabled=i===0;$("next").disabled=i===ls.length-1;
- if(inT()){$("pos").textContent=`${R.i+1} ${u().of} ${NQ}`;$("next").textContent=R.locked?x().locked:x().lock;$("next").disabled=R.locked||!ansOf(q)}
+ if(inT()){$("pos").textContent=`${R.i+1} ${u().of} ${NQ}`;const a=ansOf(q),w=me();$("next").textContent=R.locked?x().locked:a?(!sync()&&w.seen.has(R.i)?x().ret:x().lock):!sync()&&S.fl[q.id]?x().skip1:x().lock;$("next").disabled=R.locked||!a&&(sync()||!S.fl[q.id]);$("navB").textContent=u().nav+(flN().length?` ⚑${flN().length}`:"")}
  panels();tdraw();
 }
 function panels(){
  $("calc").hidden=!P.calc;$("trp").hidden=!P.trp;if(P.trp)drawTr();$("note").hidden=!P.note;$("nav").hidden=!P.nav;$("menu").hidden=!P.menu;
  if(P.note){const ls=list(),i=ls.findIndex(q=>q.id===S.cur);$("noteT").textContent=u().noteT(i+1);const t=$("noteTx");t.placeholder=u().noteP;if(t.dataset.q!==S.cur){t.value=S.nt[S.cur]||"";t.dataset.q=S.cur||""}}
- if(P.nav)drawNav();
+ if(P.nav)inT()?navT():drawNav();
  if(P.menu)drawMenu();
 }
 const pct=x=>Math.round(x*100)+"%";
@@ -669,7 +675,7 @@ function drawMenu(){
 }
 function answer(c){const q=byId[S.cur];S.ans[q.id]={c,ok:isOk(q,c)};if(S.dd)delete S.dd[q.id];sel=[];save();render();}
 function cross(j){
- const q=byId[S.cur],A=S.ans[q.id];if(!q||q.dd||(A&&!A.redo)||!live(q))return;
+ const q=byId[S.cur],A=q&&S.ans[q.id];if(!q||q.dd||(A&&!A.redo)||!live(q))return;
  const X=S.x[q.id]||[];S.x[q.id]=X.includes(j)?X.filter(v=>v!==j):X.concat(j);
  if(!S.x[q.id].length)delete S.x[q.id];sel=sel.filter(v=>v!==j);save();render();
 }
@@ -682,8 +688,8 @@ function pick(j){
  else answer([j]);
 }
 function go(d){if(inT())return;const ls=list(),i=ls.findIndex(q=>q.id===S.cur);const n=ls[i+d];if(n){S.cur=n.id;sel=[];save();render();scrollTo(0,0)}}
-function flag(){if(inT()||!S.cur)return;if(S.fl[S.cur])delete S.fl[S.cur];else S.fl[S.cur]=1;save();render()}
-function toggle(k){if(inT()&&(k==="nav"||k==="menu"))return;P[k]=!P[k];if(k==="nav"||k==="menu"){if(P[k])P[k==="nav"?"menu":"nav"]=false}render();if(k==="note"&&P.note)$("noteTx").focus()}
+function flag(){if(!S.cur||(inT()&&R.locked))return;if(S.fl[S.cur])delete S.fl[S.cur];else S.fl[S.cur]=1;save();render()}
+function toggle(k){if(inT()&&(k==="menu"||k==="nav"&&(sync()||R.locked)))return;P[k]=!P[k];if(k==="nav"||k==="menu"){if(P[k])P[k==="nav"?"menu":"nav"]=false}render();if(k==="note"&&P.note)$("noteTx").focus()}
 function setF(f){S.f=f;S.cur=null;sel=[];save();render()}
 /* calculator */
 const CA={d:"0",acc:null,op:null,fresh:true,m:0,ex:""};
@@ -733,6 +739,7 @@ document.addEventListener("click",ev=>{
  else if(b.dataset.s!=null||b.dataset.t!=null)ddClick(b);
  else if(b.dataset.o!=null)pick(+b.dataset.o);
  else if(b.dataset.f)setF(b.dataset.f);
+ else if(b.dataset.g&&inT())jump(Q.findIndex(q=>q.id===b.dataset.g));
  else if(b.dataset.g){S.cur=b.dataset.g;sel=[];P.nav=false;save();render();scrollTo(0,0)}
  else if(id==="trB")toggle("trp");
  else if(id==="hlt"){S.hlm=!S.hlm;save();render()}
@@ -745,8 +752,10 @@ document.addEventListener("click",ev=>{
  else if(id==="xc"){delete S.x[S.cur];save();render()}
  else if(id==="flg")flag();
  else if(id==="flagOnly"||id==="flagOnly2"){S.flo=!S.flo;S.cur=null;sel=[];save();render()}
+ else if(id==="fNext"&&inT())nextFlag();
  else if(id==="fNext"){const ids=order().filter(i=>S.fl[i]&&byId[i]);if(ids.length){const n=ids[(ids.indexOf(S.cur)+1)%ids.length];if(!list().includes(byId[n])){S.f="all";S.wrong=false}S.cur=n;sel=[];P.nav=false;save();render();scrollTo(0,0)}}
  else if(id==="tRun"||id==="tStart"){S.tr=!S.tr;save();tdraw()}
+ else if((id==="tBrk"||id==="bkEnd")&&inT())pause();
  else if(id==="tBrk"||id==="bkEnd"){if(S.bk>0){S.bk=0;S.tr=S.tb||false}else{S.tb=S.tr;S.tr=false;S.bk=BRK}save();render()}
  else if(id==="prev")go(-1);
  else if(id==="next")inT()?lock():go(1);
@@ -794,18 +803,22 @@ function tdraw(){
 /* ===== Mode pilihan (Latihan / Test bareng) =====
  Test needs window.KUIS_DB (Firebase Realtime Database URL, set by the site's config.js). Without it the page
  links to KUIS_SITE, and without either the page opens in Latihan as before.
- Room: rooms/CODE {meta{quiz,mode,per,tot,n,by,at}, start, stop, next, players/PID{info{name,av,at},seen,ans/qI{c,at}}}
+ Room: rooms/CODE {meta{quiz,mode,per,tot,n,at}, start, stop, next, players/PID{info{name,av,at},seen,ans/qK{c,at}}}
+ meta.tot = per*n plus 600 s for every break the room allows.
+ ans is a log. c = "I:V" with question index I and V = "1,3" locked answer | "" skipped | "l" left for another question |
+ "b"/"e" break start/end | "n" left the review page | "x" submitted. In sync mode K = I. Logs without ":" come from the first version.
  Every client works out the same scores from the server-stamped answers, so no score is ever sent. */
 const DIR=K.replace(/^pmp-kuis-|-v\d+$/g,"");
 // quizzes live on the test site: add the folder name once build_site.py has deployed it
-const KUIS_SITE=["miniexam3"].includes(DIR)?"https://yusufsopyan.github.io/kuis-pmp/":"";
+const KUIS_SITE=["miniexam1","miniexam2","miniexam3","miniexam4","situasional10"].includes(DIR)?"https://yusufsopyan.github.io/kuis-pmp/":"";
 const [DBU,DBQ]=(window.KUIS_DB||"").split("?"),NQ=Q.length;
 const X={id:{
  pickT:"Mau belajar dengan cara apa?",lT:"Latihan",lD:"Kerjakan sendiri. Pembahasan muncul begitu jawaban dipilih.",lC:(a,n)=>`Lanjutkan: ${a} dari ${n} soal sudah dijawab.`,
  tT:"Test bareng",tD:"Mulai serentak dengan teman, tanpa login. Pembahasan dan ranking muncul di akhir.",back:"‹ Kembali",
  homeT:"Test bareng",mk:"Buat ruang baru",mkD:"Anda memegang tombol mulai.",jn:"Masuk ruang",jnD:"Pakai kode dari pembuat ruang.",code:"Kode ruang",name:"Nama Anda",namePh:"Nama panggilan",dice:"Ganti karakter",
- play:"Ikut mengerjakan",plY:"Ya, saya ikut",plN:"Tidak, saya memandu saja",mv:"Pindah soal",mvA:"Otomatis",mvAD:"Begitu jawaban dikunci, langsung ke soal berikutnya. Ada satu batas waktu untuk semua soal.",mvS:"Bareng-bareng",mvSD:"Semua pindah bersamaan saat waktu tiap soal habis.",
- tot:"Waktu untuk semua soal",per:"Waktu per soal",mi:"menit",se:"detik",open:"Buka ruang tunggu",enter:"Masuk",again:n=>`Masuk lagi sebagai ${n}`,
+ play:"Ikut mengerjakan",plY:"Ya, saya ikut",plN:"Tidak, saya memandu saja",mv:"Pindah soal",mvA:"Otomatis",mvAD:"Begitu jawaban dikunci, langsung ke soal berikutnya. Soal bertanda flag bisa dibuka lagi. Ada satu batas waktu untuk semua soal.",mvS:"Bareng-bareng",mvSD:"Semua pindah bersamaan saat waktu tiap soal habis.",
+ tot:"Lama test (menit)",per:"Waktu per soal",perH:"Dua isian ini saling mengikuti.",badT:"Waktu per soal harus antara 5 detik dan 30 menit, dan seluruh test paling lama 11 jam.",brS:"Jeda bersama",brY:b=>`Ya, ${b} kali 10 menit`,brN:"Tanpa jeda",brA:b=>`Tiap peserta boleh memakai ${b} kali jeda 10 menit. Waktunya berhenti selama jeda dan jalan lagi otomatis.`,brM:b=>`jeda ${b}×10 menit`,brk:b=>`Jeda 10 menit (sisa ${b} kali)`,brQ:"Mulai jeda?",brP:"Waktu Anda berhenti dan soal disembunyikan. Setelah 10 menit, waktu jalan lagi otomatis.",brPs:"Semua peserta sedang jeda. Test lanjut bersama saat hitungan habis.",
+ skip1:"Lewati dulu",ret:"Simpan jawaban",navF:n=>`⚑ Ke soal ditandai (${n})`,navB:i=>`Kembali ke soal ${i}`,navL:"Yang bisa dibuka lagi: soal bertanda flag dan soal yang belum dijawab. Jawaban yang disimpan ulang menggantikan yang lama, dan waktunya dijumlahkan.",st:{a:"terkunci",f:"ditandai",e:"belum dijawab",n:"belum dibuka"},revT:"Semua soal sudah dibuka",revD:"Tinjau dulu soal di bawah, atau kumpulkan sekarang. Setelah dikumpulkan, jawaban tidak bisa diubah.",sub:"Kumpulkan jawaban",subE:n=>`${n} soal kosong, tetap kumpulkan?`,mi:"menit",se:"detik",open:"Buka ruang tunggu",enter:"Masuk",again:n=>`Masuk lagi sebagai ${n}`,
  rules:"Cara nilai dihitung",rule:R=>`Jawaban benar bernilai 1.000 poin. Lebih cepat dari ${R} detik mendapat bonus sampai 300. Lebih lambat dari ${R} detik kena penalti sampai 200, juga kalau jawabannya salah. Soal yang tidak terjawab bernilai 0.`,
  noCode:"Kode terdiri dari 5 huruf atau angka.",noRoom:"Ruang dengan kode itu tidak ditemukan.",other:"Kode itu untuk kuis lain. Buka kuis tersebut untuk masuk.",begun:"Test sudah dimulai, jadi peserta baru tidak bisa masuk. Anda bisa menonton jalannya test.",noName:"Isi nama dulu.",net:"Tidak bisa tersambung. Periksa internet lalu coba lagi.",
  lobT:"Menunggu peserta",lobH:"Bagikan kode atau link ini",copy:"Salin link",copied:"Link tersalin",go:n=>`Mulai bersama (${n} peserta)`,wait:"Menunggu pembuat ruang menekan mulai.",scan:"Pindai untuk masuk",none:"Belum ada peserta. Karakter mereka akan mendarat di sini.",setA:(n,m)=>`${n} soal, ${m} menit, pindah otomatis`,setS:(n,s)=>`${n} soal, ${s} detik per soal, pindah bareng`,
@@ -820,8 +833,9 @@ en:{
  pickT:"How do you want to study?",lT:"Practice",lD:"Work alone. The explanation appears as soon as you pick an answer.",lC:(a,n)=>`Continue: ${a} of ${n} questions answered.`,
  tT:"Group test",tD:"Start together with friends, no login. Explanations and ranking come at the end.",back:"‹ Back",
  homeT:"Group test",mk:"Create a room",mkD:"You hold the start button.",jn:"Join a room",jnD:"Use the code from the room's creator.",code:"Room code",name:"Your name",namePh:"Nickname",dice:"Change character",
- play:"Take part",plY:"Yes, I'm playing",plN:"No, I'm only hosting",mv:"Moving to the next question",mvA:"Automatic",mvAD:"As soon as an answer is locked, the next question opens. One time limit covers all questions.",mvS:"All together",mvSD:"Everyone moves when each question's time runs out.",
- tot:"Time for all questions",per:"Time per question",mi:"minutes",se:"seconds",open:"Open the waiting room",enter:"Enter",again:n=>`Re-enter as ${n}`,
+ play:"Take part",plY:"Yes, I'm playing",plN:"No, I'm only hosting",mv:"Moving to the next question",mvA:"Automatic",mvAD:"As soon as an answer is locked, the next question opens. Flagged questions can be reopened. One time limit covers all questions.",mvS:"All together",mvSD:"Everyone moves when each question's time runs out.",
+ tot:"Test length (minutes)",per:"Time per question",perH:"These two fields follow each other.",badT:"Time per question must be between 5 seconds and 30 minutes, and the whole test at most 11 hours.",brS:"Shared break",brY:b=>`Yes, ${b} × 10 minutes`,brN:"No break",brA:b=>`Each player may take ${b} break(s) of 10 minutes. Their clock stops during a break and restarts by itself.`,brM:b=>`${b}×10-minute break`,brk:b=>`10-minute break (${b} left)`,brQ:"Start break?",brP:"Your clock is stopped and the question is hidden. After 10 minutes the clock restarts by itself.",brPs:"Everyone is on a break. The test continues together when the countdown ends.",
+ skip1:"Skip for now",ret:"Save answer",navF:n=>`⚑ Go to flagged (${n})`,navB:i=>`Back to question ${i}`,navL:"You can reopen flagged and unanswered questions. A saved answer replaces the earlier one, and the times are added up.",st:{a:"locked",f:"flagged",e:"unanswered",n:"not opened"},revT:"Every question has been opened",revD:"Check the questions below first, or submit now. Answers can't be changed after you submit.",sub:"Submit answers",subE:n=>`${n} unanswered, submit anyway?`,mi:"minutes",se:"seconds",open:"Open the waiting room",enter:"Enter",again:n=>`Re-enter as ${n}`,
  rules:"How scoring works",rule:R=>`A correct answer earns 1,000 points. Faster than ${R} seconds adds a bonus of up to 300. Slower than ${R} seconds costs up to 200, also when the answer is wrong. Unanswered questions score 0.`,
  noCode:"The code has 5 letters or digits.",noRoom:"No room has that code.",other:"That code belongs to another quiz. Open that quiz to join.",begun:"The test has started, so new players can't join. You can watch it.",noName:"Enter a name first.",net:"Can't connect. Check your internet and try again.",
  lobT:"Waiting for players",lobH:"Share this code or link",copy:"Copy link",copied:"Link copied",go:n=>`Start together (${n} players)`,wait:"Waiting for the room's creator to press start.",scan:"Scan to join",none:"No players yet. Their characters will land here.",setA:(n,m)=>`${n} questions, ${m} minutes, automatic`,setS:(n,s)=>`${n} questions, ${s} seconds each, all together`,
@@ -850,11 +864,34 @@ const SKY=`<svg class="sky" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax
 const api=async(m,p,b)=>{const r=await fetch(`${DBU}/${p}.json${DBQ?"?"+DBQ:""}`,{method:m,body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok){const e=new Error("db "+r.status);e.code=r.status;throw e}return r.json()};
 const STAMP={".sv":"timestamp"};
 async function clock(id){let best=null;for(let i=0;i<4;i++){const a=Date.now();const s=await api("PUT","clock/"+id,STAMP);const b=Date.now();if(!best||b-a<best[0])best=[b-a,s-(a+b)/2]}return best[1]}
-let R=null,setup={mode:"auto",tot:MN,per:80,play:true},avSel=+(mem.get("kuis-av")??Math.random()*AVN|0),view="",stopSure=0,rvI=0;
+let R=null,setup={mode:"auto",per:60,play:true,brk:true},avSel=+(mem.get("kuis-av")??Math.random()*AVN|0),view="",stopSure=0,rvI=0;
 const T=()=>Date.now()+R.off;
 const P0=()=>Object.entries(R.d.players||{}).filter(([,p])=>p&&p.info).sort((a,b)=>a[1].info.at-b[1].info.at||(a[0]<b[0]?-1:1));
-const cntA=p=>Object.keys(p.ans||{}).length,mine=()=>R.pid&&R.d.players?.[R.pid];
+const mine=()=>R.pid&&R.d.players?.[R.pid];
 const sync=()=>R.d.meta.mode==="sync",tEnd=()=>R.d.start+R.d.meta.tot*1000;
+const BMS=BRK*1000,brkN=n=>n>=100?2:n>40?1:0,brkOf=m=>Math.max(0,Math.round((m.tot-m.per*m.n)/BRK));
+const goal=m=>m.per*1000*(m.mode==="sync"?.75:1);
+const evs=(p,pend)=>{const o={...(p?.ans||{})};for(const k in pend||{})if(!o["q"+k])o["q"+k]=pend[k];return Object.entries(o).map(([k,a])=>{const c=String(a.c),j=c.indexOf(":"),n=+k.slice(1);return j<0?{k:n,i:n,v:c,at:a.at}:{k:n,i:+c.slice(0,j),v:c.slice(j+1),at:a.at}}).sort((a,b)=>a.k-b.k)};
+function walk(p,pend,now){ // replays one player's log: answers, time per question, breaks, own deadline
+ const s=R.d.start,m=R.d.meta,base=s+m.per*m.n*1000,o={q:{},seen:new Set,used:0,paused:0,on:null,done:false,prev:s,k:0,legacy:false};
+ const at=i=>o.q[i]=o.q[i]||{c:null,t:0},wake=t=>{const e=Math.min(t,o.on+BMS);o.paused+=e-o.on;o.prev=e;o.on=null};
+ for(const e of evs(p,pend)){o.k=Math.max(o.k,e.k+1);
+  if(sync()){const g=R.seg.find(g=>g.i===e.i);if(g){at(e.i).c=e.v;at(e.i).t=Math.min(g.e-g.s,Math.max(0,e.at-g.s));o.seen.add(e.i)}continue}
+  if(o.on!=null)wake(e.at);
+  if(e.at>base+o.paused+2500)continue;
+  if(e.v==="e")continue;
+  if(e.v==="n"||e.v==="x"){o.prev=e.at;if(e.v==="x")o.done=true;continue}
+  const q=at(e.i);q.t+=Math.max(0,e.at-o.prev);o.prev=e.at;
+  if(e.v==="b"){o.on=e.at;o.used++}else if(e.v!=="l"){o.seen.add(e.i);if(e.v!=="")q.c=e.v}}
+ if(now&&o.on!=null&&now>=o.on+BMS)wake(now);
+ o.ans=Object.values(o.q).filter(q=>q.c!=null).length;
+ o.end=base+o.paused+(o.on!=null&&now?now-o.on:0);
+ if(!o.done&&o.ans>=NQ&&(sync()||Object.values(p?.ans||{}).some(a=>!String(a.c).includes(":"))))o.done=true;
+ return o}
+function segs(){const m=R.d.meta,b=brkOf(m),l=[];let t=R.d.start;const cut=[...Array(b)].map((_,j)=>Math.round(m.n*(j+1)/(b+1)));for(let i=0;i<m.n;i++){if(cut.includes(i)){l.push({b:true,i:-1,at:i-1,s:t,e:t+BMS});t+=BMS}l.push({i,s:t,e:t+m.per*1000});t+=m.per*1000}return l}
+const segNow=t=>R.seg.find(g=>t<g.e)||R.seg[R.seg.length-1];
+const me=()=>walk(mine(),R.pend,T());
+const fl=()=>S.fl,flN=()=>Q.map((q,i)=>i).filter(i=>S.fl[Q[i].id]);
 function listen(){
  R.es&&R.es.close();const es=R.es=new EventSource(`${DBU}/rooms/${R.code}.json${DBQ?"?"+DBQ:""}`);
  const put=(path,v)=>{const k=path.split("/").filter(Boolean);if(!k.length){R.d=v||{};return}let o=R.d;k.slice(0,-1).forEach(s=>{o=o[s]=o[s]&&typeof o[s]==="object"?o[s]:{}});const l=k[k.length-1];if(v===null)delete o[l];else o[l]=v};
@@ -863,9 +900,9 @@ function listen(){
 }
 async function enter(code,pid,d){
  const off=await clock(pid||rnd(8)),pend=pid?JSON.parse(mem.get("kuis-pend-"+pid)||"{}"):{};
- R={code,pid,d,off,host:mem.get("kuis-host-"+code)==="1",i:0,locked:false,q:Promise.resolve(),play:false,phase:"",pend};
- if(d.players?.[pid])for(let i=0;i<NQ&&(d.players[pid].ans?.["q"+i]||pend[i]);i++)R.i=i+1;
- for(const i in pend)send(+i,pend[i]);
+ R={code,pid,d,off,k:0,seg:null,host:mem.get("kuis-host-"+code)==="1",i:0,locked:false,q:Promise.resolve(),play:false,phase:"",pend};
+ if(d.start){R.seg=segs();if(pid){const w=me();R.k=w.k;R.i=front(w)}}
+ const pq=R.pend;R.pend={};for(const k in pq)push(+k,pq[k].c);
  if(pid)mem.set("kuis-pid-"+code,pid,sessionStorage),mem.set("kuis-pid-"+code,pid);
  try{if(location.hash.slice(1)!==code)history.replaceState(null,"","#"+code)}catch(e){location.hash=code}
  listen();beat();step();
@@ -880,18 +917,19 @@ async function join(code,name,d){
  mem.set("kuis-name",name);mem.set("kuis-av",avSel);await enter(code,pid,await api("GET","rooms/"+code));
 }
 async function create(o,name){
- const code=rnd(5),tot=o.mode==="sync"?o.per*NQ:o.tot*60;
- await api("PUT",`rooms/${code}/meta`,{quiz:K,mode:o.mode,per:o.mode==="sync"?o.per:tot/NQ,tot,n:NQ,at:STAMP});
+ const code=rnd(5);
+ const b=o.mode==="auto"||o.brk?brkN(NQ):0;
+ await api("PUT",`rooms/${code}/meta`,{quiz:K,mode:o.mode,per:o.per,tot:o.per*NQ+b*BRK,n:NQ,at:STAMP});
  mem.set("kuis-host-"+code,"1");const d=await api("GET","rooms/"+code);
  if(o.play)await join(code,name,d);else await enter(code,null,d);return code;
 }
 /* nilai */
 function tally(upto=NQ){
- const s=R.d.start,L=R.d.meta.tot*1000/NQ,G=L*.75;
- return P0().map(([id,p])=>{let prev=s,o={id,name:p.info.name,av:p.info.av,pts:0,ok:0,n:0,time:0,bonus:0,pen:0,run:0,fast:null,rows:[]},run=0;
-  for(let i=0;i<upto;i++){const a=p.ans?.["q"+i];if(!a){o.rows.push(null);run=0;continue}
-   let t=sync()?a.at-(s+i*L):a.at-prev;prev=a.at;t=Math.max(0,sync()?Math.min(L,t):t);
-   const c=String(a.c).split(",").map(Number),ok=isOk(Q[i],c),b=ok?Math.round(300*Math.max(0,1-t/G)):0,pe=Math.round(200*Math.min(1,Math.max(0,(t-G)/G))),v=(ok?1000:0)+b-pe;
+ const m=R.d.meta;
+ return P0().map(([id,p])=>{const w=walk(p,null,T()),old=Object.values(p.ans||{}).some(a=>!String(a.c).includes(":")),G=old?m.per*750:goal(m);
+  let o={id,name:p.info.name,av:p.info.av,pts:0,ok:0,n:0,time:0,bonus:0,pen:0,run:0,fast:null,rows:[]},run=0;
+  for(let i=0;i<upto;i++){const a=w.q[i];if(!a||a.c==null){o.rows.push(null);run=0;continue}
+   const t=a.t,c=a.c.split(",").map(Number),ok=isOk(Q[i],c),b=ok?Math.round(300*Math.max(0,1-t/G)):0,pe=Math.round(200*Math.min(1,Math.max(0,(t-G)/G))),v=(ok?1000:0)+b-pe;
    o.rows.push({c,t,ok,b,pe,v});o.n++;o.time+=t;o.pts+=v;o.bonus+=b;o.pen+=pe;
    if(ok){o.ok++;o.run=Math.max(o.run,++run);if(!o.fast||t<o.fast[0])o.fast=[t,i]}else run=0}
   o.pts=Math.max(0,o.pts);return o}).sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.time-b.time);
@@ -899,51 +937,96 @@ function tally(upto=NQ){
 /* tahapan */
 function phase(t){
  const d=R.d;if(!d.start)return"lobby";if(t<d.start)return"count";
- const ps=P0(),dn=p=>cntA(p)>=NQ;
- if((d.stop&&t>=d.stop)||t>=tEnd()+2000||(ps.some(([,p])=>dn(p))&&ps.every(([,p])=>dn(p)||t-(p.seen||p.info.at)>90000&&t-d.start>90000)))return"end";
- if(t>=tEnd())return"up";
- return R.pid&&mine()&&(sync()||R.i<NQ)?"play":"watch";
+ if(!R.seg)R.seg=segs();
+ const ws=P0().map(([id,p])=>{const w=walk(p,id===R.pid?R.pend:null,t),out=!sync()&&t>=w.end+2000,stale=w.on==null&&t-Math.max(p.seen||p.info.at,w.prev,d.start)>90000;return{fin:w.done||out,stale}});
+ if((d.stop&&t>=d.stop)||t>=tEnd()+2000||(ws.some(w=>w.fin)&&ws.every(w=>w.fin||w.stale)))return"end";
+ if(!R.pid||!mine())return t>=tEnd()?"up":"watch";
+ if(sync())return t>=tEnd()?"up":"play";
+ const w=me();if(w.done||t>=w.end+2000)return"watch";return t>=w.end?"up":"play";
 }
 const ansOf=q=>q.dd?(put(q).includes(null)?null:put(q).slice()):sel.length===q.a.length?sel.slice().sort((a,b)=>a-b):null;
-function send(i,c){
- const p=`rooms/${R.code}/players/${R.pid}/ans/q${i}`,r=R;
- // unsent answers survive a reload or a dropped connection
- const keep=()=>mem.set("kuis-pend-"+r.pid,JSON.stringify(r.pend));r.pend[i]=c;keep();const done=()=>{delete r.pend[i];keep()};
- r.q=r.q.then(async()=>{for(let k=0;k<40;k++){try{await api("PUT",p,{c:c.join(","),at:STAMP});return done()}catch(e){if(e.code===401||e.code===403)return done();await wait(500+k*250)}}});
+function push(k,c){
+ const p=`rooms/${R.code}/players/${R.pid}/ans/q${k}`,r=R;
+ // unsent entries survive a reload or a dropped connection
+ const keep=()=>mem.set("kuis-pend-"+r.pid,JSON.stringify(r.pend));r.pend[k]={c,at:T()};r.k=Math.max(r.k,k+1);keep();
+ const done=v=>{delete r.pend[k];if(v){const m=r.d.players?.[r.pid];if(m&&!m.ans?.["q"+k])(m.ans=m.ans||{})["q"+k]=v}keep()};
+ r.q=r.q.then(async()=>{for(let n=0;n<40;n++){try{return done(await api("PUT",p,{c,at:STAMP}))}catch(e){if(e.code===401||e.code===403)return done();await wait(500+n*250)}}});
 }
+const put1=(i,v)=>push(sync()?i:R.k,i+":"+v);
+const front=w=>{if(sync())return 0;for(let i=0;i<NQ;i++)if(!w.seen.has(i))return i;return -1};
+const openQ=(w,i)=>i===front(w)||w.seen.has(i)&&(w.q[i]?.c==null||!!S.fl[Q[i].id]);
 function lock(){
- const q=Q[R.i];if(!R.play||R.locked||!q)return;const c=ansOf(q);if(!c)return;
- R.locked=true;send(R.i,c);render();
- if(!sync()){const r=R;setTimeout(()=>{if(R===r&&r.play&&r.locked)nextQ(r.i+1)},calmM?250:520)}
+ if(!R.play||R.locked)return;if(R.i<0)return finish();
+ const i=R.i,q=Q[i],c=ansOf(q),w=me();
+ if(!c){if(sync()||!S.fl[q.id])return;put1(i,"");return nextStop()}
+ const again=w.seen.has(i);R.locked=true;put1(i,c.join(","));if(again&&!sync())delete S.fl[q.id];save();render();
+ if(!sync()){const r=R;setTimeout(()=>{if(R===r&&r.play&&r.locked)nextStop()},calmM?250:520)}
 }
-function nextQ(i){R.i=i;R.locked=!!(mine()?.ans?.["q"+i]||R.pend[i]);sel=[];dt=null;R.qAt=T();for(const k of["note","trp"])P[k]=false;if(i>=NQ){step();return}S.cur=Q[i].id;render();scrollTo(0,0);const b=$("qbody");b.classList.remove("in");void b.offsetWidth;b.classList.add("in")}
+function nextStop(){
+ const w=me(),f=front(w);if(f>=0)return nextQ(f);
+ if(flN().length||w.ans<NQ)return nextQ(-1);
+ put1(0,"x");R.locked=true;step();
+}
+function finish(){const e=NQ-me().ans;if(e&&!(R.sure>Date.now())){R.sure=Date.now()+4000;render();setTimeout(()=>R&&R.play&&R.i<0&&render(),4100);return}put1(0,"x");R.locked=true;step()}
+function jump(j){
+ P.nav=false;const w=me();if(j===R.i||R.locked||!openQ(w,j))return render();
+ put1(Math.max(0,R.i),R.i<0?"n":"l");nextQ(j)}
+function pause(){
+ const w=me();if(sync()||R.locked)return;
+ if(w.on!=null){put1(Math.max(0,R.i),"e");return hud(T())}
+ if(w.used>=brkOf(R.d.meta))return;
+ if(!(R.bSure>Date.now())){R.bSure=Date.now()+4000;return hud(T())}
+ R.bSure=0;P={};put1(Math.max(0,R.i),"b");hud(T())}
+function nextQ(i){
+ const w=me();R.i=i;R.sure=0;R.locked=sync()&&(i<0||w.seen.has(i));sel=[];dt=null;for(const k of["note","trp","nav"])P[k]=false;
+ const c=i>=0&&!sync()?w.q[i]?.c:null;if(c!=null){const a=c.split(",").map(Number);if(Q[i].dd)(S.dd=S.dd||{})[Q[i].id]=a;else sel=a}
+ S.cur=i<0?null:Q[i].id;save();render();scrollTo(0,0);const b=$("qbody");b.classList.remove("in");void b.offsetWidth;b.classList.add("in")}
 function play(on){
  if(on===R.play)return;
- if(on){R.S0=S;S={ans:{},f:"all",wrong:false,shuf:false,cur:null,order:null,lang:S.lang,hl:{},x:{},hlm:false,xm:false,tl:T0,T:T0,tr:false,qt:{},bk:0,fl:{},flo:false,nt:{}};P={};$("noteTx").dataset.q="";R.play=true;$("tm").hidden=true;view="";
-  nextQ(sync()?Math.min(NQ-1,Math.floor((T()-R.d.start)/(R.d.meta.per*1000))):R.i)}
- else{R.S0.lang=S.lang;S=R.S0;R.play=false;P={};sel=[];$("noteTx").dataset.q="";render();$("tm").hidden=false}
- document.body.classList.toggle("test",on);$("strip").hidden=$("tbarx").hidden=!on;
+ if(on){R.S0=S;S={ans:{},f:"all",wrong:false,shuf:false,cur:null,order:null,lang:S.lang,hl:{},x:{},hlm:false,xm:false,tl:T0,T:T0,tr:false,qt:{},bk:0,fl:{},flo:false,nt:{}};
+  try{Object.assign(S,JSON.parse(mem.get("kuis-s-"+R.pid)||"{}"),{lang:R.S0.lang,bk:0})}catch(e){}
+  P={};$("noteTx").dataset.q="";R.play=true;$("tm").hidden=true;view="";
+  nextQ(sync()?segNow(T()).b?segNow(T()).at:segNow(T()).i:front(me()))}
+ else{R.fl=S.fl;R.S0.lang=S.lang;S=R.S0;R.play=false;P={};sel=[];$("noteTx").dataset.q="";render();$("tm").hidden=false}
+ document.body.classList.toggle("test",on);document.body.classList.toggle("auto",on&&!sync());$("strip").hidden=$("tbarx").hidden=!on;$("bkEnd").hidden=on&&sync();
 }
 function step(){
  if(!R||!R.d.meta)return;const t=T();let ph=R.phase==="end"?"end":phase(t);
- if(R.play&&(ph==="up"||ph==="end")&&!R.locked){const c=ansOf(Q[R.i]);if(c){R.locked=true;send(R.i,c)}}
- if(ph==="play"&&R.play&&sync()){const i=Math.min(NQ-1,Math.floor((t-R.d.start)/(R.d.meta.per*1000)));if(i!==R.i){if(!R.locked){const c=ansOf(Q[R.i]);if(c)send(R.i,c)}nextQ(i)}}
+ const flush=()=>{if(R.locked||R.i<0)return;const c=ansOf(Q[R.i]);if(c){R.locked=true;put1(R.i,c.join(","))}};
+ if(R.play&&ph!=="play")flush();
+ if(ph==="play"&&R.play&&sync()){const g=segNow(t);if(g.b){flush();R.locked=true}else if(g.i!==R.i){flush();nextQ(g.i)}}
  if(ph!==R.phase){R.phase=ph;play(ph==="play")}
  if(ph==="play")return hud(t);
  ({lobby,count,up:upV,watch,end:endV})[ph](t);
 }
 setInterval(step,200);
 function hud(t){
- const m=R.d.meta,L=m.per*1000,ps=P0(),end=sync()?R.d.start+(R.i+1)*L:tEnd(),left=Math.max(0,end-t),full=sync()?L:m.tot*1000;
- $("tMin").textContent=fmt(Math.ceil(left/1000));$("tUnit").hidden=true;const low=left<=(sync()?10000:60000);$("tt").className="tt"+(low?" warn":"");$("tt").title=x().left;
- const qt=t-(sync()?R.d.start+R.i*L:R.qAt||t),c=$("tQ");c.hidden=false;c.textContent="⏱ "+fmt(Math.floor(qt/1000));c.className="qchip"+(qt>L*.75?" over":"");c.title=x().tq;
- $("tbarx").className=low?"low":"";$("tbarx").firstChild.style.transform=`scaleX(${left/full})`;
- const val=p=>sync()?R.i+(p.ans?.["q"+R.i]?1:0):cntA(p);
- lanes($("lane"),ps,val);
- $("stripT").textContent=sync()?x().lk(ps.filter(([,p])=>p.ans?.["q"+R.i]).length,ps.length):x().fin(ps.filter(([,p])=>cntA(p)>=NQ).length,ps.length);
- const lm=$("lockS");if(lm)lm.textContent=sync()?x().lockW(Math.ceil(left/1000)):x().locked;
+ const m=R.d.meta,ps=P0(),sy=sync(),w=me(),g=sy?segNow(t):null,end=sy?g.e:w.end,left=Math.max(0,end-t),full=sy?g.e-g.s:m.per*m.n*1000;
+ const bl=sy?(g.b?left:0):w.on!=null?Math.max(1,w.on+BMS-t):0,was=S.bk>0;S.bk=bl/1000;
+ if(was!==bl>0)render();
+ if(bl){$("bkv").textContent=fmt(Math.ceil(bl/1000));$("brkP").textContent=sy?x().brPs:x().brP}
+ const lf=brkOf(m)-w.used,bb=$("tBrk");bb.hidden=sy||lf<=0;bb.title=x().brk(lf);bb.setAttribute("aria-label",bb.title);
+ const ask=R.bSure>Date.now()?"1":"";if(bb.dataset.q!==ask){bb.dataset.q=ask;bb.lastElementChild.textContent=ask?x().brQ:""}bb.setAttribute("aria-pressed",!!ask);
+ $("tMin").textContent=fmt(Math.ceil(left/1000));$("tUnit").hidden=true;const low=left<=(sy?10000:60000)&&!bl;$("tt").className="tt"+(low?" warn":"");$("tt").title=x().left;
+ const qt=R.i<0?0:sy?t-g.s:(w.q[R.i]?.t||0)+(w.on!=null?0:t-w.prev),c=$("tQ");c.hidden=R.i<0;c.textContent="⏱ "+fmt(Math.floor(Math.max(0,qt)/1000));c.className="qchip"+(qt>goal(m)?" over":"");c.title=x().tq;
+ $("tbarx").className=low?"low":"";$("tbarx").firstChild.style.transform=`scaleX(${Math.min(1,left/full)})`;
+ const W=Object.fromEntries(ps.map(([id,p])=>[id,id===R.pid?w:walk(p,null,t)])),has=id=>W[id].seen.has(R.i);
+ lanes($("lane"),ps,(p,id)=>sy?Math.max(0,R.i)+(has(id)?1:0):W[id].ans);
+ $("stripT").textContent=sy?x().lk(ps.filter(([id])=>has(id)).length,ps.length):x().fin(ps.filter(([id])=>W[id].done).length,ps.length);
+ const lm=$("lockS");if(lm)lm.textContent=sy?x().lockW(Math.ceil(left/1000)):x().locked;
 }
-function lanes(el,ps,val){ps.forEach(([id,p])=>{let a=el.querySelector(`[data-p="${id}"]`);if(!a){el.insertAdjacentHTML("beforeend",av(p.info.av,id===R.pid?"mine":""));a=el.lastElementChild;a.dataset.p=id}const l=`calc((100% - 0px) * ${val(p)/NQ})`;if(a.dataset.l!==l){a.dataset.l=l;a.style.left=l}})}
+/* navigasi saat test */
+function cells(w,all){return Q.map((q,i)=>{const f=S.fl[q.id],a=w.q[i]?.c!=null,ok=openQ(w,i)||i===R.i;if(!all&&!f&&a)return"";
+ return`<button data-g="${q.id}" class="${a?"a":""}${f?" f":""}${i===R.i?" cur":""}" ${ok?"":"disabled"} aria-label="${u().qn(i+1)}, ${a?x().st.a:w.seen.has(i)?x().st.e:x().st.n}${f?", "+x().st.f:""}">${i+1}</button>`}).join("")}
+function navT(){const w=me(),n=flN().filter(i=>i!==R.i),f=front(w);
+ $("navIn").innerHTML=`<div class="cnt">${[[x().st.a,w.ans],[x().st.f,flN().length],[x().st.e,NQ-w.ans]].map(([k,v])=>`<span>${k}: <b>${v}</b></span>`).join("")}</div><div class="chips" style="margin-top:14px"><button class="cbtn red" id="fNext" aria-pressed="true" ${n.length?"":"disabled"}>${x().navF(n.length)}</button>${f>=0&&f!==R.i?`<button class="cbtn" data-g="${Q[f].id}">${x().navB(f+1)}</button>`:""}</div><div class="grid">${cells(w,true)}</div><p class="small">${x().navL}</p>`}
+function nextFlag(){const l=flN().filter(i=>i!==R.i);if(l.length)jump(l.find(i=>i>R.i&&i<NQ&&openQ(me(),i))??l[0])}
+function revV(){
+ const w=me(),e=NQ-w.ans;ui();$("brk").hidden=!(S.bk>0);
+ $("qbody").innerHTML=`<h2 style="font-size:28px;line-height:1.15;margin:0 0 8px">${x().revT}</h2><p>${x().revD}</p><div class="cnt"><span>${x().st.f}: <b>${flN().length}</b></span><span>${x().st.e}: <b>${e}</b></span></div><div class="grid">${cells(w,false)}</div>${flN().length?`<div class="acts"><button class="pb" id="fNext">${x().navF(flN().length)}</button></div>`:""}`;
+ $("pos").textContent=`${w.ans} ${u().of} ${NQ}`;$("next").disabled=R.locked;$("next").textContent=R.sure>Date.now()?x().subE(e):x().sub;$("navB").textContent=u().nav;panels();
+}
+function lanes(el,ps,val){ps.forEach(([id,p])=>{let a=el.querySelector(`[data-p="${id}"]`);if(!a){el.insertAdjacentHTML("beforeend",av(p.info.av,id===R.pid?"mine":""));a=el.lastElementChild;a.dataset.p=id}const l=`calc((100% - 0px) * ${val(p,id)/NQ})`;if(a.dataset.l!==l){a.dataset.l=l;a.style.left=l}})}
 /* layar */
 function show(v,html){if(view===v)return false;view=v;const e=$("tm");e.hidden=false;e.innerHTML=html;e.scrollTop=0;return true}
 const topbar=(b)=>`<div class="bar">${b||"<span></span>"}<button class="gh" data-tm="lang">${S.lang==="id"?"English":"Bahasa Indonesia"}</button></div>`;
@@ -961,16 +1044,18 @@ function testHome(code){
  <div><h2 style="margin-top:16px">${x().mk}</h2><p class="mut">${x().mkD}</p><button class="cta" data-tm="setup" style="margin-top:24px">${x().mk}</button></div></div></div>`);
 }
 const nameF=()=>`<label class="f" for="nm">${x().name}</label><div class="me"><span id="avp">${av(avSel)}</span><div style="flex:1 1 220px"><input id="nm" maxlength="18" autocomplete="nickname" placeholder="${x().namePh}" value="${esc(mem.get("kuis-name")||"")}"><button type="button" class="gh" data-tm="dice" style="margin-top:8px">${x().dice}</button></div></div>`;
-const perOf=()=>setup.mode==="sync"?setup.per:setup.tot*60/NQ;
+const num1=v=>String(Math.round(v*100)/100),gTxt=()=>x().rule(num1(goal(setup)/1000));
 function setupV(){
- const nm=$("nm")?.value,seg=(k,vs,l)=>`<div class="seg">${vs.map(v=>`<button type="button" data-set="${k}" data-v="${v}" aria-pressed="${setup[k]===v}">${l(v)}</button>`).join("")}</div>`;
- const tots=[...new Set([Math.max(1,Math.round(NQ/2)),NQ,MN,NQ*2])].sort((a,b)=>a-b);view="";
- show("setup",`${SKY}<div class="wrap" style="max-width:760px">${topbar(backB("lobbyhome"))}<h1>${x().mk}</h1><form id="sf">
+ const nm=$("nm")?.value;
+ view="";const B=brkN(NQ);
+ show("setup",`${SKY}<div class="wrap" style="max-width:760px">${topbar(backB("lobbyhome"))}<h1>${x().mk}</h1><form id="sf" novalidate>
  <label class="f">${x().mv}</label><div class="way"><button type="button" data-set="mode" data-v="auto" aria-pressed="${setup.mode==="auto"}"><b>${x().mvA}</b><span>${x().mvAD}</span></button><button type="button" data-set="mode" data-v="sync" aria-pressed="${setup.mode==="sync"}"><b>${x().mvS}</b><span>${x().mvSD}</span></button></div>
- <label class="f">${setup.mode==="sync"?x().per:x().tot}</label>${setup.mode==="sync"?seg("per",[30,45,60,80,120],v=>`${v} ${x().se}`):seg("tot",tots,v=>`${v} ${x().mi}`)}
+
+ <div class="dur"><div><label class="f" for="pm">${x().per}</label><div class="ms"><input id="pm" type="number" inputmode="numeric" min="0" max="30" value="${Math.floor(setup.per/60)}"><span>${x().mi}</span><input id="ps" aria-label="${x().per}, ${x().se}" type="number" inputmode="numeric" min="0" max="59" value="${num1(setup.per%60)}"><span>${x().se}</span></div></div><div><label class="f" for="tl">${x().tot}</label><div class="ms"><input id="tl" type="number" inputmode="decimal" min="0.5" step="any" value="${num1(setup.per*NQ/60)}"><span>${NQ} ${S.lang==="en"?"questions":"soal"}</span></div></div></div><p class="mut" style="margin:8px 0 0">${x().perH}</p>
+ ${B?setup.mode==="sync"?`<label class="f">${x().brS}</label><div class="seg"><button type="button" data-set="brk" data-v="1" aria-pressed="${setup.brk}">${x().brY(B)}</button><button type="button" data-set="brk" data-v="" aria-pressed="${!setup.brk}">${x().brN}</button></div>`:`<p style="margin:12px 0 0">${x().brA(B)}</p>`:""}
  <label class="f">${x().play}</label><div class="seg"><button type="button" data-set="play" data-v="1" aria-pressed="${setup.play}">${x().plY}</button><button type="button" data-set="play" data-v="" aria-pressed="${!setup.play}">${x().plN}</button></div>
  ${setup.play?nameF():""}
- <h2>${x().rules}</h2><p>${x().rule(Math.round(perOf()*.75))}</p><p class="err" id="je" role="alert"></p><button class="cta">${x().open}</button></form></div>`);
+ <h2>${x().rules}</h2><p id="rl">${gTxt()}</p><p class="err" id="je" role="alert"></p><button class="cta">${x().open}</button></form></div>`);
  if(nm!=null&&$("nm"))$("nm").value=nm;
 }
 let JD=null;
@@ -986,9 +1071,9 @@ async function tryCode(code){
  if(late&&!op)return enter(code,null,d);
  if(!mem.get("kuis-av")){const used=Object.values(d.players||{}).map(p=>p?.info?.av%10);for(let k=0;k<40&&used.includes(avSel%10);k++)avSel=Math.random()*AVN|0}
  JD={code,d,old};view="";
- show("join",`${SKY}<div class="wrap" style="max-width:640px">${topbar(backB("lobbyhome"))}<h1>${esc(C.h1[S.lang])}</h1><p class="mut">${x().code} ${code} · ${metaT(d.meta)}</p>${op?`<p style="margin-top:18px"><button class="cta" data-tm="rejoin">${esc(x().again(op.name))}</button></p>`:""}${late?"":`<form id="nf">${nameF()}<p class="err" id="je" role="alert"></p><button class="${op?"gh":"cta"}">${x().enter}</button></form>`}<h2>${x().rules}</h2><p>${x().rule(Math.round(d.meta.per*.75))}</p></div>`);
+ show("join",`${SKY}<div class="wrap" style="max-width:640px">${topbar(backB("lobbyhome"))}<h1>${esc(C.h1[S.lang])}</h1><p class="mut">${x().code} ${code} · ${metaT(d.meta)}</p>${op?`<p style="margin-top:18px"><button class="cta" data-tm="rejoin">${esc(x().again(op.name))}</button></p>`:""}${late?"":`<form id="nf">${nameF()}<p class="err" id="je" role="alert"></p><button class="${op?"gh":"cta"}">${x().enter}</button></form>`}<h2>${x().rules}</h2><p>${x().rule(num1(goal(d.meta)/1000))}</p></div>`);
 }
-const metaT=m=>m.mode==="sync"?x().setS(m.n,m.per):x().setA(m.n,Math.round(m.tot/6)/10);
+const metaT=m=>(m.mode==="sync"?x().setS(m.n,num1(m.per)):x().setA(m.n,num1(m.per*m.n/60)))+(brkOf(m)?", "+x().brM(brkOf(m)):"");
 const linkOf=c=>location.href.split("#")[0]+"#"+c;
 function qrSvg(t){if(!window.qrcode)return"";const q=qrcode(0,"M");q.addData(t);q.make();const n=q.getModuleCount();let p="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;return`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR"><path d="${p}" fill="#13282a"/></svg>`}
 function lobby(){
@@ -1007,17 +1092,17 @@ function count(t){
 }
 function upV(){show("up",`${SKY}<div class="cd3"><div><h1>${x().up}</h1><p>${x().upD}</p></div></div>`)}
 function watch(t){
- const ps=P0(),me=mine();
- show("watch",`${SKY}<div class="wrap"><div class="bar"><span></span><b id="wl" style="font-size:26px;font-variant-numeric:tabular-nums"></b></div><h1>${me?x().doneT:x().watchT}</h1><p class="mut">${x().doneD}</p><div class="lanes" id="wls" style="margin:24px 0"></div>${R.host?`<button class="gh" data-tm="stop" id="stB"></button>`:""}</div>`);
- $("wl").textContent=fmt(Math.ceil(Math.max(0,tEnd()-t)/1000));if($("stB"))$("stB").textContent=stopSure>Date.now()?x().stopS:x().stop;
+ const ps=P0(),my=mine();
+ show("watch",`${SKY}<div class="wrap"><div class="bar"><span></span><b id="wl" style="font-size:26px;font-variant-numeric:tabular-nums"></b></div><h1>${my?x().doneT:x().watchT}</h1><p class="mut">${x().doneD}</p><div class="lanes" id="wls" style="margin:24px 0"></div>${R.host?`<button class="gh" data-tm="stop" id="stB"></button>`:""}</div>`);
+ $("wl").textContent=fmt(Math.ceil(Math.max(0,(sync()?tEnd():Math.max(...ps.map(([id,p])=>walk(p,null,t)).filter(w=>!w.done).map(w=>w.end),t))-t)/1000));if($("stB"))$("stB").textContent=stopSure>Date.now()?x().stopS:x().stop;
  const w=$("wls");ps.forEach(([id,p])=>{let e=w.querySelector(`[data-r="${id}"]`);if(!e){w.insertAdjacentHTML("beforeend",`<div data-r="${id}"><span class="nm">${esc(p.info.name)}</span><div class="rail"><div></div></div><em></em></div>`);e=w.lastElementChild}
-  lanes(e.querySelector(".rail div"),[[id,p]],cntA);e.lastElementChild.textContent=`${cntA(p)}/${NQ}`});
+  lanes(e.querySelector(".rail div"),[[id,p]],()=>walk(p,null,t).ans);e.lastElementChild.textContent=`${walk(p,null,t).ans}/${NQ}`});
 }
 /* akhir: balapan poin, podium, review */
 let endRun=0;
 function endV(){
- const sig=P0().reduce((a,[,p])=>a+cntA(p),0);
- if(!R.ended){R.ended=true;R.sig=sig;R.nx=R.d.next;setTimeout(()=>R&&calmM?result(false):R&&race(),0);return}
+ const sig=P0().reduce((a,[,p])=>a+Object.keys(p.ans||{}).length,0);
+ if(!R.ended){R.ended=true;R.sig=sig;R.nx=R.d.next;if(!R.seg)R.seg=segs();try{R.fl=R.fl||JSON.parse(mem.get("kuis-s-"+R.pid)||"{}").fl}catch(e){}setTimeout(()=>R&&calmM?result(false):R&&race(),0);return}
  if((sig!==R.sig||R.d.next!==R.nx)&&view==="res"){R.sig=sig;R.nx=R.d.next;result(false,true)}
 }
 async function race(){
@@ -1048,7 +1133,7 @@ function result(anim,keep){
 }
 function review(all=tally()){
  const me=all.find(o=>o.id===R.pid),i=rvI,q=Q[i],N=all.length||1,sh=k=>Math.round(all.filter(o=>o.rows[k]?.ok).length/N*100);
- $("qn").innerHTML=Q.map((_,k)=>`<button data-rv="${k}" class="${me?(me.rows[k]?.ok?"c":"w"):""}${k===i?" cur":""}" aria-label="${u().qn(k+1)}">${k+1}<small>${sh(k)}%</small></button>`).join("");
+ $("qn").innerHTML=Q.map((_,k)=>`<button data-rv="${k}" class="${me?(me.rows[k]?.ok?"c":"w"):""}${k===i?" cur":""}${R.fl?.[Q[k].id]?" fl":""}" aria-label="${u().qn(k+1)}">${k+1}<small>${sh(k)}%</small></button>`).join("");
  const r=me?.rows[i],pick=j=>all.filter(o=>o.rows[i]&&(q.dd?o.rows[i].c[j]===q.a[j]:o.rows[i].c.includes(j))),o=F(q,"o");
  const who=l=>`<span class="who">${l.length}<span style="width:12px"></span>${l.slice(0,5).map(p=>av(p.av)).join("")}</span>`;
  const rows=q.dd?q.dd.map((l,j)=>{const p=pick(j),yk=r&&r.c[j]===q.a[j];return`<div class="ro ok"><i style="--w:${p.length/N*100}"></i><div><span>${j+1}) ${esc(l)} → <b>${LET[q.a[j]]}. ${esc(o[q.a[j]])}</b></span>${who(p)}${r&&!yk?`<span class="you" style="color:#8f1a12">✗ ${x().yourA}: ${LET[r.c[j]]}. ${esc(o[r.c[j]])}</span>`:r?`<span class="you" style="color:#07552a">✓ ${x().yourA}</span>`:""}</div></div>`}).join("")
@@ -1076,15 +1161,17 @@ async function act(k,b){
  else if(k==="stop"){if(stopSure>Date.now())await api("PUT",`rooms/${R.code}/stop`,STAMP);else stopSure=Date.now()+4000}
  else if(k==="skip")result(true);
  else if(k==="replay")race();
- else if(k==="again"){b.disabled=true;const old=R,m=R.d.meta,me=mine();if(me)avSel=me.info.av;R.es.close();const c=await create({mode:m.mode,per:m.per,tot:m.tot/60,play:!!me},me?.info.name);await api("PUT",`rooms/${old.code}/next`,c)}
+ else if(k==="again"){b.disabled=true;const old=R,m=R.d.meta,me=mine();if(me)avSel=me.info.av;R.es.close();const c=await create({mode:m.mode,per:m.per,brk:brkOf(m)>0,play:!!me},me?.info.name);await api("PUT",`rooms/${old.code}/next`,c)}
  else if(k==="nextroom"){const c=R.d.next,me=mine();if(!me)return tryCode(c);avSel=me.info.av;const d=await api("GET","rooms/"+c);R.es.close();if(d.start)await enter(c,null,d);else await join(c,me.info.name,d)}
 }
 $("tm").addEventListener("click",ev=>{const b=ev.target.closest("[data-tm],[data-set],[data-rv]");if(!b||b.disabled)return;ev.stopPropagation();
- if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;setup[k]=k==="mode"?v:k==="play"?!!v:+v;const y=$("tm").scrollTop;setupV();$("tm").scrollTop=y}
+ if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;setup[k]=k==="mode"?v:!!v;const y=$("tm").scrollTop;setupV();$("tm").scrollTop=y}
  else if(b.dataset.rv){rvI=+b.dataset.rv;review()}
  else act(b.dataset.tm,b).catch(fail)});
+$("tm").addEventListener("input",ev=>{const id=ev.target.id,v=i=>Math.max(0,parseFloat($(i).value)||0);if(id==="pm"||id==="ps"){setup.per=v("pm")*60+v("ps");$("tl").value=num1(setup.per*NQ/60)}else if(id==="tl"){setup.per=Math.round(v("tl")*6000/NQ)/100;$("pm").value=Math.floor(setup.per/60);$("ps").value=num1(setup.per%60)}else return;if(setup.per)$("rl").textContent=gTxt()});
 $("tm").addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.target,b=f.querySelector("button.cta,button:not([type])"),nm=$("nm")?.value.trim();
  if($("nm")&&!nm){$("je").textContent=x().noName;$("nm").focus();return}
+ if(f.id==="sf"&&!(setup.per>=5&&setup.per<=1800&&setup.per*NQ<=39600)){$("je").textContent=x().badT;$("pm").focus();return}
  b.disabled=true;try{if(f.id==="jf")await tryCode($("jc").value);else if(f.id==="sf")await create(setup,nm);else await join(JD.code,nm,JD.d)}catch(e){if(f.id==="nf"&&e.code===401)$("je").textContent=x().begun;else fail(e)}b.disabled=false});
 $("tm").addEventListener("keydown",e=>e.stopPropagation());
 const hashIn=()=>{const h=location.hash.slice(1);if(!DBU)return;if(/^[A-Z2-9]{5}$/i.test(h)&&(!R||R.code!==h.toUpperCase())){leave(true);tryCode(h).catch(fail)}else if(h==="test"&&!R)testHome()};
