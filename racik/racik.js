@@ -1,4 +1,4 @@
-/* Racikan di situs Test bareng. Isi racikan dibawa sebagai teks pendek di kode ruang (meta.quiz, maks 60 huruf):
+/* Racikan di situs Test bareng. Isi racikan dibawa sebagai teks pendek di kode ruang (meta.quiz, maks 60 huruf, 2 disisakan untuk akhiran !1 atau !3):
    "r1:" + deretan bit nomor soal (14 bit per huruf, mulai U+4E00) + ":" + nama. Nomor soal = urutan di soal.json, jadi urutan bank TIDAK BOLEH berubah, hanya boleh ditambah di belakang.
    Halaman pribadi mengirimnya sebagai ?s=<bit base64url>&n=<nama>. */
 window.RACIK=(async()=>{
@@ -9,12 +9,13 @@ window.RACIK=(async()=>{
  if(kode.test(h)){
   let m;try{m=await (await fetch(`${db}/rooms/${h}/meta.json${dq?"?"+dq:""}`)).json()}catch(e){return form("Tidak bisa tersambung. Periksa internet lalu coba lagi.")}
   if(!m)return form("Ruang dengan kode itu tidak ditemukan.");
+  m.quiz=m.quiz.replace(/![13]$/,""); // akhiran !1 / !3 = sudden death / 3 nyawa
   const o=/^pmp-kuis-([a-z0-9]+)-v\d+$/.exec(m.quiz);if(o){location.replace(`../${o[1]}/#${h}`);return new Promise(()=>{})}
   if(!m.quiz.startsWith("r1:"))return form("Kode itu untuk kuis lain.");kunci=m.quiz;
  }else if(p.get("s")){
   let b="";try{b=[...atob(p.get("s").replace(/-/g,"+").replace(/_/g,"/"))].map(c=>c.charCodeAt(0).toString(2).padStart(8,"0")).join("")}catch(e){return form("Link racikan tidak lengkap. Buka lagi dari halaman Racik kuis.")}
   b=b.replace(/0+$/,"");let t="";for(let i=0;i<b.length;i+=14)t+=String.fromCharCode(0x4E00+parseInt(b.slice(i,i+14).padEnd(14,"0"),2));
-  kunci=("r1:"+t+":"+(p.get("n")||"Racikan").replace(/[^\p{L}\p{N} .,()+-]/gu,"")).slice(0,60).trim();
+  kunci=("r1:"+t+":"+(p.get("n")||"Racikan").replace(/[^\p{L}\p{N} .,()+-]/gu,"")).slice(0,58).trim();
  }else return form("");
  const [,t,...n]=kunci.split(":");nama=n.join(":")||"Racikan";
  [...t].forEach((c,i)=>[...(c.charCodeAt(0)-0x4E00).toString(2).padStart(14,"0")].forEach((v,j)=>v==="1"&&bit.push(i*14+j)));

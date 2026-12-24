@@ -185,6 +185,7 @@ mark{background:var(--y);color:#111;padding:0 1px;cursor:pointer}
 #tm .err{color:#ffb7ae;font-weight:700;min-height:1.5em;margin:8px 0 0}
 #tm .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:clamp(14px,3vw,30px)}
 #tm .gh{background:#0f3639;color:#fff;min-height:44px;padding:6px 14px;font-weight:700;border-radius:8px;box-shadow:inset 0 0 0 2px var(--line)}
+#tm a.gh{display:inline-flex;align-items:center;text-decoration:none}
 #tm .gh:hover{background:var(--card)}
 #tm .cta{background:var(--y);color:#13282a;font-weight:800;font-size:18px;min-height:54px;padding:10px 26px;border-radius:10px;box-shadow:0 5px 0 #b89a10;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 #tm .cta:active{transform:translateY(4px);box-shadow:0 1px 0 #b89a10}
@@ -327,6 +328,19 @@ body.test #next:disabled{background:rgba(255,255,255,.22);color:#fff;opacity:1}
 @keyframes flip{from{transform:perspective(1200px) rotateY(-14deg);opacity:0}to{transform:none}}
 @keyframes grow{from{width:0}}
 @keyframes pulse{to{opacity:.45}}
+/* versi bareng: papan bertahan dan hasil tiap soal */
+#duel{background:#123c40;color:#fff;padding:6px max(14px,2vw);display:flex;gap:8px;align-items:center;overflow-x:auto;font-size:15px;font-weight:700}
+#duel>b{flex:none;margin-right:6px}#duel>span{flex:none;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 5px;border-radius:9px;background:#0b2a2c;border:2px solid transparent;max-width:210px}
+#duel>span i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#duel .av{width:28px;height:28px;flex:none}#duel .mine{border-color:var(--y)}#duel .ada{background:#137a43}#duel .mati{opacity:.45}#duel .mati i{text-decoration:line-through}
+#duel .hts,.kr .hts{gap:2px}#duel .hts svg{width:16px;height:16px}
+.kr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px;margin:18px 0}
+.kr>div{background:var(--card);border-radius:14px;padding:14px 12px;text-align:center;font-weight:700;border:3px solid transparent}.kr .mine{border-color:var(--y)}
+.kr .av{width:76px;height:76px;margin:0 auto 6px}.kr b{display:block;overflow-wrap:anywhere}.kr .hts{margin-top:6px}.kr .hts svg{width:22px;height:22px}
+.kr em{display:inline-block;font-style:normal;font-size:15px;border-radius:6px;padding:2px 10px;margin-top:5px;background:#137a43}.kr .slh em{background:#b23a2c}.kr .mati{background:#0b2a2c}.kr .mati>:is(svg,b){opacity:.5}
+.kunci{background:#fff;color:#1d1f20;border-radius:12px;padding:12px 16px;font-weight:700;max-width:900px}.kunci small{display:block;color:#07552a;font-size:15px}
+#tm .tbl.dt>div{grid-template-columns:32px 44px minmax(0,1.6fr) repeat(3,minmax(0,1fr))}
+@media(max-width:720px){#tm .tbl.dt>div{grid-template-columns:26px 38px minmax(0,1fr) 82px 46px}.kr{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.kr .av{width:58px;height:58px}}
+@media(prefers-reduced-motion:no-preference){.kr>.baru{animation:gugur .9s ease-in-out}}@keyframes gugur{20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:translateY(12px) rotate(-3deg)}}
 /* sudden death dan 3 nyawa */
 #gs{background:#123c40;color:#fff;padding:5px max(14px,2vw);display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;font-size:16px;font-weight:700}
 #gs b{font-size:21px;font-variant-numeric:tabular-nums}#gs .sp{flex:1}#gs button{min-height:44px;padding:4px 14px;border:0;border-radius:8px;background:#2f6b70;color:#fff;font-weight:700}
@@ -368,6 +382,7 @@ body.game #next:disabled{background:rgba(255,255,255,.22);color:#fff;opacity:1}
  </nav>
  <div id="tbarx" hidden><i></i></div>
  <div id="gs" hidden></div>
+ <div id="duel" hidden></div>
  <div id="strip" hidden><div id="lane"></div><span id="stripT"></span></div>
 </div>
 <main id="qbody" aria-live="polite"></main>
@@ -598,7 +613,7 @@ function render(){
  $("pos").textContent=`${i+1} ${u().of} ${ls.length}`;
  $("prev").disabled=i===0;$("next").disabled=i===ls.length-1;
  if(G)gBar(shown);
- if(inT()){$("pos").textContent=`${R.i+1} ${u().of} ${NQ}`;const a=ansOf(q),w=me();$("next").textContent=R.locked?x().locked:a?(!sync()&&w.seen.has(R.i)?x().ret:x().lock):!sync()&&S.fl[q.id]?x().skip1:x().lock;$("next").disabled=R.locked||!a&&(sync()||!S.fl[q.id]);$("navB").textContent=u().nav+(flN().length?` ⚑${flN().length}`:"")}
+ if(inT()){$("pos").textContent=`${R.i+1} ${u().of} ${NQ}`;const a=ansOf(q),w=me();$("next").textContent=R.locked?(life()&&!duelMe()?x().eW:x().locked):a?(!sync()&&w.seen.has(R.i)?x().ret:x().lock):!sync()&&S.fl[q.id]?x().skip1:x().lock;$("next").disabled=R.locked||!a&&(sync()||!S.fl[q.id]);$("navB").textContent=u().nav+(flN().length?` ⚑${flN().length}`:"")}
  panels();tdraw();
 }
 function panels(){
@@ -680,7 +695,7 @@ function drawMenu(){
  const ts=d?Object.keys(C.L.id).filter(k=>"D"+k.split(".")[0]===d):[];
  $("menuT").textContent=C.h1[S.lang];
  $("menuIn").innerHTML=`<p class="small" style="margin-top:0">${C.intro[S.lang]}${C.video?` <a href="${C.video}" target="_blank" rel="noopener">YouTube ↗</a>`:""}</p>
- <div class="chips"><button class="cbtn" id="modeB">${[x().lT,...(DBU||KUIS_SITE?[x().tT]:[]),x().gm.sudden,x().gm.nyawa].join(" / ")}</button></div>
+ <div class="chips"><button class="cbtn" id="modeB">${[x().lT,...(DBU||SITUS?[x().tT]:[]),x().gm.sudden,x().gm.nyawa].join(" / ")}</button></div>
  <h3>${u().lang}</h3><div class="chips"><button data-lang="id" aria-pressed="${S.lang==="id"}">Bahasa Indonesia</button><button data-lang="en" aria-pressed="${S.lang==="en"}">English</button></div>
  <h3>${u().filt}</h3><div class="chips">${fs.map(([k,n])=>`<button data-f="${k}" aria-pressed="${S.f===k||k===d}">${esc(n)}</button>`).join("")}</div>
  ${ts.length?`<div class="chips sm" style="margin-top:8px">${ts.map(k=>`<button data-f="${k}" aria-pressed="${S.f===k}" title="${esc(Lb(k))}">${k}</button>`).join("")}</div>`:""}
@@ -831,6 +846,9 @@ const DIR=K.replace(/^pmp-kuis-|-v\d+$/g,"");
 const KUIS_SITE=["miniexam1","miniexam2","miniexam3","miniexam4","situasional10","mock120","mastery130","video200"].includes(DIR)?"https://yusufsopyan.github.io/kuis-pmp/":"";
 const [DBU,DBQ]=(window.KUIS_DB||"").split("?"),NQ=Q.length;
 const X={id:{
+ cara:"Cara main",cN:"Adu nilai",cND:"Semua mengerjakan sampai akhir. Ranking dari jawaban benar dan kecepatan.",cD:{1:"Salah sekali langsung gugur. Yang terakhir bertahan menang.",3:"Gugur pada salah yang ketiga. Yang terakhir bertahan menang."},
+ eRule:(l,s)=>`Semua mendapat soal yang sama pada waktu yang sama, paling lama ${s} detik per soal. Begitu semua yang bertahan menjawab, soal langsung ditutup. ${l===1?"Salah sekali langsung gugur.":"Gugur pada salah yang ketiga."} Waktu habis dihitung salah. Yang gugur tetap bisa menonton. Pemenangnya yang terakhir bertahan. Kalau gugur di soal yang sama, yang total waktunya lebih cepat menang.`,eSet:(l,n,s)=>`${l===1?"Sudden death":"3 nyawa"}, ${n} soal, ${s} detik per soal`,
+ eAl:(a,b)=>`${a} dari ${b} bertahan`,eWait:n=>n?`Terkunci. Menunggu ${n} peserta lagi.`:"Terkunci.",eOut:i=>`Anda gugur di soal ${i}. Anda masih bisa menonton.`,eSee:"Anda menonton.",eW:"Menonton",eCnt:"Menghitung hasil soal ini",eR:(i,k)=>k?`Soal ${i}: ${k} gugur`:`Soal ${i}: semua bertahan`,eNx:s=>`Soal berikutnya dalam ${s} detik.`,eFin:"Permainan selesai. Hasil akhir segera muncul.",eKey:"Jawaban yang benar",eS:{ok:"Benar",no:"Salah",none:"Waktu habis",out:"Gugur",old:"Sudah gugur"},eWin:n=>`${n} bertahan terakhir`,eTie:n=>`${n} menang, paling cepat di antara yang tersisa`,eAll:n=>`${n} menang sampai soal habis`,eRules:"Aturan main",eStop:n=>`Dihentikan lebih awal, ${n} memimpin`,eO:i=>`gugur di soal ${i}`,eLast:"bertahan",eT:"total waktu",eBr:"Main bareng teman",eY:s=>`Waktu Anda ${s} detik`,eNo:"Anda sudah gugur",eAt:(i)=>`soal ke-${i}`,
  gm:{sudden:"Sudden death",nyawa:"3 nyawa"},gd:{sudden:"Jawab benar berturut-turut. Satu kali salah, permainan selesai.",nyawa:"Boleh salah dua kali. Salah yang ketiga mengakhiri permainan."},gr:n=>`Rekor ${n}`,gn:"Belum ada rekor",gt:"Batas waktu",gt0:"Tanpa batas",gt1:"1 menit per soal",gtD:"Kalau waktunya habis, soal itu dihitung salah.",gRule:n=>`Soal diambil acak dari ${n} soal di kuis ini, tanpa pengulangan. Pembahasan muncul setelah tiap jawaban. Progres latihan Anda tidak berubah.`,gGo:"Mulai",gCo:n=>`Lanjutkan, sudah benar ${n}`,gNew:"Mulai dari awal",gOk:"Benar",gRun:"Benar berturut-turut",gX:"Keluar",gPick:"Pilih jawaban dulu",gRes:"Lihat hasil",gLeft:n=>`Sisa nyawa ${n} dari 3`,gE:{sudden:n=>n?`${n} benar berturut-turut`:"Langsung salah di soal pertama",nyawa:n=>`${n} benar sebelum nyawa habis`},gAll:n=>`Tamat, semua ${n} soal selesai`,gBest:"Rekor baru",gRec:"Rekor",gAns:"Dijawab",gRv:"Soal yang dimainkan",gRvD:"Pilih nomor untuk membaca lagi soal dan pembahasannya.",gAg:"Main lagi",out:"‹ Kembali ke Racik kuis",
  pickT:"Mau belajar dengan cara apa?",lT:"Latihan",lD:"Kerjakan sendiri. Pembahasan muncul begitu jawaban dipilih.",lC:(a,n)=>`Lanjutkan: ${a} dari ${n} soal sudah dijawab.`,
  tT:"Test bareng",tD:"Mulai serentak dengan teman, tanpa login. Pembahasan dan ranking muncul di akhir.",back:"‹ Kembali",
@@ -849,6 +867,9 @@ const X={id:{
  rvT:"Review jawaban",rvD:"Angka kecil di tiap nomor adalah persentase peserta yang benar.",rvC:p=>`${p}% peserta benar`,rvY:(s,p)=>`Waktu Anda ${s} detik, ${p} poin`,rvN:"Tidak Anda jawab",yourA:"Jawaban Anda",key:"Kunci",
  more:"Main lagi dengan ruang baru",nextR:"Masuk ronde berikutnya",toL:"Ke mode latihan",replay:"Putar ulang animasi",leave:"Keluar",dup:"Simpan link ruang ini untuk membuka hasilnya lagi."},
 en:{
+ cara:"Game type",cN:"Highest score",cND:"Everyone plays to the end. Ranking by correct answers and speed.",cD:{1:"One mistake and you're out. Last one standing wins.",3:"Out on the third mistake. Last one standing wins."},
+ eRule:(l,s)=>`Everyone gets the same question at the same time, up to ${s} seconds each. A question closes as soon as everyone still in has answered. ${l===1?"One mistake and you're out.":"You're out on the third mistake."} Running out of time counts as wrong. Eliminated players can keep watching. The last one standing wins. If players go out on the same question, the lower total time wins.`,eSet:(l,n,s)=>`${l===1?"Sudden death":"3 lives"}, ${n} questions, ${s} seconds each`,
+ eAl:(a,b)=>`${a} of ${b} still in`,eWait:n=>n?`Locked. Waiting for ${n} more.`:"Locked.",eOut:i=>`You went out on question ${i}. You can keep watching.`,eSee:"You are watching.",eW:"Watching",eCnt:"Checking this question",eR:(i,k)=>k?`Question ${i}: ${k} out`:`Question ${i}: everyone stays in`,eNx:s=>`Next question in ${s} seconds.`,eFin:"The game is over. Final result coming up.",eKey:"Correct answer",eS:{ok:"Correct",no:"Wrong",none:"Out of time",out:"Out",old:"Already out"},eWin:n=>`${n} is the last one standing`,eTie:n=>`${n} wins, fastest of those left`,eAll:n=>`${n} wins with no questions left`,eRules:"Rules",eStop:n=>`Ended early, ${n} was leading`,eO:i=>`out on question ${i}`,eLast:"still in",eT:"total time",eBr:"Play with friends",eY:s=>`Your time ${s} seconds`,eNo:"You were already out",eAt:(i)=>`question ${i}`,
  gm:{sudden:"Sudden death",nyawa:"3 lives"},gd:{sudden:"Answer correctly in a row. One mistake ends the game.",nyawa:"Two mistakes are allowed. The third one ends the game."},gr:n=>`Best ${n}`,gn:"No record yet",gt:"Time limit",gt0:"No limit",gt1:"1 minute per question",gtD:"If time runs out, that question counts as wrong.",gRule:n=>`Questions come at random from the ${n} in this quiz, without repeats. The explanation appears after each answer. Your practice progress stays as it is.`,gGo:"Start",gCo:n=>`Continue, ${n} correct so far`,gNew:"Start from the beginning",gOk:"Correct",gRun:"Correct in a row",gX:"Leave",gPick:"Pick an answer first",gRes:"See result",gLeft:n=>`${n} of 3 lives left`,gE:{sudden:n=>n?`${n} correct in a row`:"Wrong on the first question",nyawa:n=>`${n} correct before running out of lives`},gAll:n=>`All ${n} questions completed`,gBest:"New record",gRec:"Best",gAns:"Answered",gRv:"Questions you played",gRvD:"Pick a number to read the question and explanation again.",gAg:"Play again",out:"‹ Back to the quiz builder",
  pickT:"How do you want to study?",lT:"Practice",lD:"Work alone. The explanation appears as soon as you pick an answer.",lC:(a,n)=>`Continue: ${a} of ${n} questions answered.`,
  tT:"Group test",tD:"Start together with friends, no login. Explanations and ranking come at the end.",back:"‹ Back",
@@ -866,6 +887,7 @@ en:{
  g:{acc:"Most accurate",fast:"Fastest correct answer",run:"Longest correct streak",calm:"Biggest speed bonus"},gv:{acc:(a,n)=>`${a} of ${n} correct`,fast:(s,i)=>`${s} seconds on question ${i}`,run:n=>`${n} in a row`,calm:n=>`+${n} points`},
  rvT:"Answer review",rvD:"The small number on each question is the share of players who got it right.",rvC:p=>`${p}% got it right`,rvY:(s,p)=>`Your time ${s} seconds, ${p} points`,rvN:"You didn't answer",yourA:"Your answer",key:"Key",
  more:"Play again in a new room",nextR:"Join the next round",toL:"Go to practice",replay:"Replay animation",leave:"Leave",dup:"Keep this room's link to open the results again."}};
+const SITUS=C.situs||(KUIS_SITE?KUIS_SITE+DIR+"/":"");
 const x=()=>X[S.lang],nf=v=>Math.round(v).toLocaleString(S.lang==="en"?"en":"id"),sec=v=>(v/1000).toLocaleString(S.lang==="en"?"en":"id",{maximumFractionDigits:1});
 const calmM=matchMedia("(prefers-reduced-motion:reduce)").matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=(n,al="ABCDEFGHJKLMNPQRSTUVWXYZ23456789")=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>al[v%al.length]).join("");
@@ -889,7 +911,9 @@ const T=()=>Date.now()+R.off;
 const P0=()=>Object.entries(R.d.players||{}).filter(([,p])=>p&&p.info).sort((a,b)=>a[1].info.at-b[1].info.at||(a[0]<b[0]?-1:1));
 const mine=()=>R.pid&&R.d.players?.[R.pid];
 const sync=()=>R.d.meta.mode==="sync",tEnd=()=>R.d.start+R.d.meta.tot*1000;
-const BMS=BRK*1000,brkN=n=>n>=100?2:n>40?1:0,brkOf=m=>Math.max(0,Math.round((m.tot-m.per*m.n)/BRK));
+/* nyawa di ruang: meta.quiz berakhiran "!1" (sudden death) atau "!3" (3 nyawa), supaya aturan database tidak perlu diubah */
+const lifeOf=m=>+(/!([13])$/.exec(m?.quiz||"")||[0,0])[1],life=()=>R?lifeOf(R.d.meta):0,quizOf=m=>m.quiz.replace(/![13]$/,""),JEDA=8000;
+const BMS=BRK*1000,brkN=n=>n>=100?2:n>40?1:0,brkOf=m=>lifeOf(m)?0:Math.max(0,Math.round((m.tot-m.per*m.n)/BRK));
 const goal=m=>m.per*1000*(m.mode==="sync"?.75:1);
 const evC=new WeakMap;
 const evs=(p,pend)=>{const A=p?.ans,z=A?Object.keys(A).length:0;if(!A||pend&&Object.keys(pend).length)return parse(p,pend);const h=evC.get(A);if(h&&h[0]===z)return h[1];const l=parse(p);evC.set(A,[z,l]);return l};
@@ -923,7 +947,8 @@ function listen(){
 async function enter(code,pid,d){
  const off=await clock(pid||rnd(8)),pend=pid?JSON.parse(mem.get("kuis-pend-"+pid)||"{}"):{};
  R={code,pid,d,off,k:0,seg:null,host:mem.get("kuis-host-"+code)==="1",i:0,locked:false,q:Promise.resolve(),play:false,phase:"",pend};
- if(d.start){R.seg=segs();if(pid){const w=me();R.k=w.k;R.i=front(w)}}
+ urut(life()?code:"");
+ if(d.start){if(life()){R.g=duel(T());R.seg=R.g.segs}else R.seg=segs();if(pid){const w=me();R.k=w.k;R.i=front(w)}}
  const pq=R.pend;R.pend={};for(const k in pq)push(+k,pq[k].c);
  if(pid)mem.set("kuis-pid-"+code,pid,sessionStorage),mem.set("kuis-pid-"+code,pid);
  try{if(location.hash.slice(1)!==code)history.replaceState(null,"","#"+code)}catch(e){location.hash=code}
@@ -940,8 +965,8 @@ async function join(code,name,d){
 }
 async function create(o,name){
  const code=rnd(5);
- const b=o.mode==="auto"||o.brk?brkN(NQ):0;
- await api("PUT",`rooms/${code}/meta`,{quiz:K,mode:o.mode,per:o.per,tot:o.per*NQ+b*BRK,n:NQ,at:STAMP});
+ const L=o.life||0,b=!L&&(o.mode==="auto"||o.brk)?brkN(NQ):0;
+ await api("PUT",`rooms/${code}/meta`,{quiz:K+(L?"!"+L:""),mode:L?"sync":o.mode,per:o.per,tot:L?(o.per+JEDA/1000+1)*NQ:o.per*NQ+b*BRK,n:NQ,at:STAMP});
  mem.set("kuis-host-"+code,"1");const d=await api("GET","rooms/"+code);
  if(o.play)await join(code,name,d);else await enter(code,null,d);return code;
 }
@@ -959,6 +984,7 @@ function tally(upto=NQ){
 /* tahapan */
 function phase(t){
  const d=R.d;if(!d.start)return"lobby";if(t<d.start)return"count";
+ if(life()){const g=R.g=duel(d.stop?Math.min(t,d.stop):t);R.seg=g.segs;return g.done||d.stop&&t>=d.stop?"end":g.rev?"rev":"play"}
  if(!R.seg)R.seg=segs();
  const ws=P0().map(([id,p])=>{const w=walk(p,id===R.pid?R.pend:null,t),out=!sync()&&t>=w.end+2000,stale=w.on==null&&t-Math.max(p.seen||p.info.at,w.prev,d.start)>90000;return{fin:w.done||out,stale}});
  if((d.stop&&t>=d.stop)||t>=tEnd()+2000||(ws.some(w=>w.fin)&&ws.every(w=>w.fin||w.stale)))return"end";
@@ -1000,7 +1026,7 @@ function pause(){
  if(!(R.bSure>Date.now())){R.bSure=Date.now()+4000;return hud(T())}
  R.bSure=0;P={};put1(Math.max(0,R.i),"b");hud(T())}
 function nextQ(i){
- const w=me();R.i=i;R.sure=0;R.locked=sync()&&(i<0||w.seen.has(i));sel=[];dt=null;for(const k of["note","trp","nav"])P[k]=false;
+ const w=me();R.i=i;R.sure=0;R.locked=sync()&&(i<0||w.seen.has(i))||life()>0&&!duelMe();sel=[];dt=null;for(const k of["note","trp","nav"])P[k]=false;
  const c=i>=0&&!sync()?w.q[i]?.c:null;if(c!=null){const a=c.split(",").map(Number);if(Q[i].dd)(S.dd=S.dd||{})[Q[i].id]=a;else sel=a}
  S.cur=i<0?null:Q[i].id;save();render();scrollTo(0,0);const b=$("qbody");b.classList.remove("in");void b.offsetWidth;b.classList.add("in")}
 function play(on){
@@ -1008,21 +1034,23 @@ function play(on){
  if(on){gOff();R.S0=S;S=FRESH();
   try{Object.assign(S,JSON.parse(mem.get("kuis-s-"+R.pid)||"{}"),{lang:R.S0.lang,bk:0})}catch(e){}
   P={};$("noteTx").dataset.q="";R.play=true;$("tm").hidden=true;view="";
-  nextQ(sync()?segNow(T()).b?segNow(T()).at:segNow(T()).i:front(me()))}
+  nextQ(life()?R.g.i:sync()?segNow(T()).b?segNow(T()).at:segNow(T()).i:front(me()))}
  else{R.fl=S.fl;R.S0.lang=S.lang;S=R.S0;R.play=false;P={};sel=[];$("noteTx").dataset.q="";render();$("tm").hidden=false}
- document.body.classList.toggle("test",on);document.body.classList.toggle("auto",on&&!sync());$("strip").hidden=$("tbarx").hidden=!on;$("bkEnd").hidden=on&&sync();
+ document.body.classList.toggle("test",on);document.body.classList.toggle("auto",on&&!sync());$("strip").hidden=!on||life()>0;$("tbarx").hidden=!on;$("duel").hidden=!on||!life();$("bkEnd").hidden=on&&sync();
 }
 function step(){
  if(!R||!R.d.meta)return;const t=T();let ph=R.phase==="end"?"end":phase(t);
  const flush=()=>{if(R.locked||R.i<0)return;const c=ansOf(Q[R.i]);if(c){R.locked=true;put1(R.i,c.join(","))}};
  if(R.play&&ph!=="play")flush();
- if(ph==="play"&&R.play&&sync()){const g=segNow(t);if(g.b){flush();R.locked=true}else if(g.i!==R.i){flush();nextQ(g.i)}}
+ if(ph==="play"&&R.play&&life()){if(R.g.i!==R.i)nextQ(R.g.i)}
+ else if(ph==="play"&&R.play&&sync()){const g=segNow(t);if(g.b){flush();R.locked=true}else if(g.i!==R.i){flush();nextQ(g.i)}}
  if(ph!==R.phase){R.phase=ph;play(ph==="play")}
  if(ph==="play")return hud(t);
- ({lobby,count,up:upV,watch,end:endV})[ph](t);
+ ({lobby,count,rev:revE,up:upV,watch,end:endV})[ph](t);
 }
 setInterval(step,200);
 function hud(t){
+ if(life())return hudE(t);
  const m=R.d.meta,ps=P0(),sy=sync(),w=me(),g=sy?segNow(t):null,end=sy?g.e:w.end,left=Math.max(0,end-t),full=sy?g.e-g.s:m.per*m.n*1000;
  const bl=sy?(g.b?left:0):w.on!=null?Math.max(1,w.on+BMS-t):0,was=S.bk>0;S.bk=bl/1000;
  if(was!==bl>0)render();
@@ -1058,7 +1086,7 @@ function home(){
  const dl=`<svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="70" y="30" width="160" height="112" rx="8" fill="#fff"/><path d="M88 54h90M88 70h64" stroke="#3b6e72" stroke-width="7" stroke-linecap="round"/><rect x="86" y="86" width="128" height="18" rx="4" fill="#cdebd8"/><path d="M94 95l5 5 9-10" stroke="#0b7a3b" stroke-width="4" fill="none"/><rect x="86" y="110" width="128" height="18" rx="4" fill="#e7eded"/><g transform="translate(196 92) scale(.86)">${av(33)}</g></svg>`;
  const dt=`<svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="112" y="92" width="76" height="98" fill="#ffc93c"/><rect x="36" y="122" width="76" height="68" fill="#cfd8dc"/><rect x="188" y="140" width="76" height="50" fill="#e39a5f"/><g transform="translate(116 20) scale(.7)">${av(0)}</g><g transform="translate(42 54) scale(.66)">${av(13)}</g><g transform="translate(194 72) scale(.66)">${av(64)}</g></svg>`;
  const tb=`${dt}<b>${x().tT}</b><span>${x().tD}</span>`;
- show("home",`${SKY}<div class="wrap">${topbar(C.out?`<button class="gh" data-tm="out">${x().out}</button>`:`<b>${esc(C.h1[S.lang])}</b>`)}<h1>${x().pickT}</h1><div class="two four" style="margin-top:22px"><button class="door l" data-tm="practice">${dl}<b>${x().lT}</b><span>${a?x().lC(a,NQ):x().lD}</span></button>${DBU?`<button class="door t" data-tm="lobbyhome">${tb}</button>`:KUIS_SITE?`<a class="door t" href="${KUIS_SITE+DIR}/#test" target="_blank" rel="noopener">${tb}</a>`:""}${["sudden","nyawa"].map(m=>`<button class="door ${m[0]}" data-tm="g-${m}">${gFig(m)}<b>${x().gm[m]}</b><span>${x().gd[m]}${gRec(m).best?` ${x().gr(gRec(m).best)}.`:""}</span></button>`).join("")}</div></div>`);
+ show("home",`${SKY}<div class="wrap">${topbar(C.out?`<button class="gh" data-tm="out">${x().out}</button>`:`<b>${esc(C.h1[S.lang])}</b>`)}<h1>${x().pickT}</h1><div class="two four" style="margin-top:22px"><button class="door l" data-tm="practice">${dl}<b>${x().lT}</b><span>${a?x().lC(a,NQ):x().lD}</span></button>${DBU?`<button class="door t" data-tm="lobbyhome">${tb}</button>`:SITUS?`<a class="door t" href="${SITUS}#test" target="_blank" rel="noopener">${tb}</a>`:""}${["sudden","nyawa"].map(m=>`<button class="door ${m[0]}" data-tm="g-${m}">${gFig(m)}<b>${x().gm[m]}</b><span>${x().gd[m]}${gRec(m).best?` ${x().gr(gRec(m).best)}.`:""}</span></button>`).join("")}</div></div>`);
 }
 /* ===== Sudden death dan 3 nyawa: main sendiri, tanpa jaringan =====
  Tersimpan di localStorage K+"-main": {sudden|nyawa: {best, g, s}, lim}. g = permainan berjalan {m, o urutan id, i, lives, ok, lim, end}, s = S milik permainan itu.
@@ -1073,7 +1101,7 @@ function gHome(m){
  gm=m;const r=gRec(m),g=r.g&&!r.g.end&&r.g.o.every(i=>byId[i])?r.g:null;view="";
  show("gh",`${SKY}<div class="wrap" style="max-width:760px">${topbar(backB("home"))}${gFig(m,"gfig")}<h1>${x().gm[m]}</h1><p style="font-size:20px">${x().gd[m]}</p><p>${x().gRule(NQ)}</p><p><b>${r.best?x().gr(r.best):x().gn}</b></p>
  <label class="f">${x().gt}</label><div class="seg">${[["",x().gt0],["1",x().gt1]].map(([v,t])=>`<button type="button" data-set="glim" data-v="${v}" aria-pressed="${!!v===!!gSet.lim}">${t}</button>`).join("")}</div><p class="mut" style="margin-top:8px">${x().gtD}</p>
- <div class="bar" style="justify-content:flex-start;gap:14px;margin-top:22px">${g?`<button class="cta" data-tm="gcont">${x().gCo(g.ok)}</button><button class="gh" data-tm="gstart">${x().gNew}</button>`:`<button class="cta" data-tm="gstart">${x().gGo}</button>`}</div></div>`);
+ <div class="bar" style="justify-content:flex-start;gap:14px;margin-top:22px">${g?`<button class="cta" data-tm="gcont">${x().gCo(g.ok)}</button><button class="gh" data-tm="gstart">${x().gNew}</button>`:`<button class="cta" data-tm="gstart">${x().gGo}</button>`}${DBU?`<button class="gh" data-tm="bareng">${x().eBr}</button>`:SITUS?`<a class="gh" href="${SITUS}#bareng-${m}" target="_blank" rel="noopener">${x().eBr}</a>`:""}</div></div>`);
 }
 function gStart(m,lanjut){
  const r=gRec(m);if(!G)gS0=S;const L=gS0.lang;
@@ -1110,18 +1138,19 @@ function testHome(code){
  <div><h2 style="margin-top:16px">${x().mk}</h2><p class="mut">${x().mkD}</p><button class="cta" data-tm="setup" style="margin-top:24px">${x().mk}</button></div></div></div>`);
 }
 const nameF=()=>`<label class="f" for="nm">${x().name}</label><div class="me"><span id="avp">${av(avSel)}</span><div style="flex:1 1 220px"><input id="nm" maxlength="18" autocomplete="nickname" placeholder="${x().namePh}" value="${esc(mem.get("kuis-name")||"")}"><button type="button" class="gh" data-tm="dice" style="margin-top:8px">${x().dice}</button></div></div>`;
-const num1=v=>String(Math.round(v*100)/100),gTxt=()=>x().rule(num1(goal(setup)/1000));
+const num1=v=>String(Math.round(v*100)/100),gTxt=()=>setup.life?x().eRule(setup.life,num1(setup.per)):x().rule(num1(goal(setup)/1000));
 function setupV(){
  const nm=$("nm")?.value;
  view="";const B=brkN(NQ);
  show("setup",`${SKY}<div class="wrap" style="max-width:760px">${topbar(backB("lobbyhome"))}<h1>${x().mk}</h1><form id="sf" novalidate>
- <label class="f">${x().mv}</label><div class="way"><button type="button" data-set="mode" data-v="auto" aria-pressed="${setup.mode==="auto"}"><b>${x().mvA}</b><span>${x().mvAD}</span></button><button type="button" data-set="mode" data-v="sync" aria-pressed="${setup.mode==="sync"}"><b>${x().mvS}</b><span>${x().mvSD}</span></button></div>
+ <label class="f">${x().cara}</label><div class="way">${[["0",x().cN,x().cND],["1",x().gm.sudden,x().cD[1]],["3",x().gm.nyawa,x().cD[3]]].map(([v,t,k])=>`<button type="button" data-set="life" data-v="${v}" aria-pressed="${(setup.life||0)===+v}"><b>${t}</b><span>${k}</span></button>`).join("")}</div>
+ ${setup.life?"":`<label class="f">${x().mv}</label><div class="way"><button type="button" data-set="mode" data-v="auto" aria-pressed="${setup.mode==="auto"}"><b>${x().mvA}</b><span>${x().mvAD}</span></button><button type="button" data-set="mode" data-v="sync" aria-pressed="${setup.mode==="sync"}"><b>${x().mvS}</b><span>${x().mvSD}</span></button></div>`}
 
- <div class="dur"><div><label class="f" for="pm">${x().per}</label><div class="ms"><input id="pm" type="number" inputmode="numeric" min="0" max="30" value="${Math.floor(setup.per/60)}"><span>${x().mi}</span><input id="ps" aria-label="${x().per}, ${x().se}" type="number" inputmode="numeric" min="0" max="59" value="${num1(setup.per%60)}"><span>${x().se}</span></div></div><div><label class="f" for="tl">${x().tot}</label><div class="ms"><input id="tl" type="number" inputmode="decimal" min="0.5" step="any" value="${num1(setup.per*NQ/60)}"><span>${NQ} ${S.lang==="en"?"questions":"soal"}</span></div></div></div><p class="mut" style="margin:8px 0 0">${x().perH}</p>
- ${B?setup.mode==="sync"?`<label class="f">${x().brS}</label><div class="seg"><button type="button" data-set="brk" data-v="1" aria-pressed="${setup.brk}">${x().brY(B)}</button><button type="button" data-set="brk" data-v="" aria-pressed="${!setup.brk}">${x().brN}</button></div>`:`<p style="margin:12px 0 0">${x().brA(B)}</p>`:""}
+ <div class="dur"><div><label class="f" for="pm">${x().per}</label><div class="ms"><input id="pm" type="number" inputmode="numeric" min="0" max="30" value="${Math.floor(setup.per/60)}"><span>${x().mi}</span><input id="ps" aria-label="${x().per}, ${x().se}" type="number" inputmode="numeric" min="0" max="59" value="${num1(setup.per%60)}"><span>${x().se}</span></div></div><div ${setup.life?"hidden":""}><label class="f" for="tl">${x().tot}</label><div class="ms"><input id="tl" type="number" inputmode="decimal" min="0.5" step="any" value="${num1(setup.per*NQ/60)}"><span>${NQ} ${S.lang==="en"?"questions":"soal"}</span></div></div></div>${setup.life?"":`<p class="mut" style="margin:8px 0 0">${x().perH}</p>`}
+ ${B&&!setup.life?setup.mode==="sync"?`<label class="f">${x().brS}</label><div class="seg"><button type="button" data-set="brk" data-v="1" aria-pressed="${setup.brk}">${x().brY(B)}</button><button type="button" data-set="brk" data-v="" aria-pressed="${!setup.brk}">${x().brN}</button></div>`:`<p style="margin:12px 0 0">${x().brA(B)}</p>`:""}
  <label class="f">${x().play}</label><div class="seg"><button type="button" data-set="play" data-v="1" aria-pressed="${setup.play}">${x().plY}</button><button type="button" data-set="play" data-v="" aria-pressed="${!setup.play}">${x().plN}</button></div>
  ${setup.play?nameF():""}
- <h2>${x().rules}</h2><p id="rl">${gTxt()}</p><p class="err" id="je" role="alert"></p><button class="cta">${x().open}</button></form></div>`);
+ <h2>${setup.life?x().eRules:x().rules}</h2><p id="rl">${gTxt()}</p><p class="err" id="je" role="alert"></p><button class="cta">${x().open}</button></form></div>`);
  if(nm!=null&&$("nm"))$("nm").value=nm;
 }
 let JD=null;
@@ -1130,17 +1159,18 @@ async function tryCode(code){
  if(!/^[A-Z2-9]{5}$/.test(code))return er(x().noCode);
  let d;try{d=await api("GET","rooms/"+code)}catch(e){return er(x().net)}
  if(!d||!d.meta)return er(x().noRoom);
- if(d.meta.quiz!==K&&d.meta.quiz.startsWith("r1:")){if(/\/racik\/$/.test(location.pathname)){location.hash=code;location.reload()}else location.href=`../racik/#${code}`;return} // racikan sendiri: soalnya tersimpan di kode ruang
- if(d.meta.quiz!==K){const o=/^pmp-kuis-([a-z0-9]+)-v\d+$/.exec(d.meta.quiz);if(o){location.href=`../${o[1]}/#${code}`;return}return er(x().other)}
+ const mq=quizOf(d.meta);
+ if(mq!==K&&mq.startsWith("r1:")){if(/\/racik\/$/.test(location.pathname)){location.hash=code;location.reload()}else location.href=`../racik/#${code}`;return} // racikan sendiri: soalnya tersimpan di kode ruang
+ if(mq!==K){const o=/^pmp-kuis-([a-z0-9]+)-v\d+$/.exec(mq);if(o){location.href=`../${o[1]}/#${code}`;return}return er(x().other)}
  const ses=mem.get("kuis-pid-"+code,sessionStorage);if(ses&&d.players?.[ses]?.info)return enter(code,ses,d);
  if(mem.get("kuis-host-"+code)==="1"&&!mem.get("kuis-pid-"+code))return enter(code,null,d);
  const off=await clock(rnd(8)),old=mem.get("kuis-pid-"+code),op=old&&d.players?.[old]?.info,late=d.start&&Date.now()+off>=d.start;
  if(late&&!op)return enter(code,null,d);
  if(!mem.get("kuis-av")){const used=Object.values(d.players||{}).map(p=>p?.info?.av%10);for(let k=0;k<40&&used.includes(avSel%10);k++)avSel=Math.random()*AVN|0}
  JD={code,d,old};view="";
- show("join",`${SKY}<div class="wrap" style="max-width:640px">${topbar(backB("lobbyhome"))}<h1>${esc(C.h1[S.lang])}</h1><p class="mut">${x().code} ${code} · ${metaT(d.meta)}</p>${op?`<p style="margin-top:18px"><button class="cta" data-tm="rejoin">${esc(x().again(op.name))}</button></p>`:""}${late?"":`<form id="nf">${nameF()}<p class="err" id="je" role="alert"></p><button class="${op?"gh":"cta"}">${x().enter}</button></form>`}<h2>${x().rules}</h2><p>${x().rule(num1(goal(d.meta)/1000))}</p></div>`);
+ show("join",`${SKY}<div class="wrap" style="max-width:640px">${topbar(backB("lobbyhome"))}<h1>${esc(C.h1[S.lang])}</h1><p class="mut">${x().code} ${code} · ${metaT(d.meta)}</p>${op?`<p style="margin-top:18px"><button class="cta" data-tm="rejoin">${esc(x().again(op.name))}</button></p>`:""}${late?"":`<form id="nf">${nameF()}<p class="err" id="je" role="alert"></p><button class="${op?"gh":"cta"}">${x().enter}</button></form>`}<h2>${lifeOf(d.meta)?x().eRules:x().rules}</h2><p>${lifeOf(d.meta)?x().eRule(lifeOf(d.meta),num1(d.meta.per)):x().rule(num1(goal(d.meta)/1000))}</p></div>`);
 }
-const metaT=m=>(m.mode==="sync"?x().setS(m.n,num1(m.per)):x().setA(m.n,num1(m.per*m.n/60)))+(brkOf(m)?", "+x().brM(brkOf(m)):"");
+const metaT=m=>lifeOf(m)?x().eSet(lifeOf(m),m.n,num1(m.per)):(m.mode==="sync"?x().setS(m.n,num1(m.per)):x().setA(m.n,num1(m.per*m.n/60)))+(brkOf(m)?", "+x().brM(brkOf(m)):"");
 const linkOf=c=>location.origin+location.pathname+"#"+c;
 function qrSvg(t){if(!window.qrcode)return"";const q=qrcode(0,"M");q.addData(t);q.make();const n=q.getModuleCount();let p="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;return`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR"><path d="${p}" fill="#13282a"/></svg>`}
 function lobby(){
@@ -1165,9 +1195,64 @@ function watch(t){
  const w=$("wls");ps.forEach(([id,p])=>{let e=w.querySelector(`[data-r="${id}"]`);if(!e){w.insertAdjacentHTML("beforeend",`<div data-r="${id}"><span class="nm">${esc(p.info.name)}</span><div class="rail"><div></div></div><em></em></div>`);e=w.lastElementChild}
   lanes(e.querySelector(".rail div"),[[id,p]],()=>walk(p,null,t).ans);e.lastElementChild.textContent=`${walk(p,null,t).ans}/${NQ}`});
 }
+/* Urutan soal diacak dari kode ruang: sama untuk semua peserta, beda di tiap ruang. urut() mengembalikan urutan asli. */
+const QA=Q.slice();
+function urut(code){
+ let h=2166136261;const l=QA.slice();
+ if(code){for(const c of code)h=Math.imul(h^c.charCodeAt(0),16777619);const acak=()=>{h=h+0x6d2b79f5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  for(let i=l.length-1;i>0;i--){const j=acak()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}}
+ l.forEach((q,i)=>{Q[i]=q})}
+/* ===== Sudden death dan 3 nyawa versi bareng =====
+ Jalannya permainan dihitung ulang dari catatan jawaban (jam server), jadi sama di semua layar tanpa server sendiri.
+ Soal i dibuka di s, ditutup di e (begitu semua yang bertahan menjawab, atau waktu habis), lalu jeda JEDA untuk melihat siapa yang gugur. */
+function duel(t){
+ const m=R.d.meta,L=lifeOf(m),per=m.per*1000,ps=P0().map(([id,p])=>({id,name:p.info.name,av:p.info.av,lives:L,out:-1,ok:0,time:0,rows:[],log:Object.fromEntries(evs(p,id===R.pid?R.pend:null).map(e=>[e.i,e]))}));
+ const g={ps,segs:[],i:0,s:R.d.start,e:0,rev:false,fin:false,done:false};
+ for(let i=0,s=R.d.start;i<m.n;i++){
+  const A=ps.filter(o=>o.lives>0),jw=o=>{const a=o.log[i];return a&&a.at<=s+per+1500?a:null};
+  const semua=A.length>0&&A.every(o=>R.d.players[o.id].ans?.["q"+i]&&jw(o)&&jw(o).at<=s+per),e=semua?Math.max(...A.map(o=>jw(o).at))+400:s+per;
+  Object.assign(g,{i,s,e,full:s+per,semua,rev:false});g.segs.push({i,s,e:s+per});
+  if(t<e)return g;
+  A.forEach(o=>{const a=jw(o),c=a?a.v.split(",").map(Number):[],w=a?Math.max(0,Math.min(per,a.at-s)):per,ok=!!a&&isOk(Q[i],c);o.rows[i]={c,t:w,ok,none:!a};o.time+=w;if(ok)o.ok++;else if(!--o.lives)o.out=i});
+  const sisa=ps.filter(o=>o.lives>0).length;g.fin=!sisa||ps.length>1&&sisa===1||i===m.n-1;
+  if(t<e+JEDA){g.rev=true;return g}
+  if(g.fin){g.done=true;return g}
+  s=e+JEDA}
+ return g}
+const duelMe=()=>R.pid&&R.g?.ps.some(o=>o.id===R.pid&&o.lives>0);
+const tallyE=()=>{const t=T(),g=R.g=duel(R.d.stop?Math.min(t,R.d.stop):t);return g.ps.sort((a,b)=>(b.out<0?1e9:b.out)-(a.out<0?1e9:a.out)||b.lives-a.lives||a.time-b.time)};
+function hudE(t){
+ const g=R.g,left=Math.max(0,g.full-t),A=g.ps.filter(o=>o.lives>0),me=g.ps.find(o=>o.id===R.pid),L=life(),low=left<=10000;S.bk=0;
+ $("tBrk").hidden=true;$("tQ").hidden=true;$("tMin").textContent=fmt(Math.ceil(left/1000));$("tUnit").hidden=true;$("tt").className="tt"+(low?" warn":"");$("tt").title=x().left;
+ $("tbarx").className=low?"low":"";$("tbarx").firstChild.style.transform=`scaleX(${Math.min(1,left/(g.full-g.s))})`;
+ const h=`<b>${x().eAl(A.length,g.ps.length)}</b>`+[...g.ps].sort((a,b)=>(b.id===R.pid)-(a.id===R.pid)||(b.lives>0)-(a.lives>0)).map(o=>`<span class="${o.id===R.pid?"mine ":""}${o.lives<1?"mati":o.log[g.i]?"ada":""}">${av(o.av)}<i>${esc(o.name)}</i>${L===3&&o.lives>0?hts(o.lives):""}</span>`).join("");
+ if(R.dh!==h){R.dh=h;$("duel").innerHTML=h}
+ const lm=$("lockS");if(lm)lm.textContent=!me?x().eSee:me.lives<1?x().eOut(me.out+1):x().eWait(A.filter(o=>!o.log[g.i]).length);
+}
+function revE(t){
+ const g=R.g,pas=g.semua||t>=g.e+1500,q=Q[g.i],L=life(),o=F(q,"o");
+ if(!pas){show("rev0",`${SKY}<div class="cd3"><div><h1>${x().eCnt}</h1></div></div>`);return}
+ const k=g.ps.filter(p=>p.out===g.i).length,sig=g.i+":"+g.ps.map(p=>p.lives).join();if(R.rs!==sig){R.rs=sig;view=""}
+ show("rev"+g.i,`${SKY}<div class="wrap"><h1>${x().eR(g.i+1,k)}</h1><p style="font-size:20px"><b id="rvT"></b></p>
+ <div class="kunci"><small>${x().eKey}</small>${q.dd?esc(keyTx(q)):q.a.map(j=>`${LET[j]}. ${esc(o[j])}`).join("<br>")}</div>
+ <div class="kr">${[...g.ps].sort((a,b)=>(b.out===g.i)-(a.out===g.i)||(b.lives>0)-(a.lives>0)).map(p=>{const w=p.rows[g.i],br=p.out===g.i;return `<div class="${p.id===R.pid?"mine ":""}${!w?"mati":w.ok?"":br?"mati slh baru":"slh baru"}">${av(p.av)}<b>${esc(p.name)}</b>${L===3&&w?hts(p.lives):""}<div>${w?`<em>${x().eS[w.none?"none":w.ok?"ok":"no"]}${br?", "+x().eS.out.toLowerCase():""}</em>`:`<span class="mut">${x().eS.old}</span>`}</div></div>`}).join("")}</div>${R.host&&!g.fin?`<button class="gh" data-tm="stop" id="stB"></button>`:""}</div>`);
+ $("rvT").textContent=g.fin?x().eFin:x().eNx(Math.max(0,Math.ceil((g.e+JEDA-t)/1000)));if($("stB"))$("stB").textContent=stopSure>Date.now()?x().stopS:x().stop;
+}
+function resultE(anim,keep){
+ endRun++;const all=tallyE(),L=life(),g=R.g,top=all.slice(0,3),y=keep?$("tm").scrollTop:0,w=all[0],putus=!!R.d.stop&&!g.fin,hidup=all.filter(o=>o.lives>0).length;view="";
+ const st=o=>o.out<0?x().eLast:x().eO(o.out+1);
+ show("res",`${SKY}<canvas id="conf"></canvas><div class="wrap">${topbar(`<button class="gh" data-tm="practice">${x().toL}</button>`)}
+ <h1 style="text-align:center">${!w?x().nobody:esc((putus?x().eStop:hidup===1&&all.length>1?x().eWin:hidup?x().eAll:all.length>1?x().eTie:n=>`${n}: ${x().gE.nyawa(w.ok)}`)(w.name))}</h1>
+ ${w?`<div class="pod${anim?"":" still"}">${[1,0,2].map(i=>top[i]?`<div class="p${i+1}"><div class="top">${av(top[i].av)}<div class="n">${esc(top[i].name)}</div></div><div class="col"><b>${i+1}</b><span>${st(top[i])}</span></div></div>`:"<div></div>").join("")}</div>
+ <h2>${x().rank}</h2><div class="tbl dt">${all.map((o,i)=>`<div class="${o.id===R.pid?"mine":""}"><span>${i+1}</span>${av(o.av)}<div style="overflow-wrap:anywhere">${esc(o.name)}<small>${st(o)}</small></div>${L===3?`<div class="x">${hts(o.lives)}</div>`:'<div class="x"></div>'}<div>${sec(o.time)} ${S.lang==="en"?"s":"dtk"}<small>${x().eT}</small></div><div>${o.ok}<small>${x().ok}</small></div></div>`).join("")}</div>
+ <h2>${x().rvT}</h2><p class="mut">${x().rvD}</p><div class="qn" id="qn"></div><div id="rvb"></div>`:""}
+ <div class="bar" style="margin:28px 0 0;justify-content:flex-start">${R.d.next?`<button class="cta" data-tm="nextroom">${x().nextR}</button>`:R.host?`<button class="cta" data-tm="again">${x().more}</button>`:""}<button class="gh" data-tm="copy" id="cp">${x().copy}</button><button class="gh" data-tm="leave">${x().leave}</button></div><p class="mut" style="margin-top:10px">${x().dup}</p><p class="err" id="je" role="alert"></p></div>`);
+ if(w){if(!keep){const m=all.find(o=>o.id===R.pid);rvI=Math.max(0,m?m.rows.findIndex(a=>a&&!a.ok):0)}review(all);if(anim)setTimeout(()=>view==="res"&&confetti(),2500)}$("tm").scrollTop=y;
+}
 /* akhir: balapan poin, podium, review */
 let endRun=0;
 function endV(){
+ if(life()){if(!R.ended){R.ended=true;R.nx=R.d.next;try{R.fl=R.fl||JSON.parse(mem.get("kuis-s-"+R.pid)||"{}").fl}catch(e){}setTimeout(()=>R&&resultE(!calmM),0)}else if(R.d.next!==R.nx&&view==="res"){R.nx=R.d.next;resultE(false,true)}return}
  const sig=P0().reduce((a,[,p])=>a+Object.keys(p.ans||{}).length,0);
  if(!R.ended){R.ended=true;R.sig=sig;R.nx=R.d.next;if(!R.seg)R.seg=segs();try{R.fl=R.fl||JSON.parse(mem.get("kuis-s-"+R.pid)||"{}").fl}catch(e){}setTimeout(()=>R&&calmM?result(false):R&&race(),0);return}
  if((sig!==R.sig||R.d.next!==R.nx)&&view==="res"){R.sig=sig;R.nx=R.d.next;result(false,true)}
@@ -1184,6 +1269,7 @@ async function race(){
  await wait(700);if(my===endRun&&R===r)result(true);
 }
 function result(anim,keep){
+ if(life())return resultE(anim,keep);
  endRun++;const all=tally(),top=all.slice(0,3),me=all.find(o=>o.id===R.pid),y=keep?$("tm").scrollTop:0;view="";
  const best=(f,g)=>{const l=all.filter(o=>f(o)>0).sort((a,b)=>f(b)-f(a));return l[0]&&g(l[0])},gi=(k,o,t)=>`<div>${av(o.av)}<div><b>${x().g[k]}</b><span>${esc(o.name)}, ${t}</span></div></div>`;
  const gifts=[best(o=>o.ok,o=>gi("acc",o,x().gv.acc(o.ok,NQ))),best(o=>o.fast?1e9-o.fast[0]:0,o=>gi("fast",o,x().gv.fast(sec(o.fast[0]),o.fast[1]+1))),best(o=>o.run>1?o.run:0,o=>gi("run",o,x().gv.run(o.run))),best(o=>o.bonus,o=>gi("calm",o,x().gv.calm(nf(o.bonus))))].filter(Boolean).join("");
@@ -1198,27 +1284,28 @@ function result(anim,keep){
  if(!keep)rvI=Math.max(0,me?me.rows.findIndex(r=>!r||!r.ok):0);review(all);$("tm").scrollTop=y;
  if(anim&&top.length)setTimeout(()=>view==="res"&&confetti(),2500);
 }
-function review(all=tally()){
- const me=all.find(o=>o.id===R.pid),i=rvI,q=Q[i],N=all.length||1,sh=k=>Math.round(all.filter(o=>o.rows[k]?.ok).length/N*100);
- $("qn").innerHTML=Q.map((_,k)=>`<button data-rv="${k}" class="${me?(me.rows[k]?.ok?"c":"w"):""}${k===i?" cur":""}${R.fl?.[Q[k].id]?" fl":""}" aria-label="${u().qn(k+1)}">${k+1}<small>${sh(k)}%</small></button>`).join("");
+function review(all=life()?tallyE():tally()){
+ const L=life(),me=all.find(o=>o.id===R.pid),i=rvI,q=Q[i],ikut=k=>L?all.filter(o=>o.rows[k]).length||1:all.length||1,N=ikut(i),sh=k=>Math.round(all.filter(o=>o.rows[k]?.ok).length/ikut(k)*100);
+ $("qn").innerHTML=Q.slice(0,L?R.g.i+1:NQ).map((_,k)=>`<button data-rv="${k}" class="${me&&(!L||me.rows[k])?(me.rows[k]?.ok?"c":"w"):""}${k===i?" cur":""}${R.fl?.[Q[k].id]?" fl":""}" aria-label="${u().qn(k+1)}">${k+1}<small>${sh(k)}%</small></button>`).join("");
  const r=me?.rows[i],pick=j=>all.filter(o=>o.rows[i]&&(q.dd?o.rows[i].c[j]===q.a[j]:o.rows[i].c.includes(j))),o=F(q,"o");
  const who=l=>`<span class="who">${l.length}<span style="width:12px"></span>${l.slice(0,5).map(p=>av(p.av)).join("")}</span>`;
- const rows=q.dd?q.dd.map((l,j)=>{const p=pick(j),yk=r&&r.c[j]===q.a[j];return`<div class="ro ok"><i style="--w:${p.length/N*100}"></i><div><span>${j+1}) ${esc(l)} → <b>${LET[q.a[j]]}. ${esc(o[q.a[j]])}</b></span>${who(p)}${r&&!yk?`<span class="you" style="color:#8f1a12">✗ ${x().yourA}: ${LET[r.c[j]]}. ${esc(o[r.c[j]])}</span>`:r?`<span class="you" style="color:#07552a">✓ ${x().yourA}</span>`:""}</div></div>`}).join("")
+ const rows=q.dd?q.dd.map((l,j)=>{const p=pick(j),yk=r&&r.c[j]===q.a[j];return`<div class="ro ok"><i style="--w:${p.length/N*100}"></i><div><span>${j+1}) ${esc(l)} → <b>${LET[q.a[j]]}. ${esc(o[q.a[j]])}</b></span>${who(p)}${r&&r.c[j]!=null&&!yk?`<span class="you" style="color:#8f1a12">✗ ${x().yourA}: ${LET[r.c[j]]}. ${esc(o[r.c[j]])}</span>`:r?`<span class="you" style="color:#07552a">✓ ${x().yourA}</span>`:""}</div></div>`}).join("")
  :o.map((t,j)=>{const p=pick(j),k=q.a.includes(j),y=r&&r.c.includes(j);return`<div class="ro ${k?"ok":y?"no":""}"><i style="--w:${p.length/N*100}"></i><div><span>${LET[j]}. ${esc(t)}</span>${who(p)}${k||y?`<span class="you" style="color:${k?"#07552a":"#8f1a12"}">${k?"✓ "+x().key:"✗"}${y?" · "+x().yourA:""}</span>`:""}</div></div>`}).join("");
- $("rvb").innerHTML=`<article class="rv"><div class="hdr"><i>${u().qn(i+1)}</i><i>${esc(tagOf(q))}</i><i>${x().rvC(sh(i))}</i>${me?r?`<i class="${r.ok?"g":"r"}">${x().rvY(sec(r.t),nf(r.v))}</i>`:`<i class="r">${x().rvN}</i>`:""}</div><div class="q">${esc(F(q,"q"))}</div>${q.img?`<div class="fig"><img src="${q.img.src}" alt="${esc(q.img.alt[S.lang])}"></div>`:""}${rows}<div class="why">${C.D?F(q,"e"):`<p>${F(q,"e")}</p>`}</div></article>`;
+ $("rvb").innerHTML=`<article class="rv"><div class="hdr"><i>${u().qn(i+1)}</i><i>${esc(tagOf(q))}</i><i>${x().rvC(sh(i))}</i>${me?r&&!r.none?`<i class="${r.ok?"g":"r"}">${L?x().eY(sec(r.t)):x().rvY(sec(r.t),nf(r.v))}</i>`:`<i class="r">${L&&!r?x().eNo:x().rvN}</i>`:""}</div><div class="q">${esc(F(q,"q"))}</div>${q.img?`<div class="fig"><img src="${q.img.src}" alt="${esc(q.img.alt[S.lang])}"></div>`:""}${rows}<div class="why">${C.D?F(q,"e"):`<p>${F(q,"e")}</p>`}</div></article>`;
 }
 function confetti(){
  const c=$("conf");if(!c)return;const g=c.getContext("2d"),w=c.width=innerWidth,h=c.height=innerHeight,t0=performance.now();
  const a=Array.from({length:170},(_,i)=>({x:w/2+(Math.random()-.5)*w*.3,y:h*.55,vx:(Math.random()-.5)*w*.9,vy:-h*(.7+Math.random()*.9),s:6+Math.random()*8,r:Math.random()*6,k:COL[i%10]}));
  (function f(n){const t=(n-t0)/1000;g.clearRect(0,0,w,h);if(t>5||!c.isConnected)return;for(const p of a){const X=p.x+p.vx*t*(1-t*.08),Y=p.y+p.vy*t+h*.55*t*t;g.save();g.translate(X,Y);g.rotate(p.r+t*4);g.scale(1,Math.cos(p.r+t*7));g.fillStyle=p.k;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()}requestAnimationFrame(f)})(t0);
 }
-function leave(keep){gOff();if(R){if(R.play)play(false);R.es&&R.es.close();R=null}endRun++;document.body.classList.remove("test");if(keep)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+function leave(keep){gOff();if(R){if(R.play)play(false);R.es&&R.es.close();R=null}urut("");endRun++;document.body.classList.remove("test");if(keep)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 const fail=e=>{const j=$("je");if(j)j.textContent=x().net;console.warn(e)};
 async function act(k,b){
  if(k==="lang"){S.lang=S.lang==="id"?"en":"id";save();render();const v=view;view="";if(v==="home")home();else if(v==="gh")gHome(gm);else if(v==="gres")gEnd(gLast);else if(v==="th")testHome($("jc")?.value);else if(v==="setup")setupV();else if(v==="join")tryCode(JD.code);else if(v==="res")result(false,true)}
  else if(k==="home"){leave();home()}
  else if(k==="out")C.out();
  else if(k==="g-sudden"||k==="g-nyawa")gHome(k.slice(2));
+ else if(k==="bareng"){setup.life=gm==="sudden"?1:3;setupV()}
  else if(k==="gstart")gStart(gm);
  else if(k==="gcont")gStart(gm,true);
  else if(k==="practice"){leave();view="";$("tm").hidden=true}
@@ -1232,11 +1319,11 @@ async function act(k,b){
  else if(k==="stop"){if(stopSure>Date.now())await api("PUT",`rooms/${R.code}/stop`,STAMP);else stopSure=Date.now()+4000}
  else if(k==="skip")result(true);
  else if(k==="replay")race();
- else if(k==="again"){b.disabled=true;const old=R,m=R.d.meta,me=mine();if(me)avSel=me.info.av;R.es.close();const c=await create({mode:m.mode,per:m.per,brk:brkOf(m)>0,play:!!me},me?.info.name);await api("PUT",`rooms/${old.code}/next`,c)}
+ else if(k==="again"){b.disabled=true;const old=R,m=R.d.meta,me=mine();if(me)avSel=me.info.av;R.es.close();const c=await create({life:lifeOf(m),mode:m.mode,per:m.per,brk:brkOf(m)>0,play:!!me},me?.info.name);await api("PUT",`rooms/${old.code}/next`,c)}
  else if(k==="nextroom"){const c=R.d.next,me=mine();if(!me)return tryCode(c);avSel=me.info.av;const d=await api("GET","rooms/"+c);R.es.close();if(d.start)await enter(c,null,d);else await join(c,me.info.name,d)}
 }
 $("tm").addEventListener("click",ev=>{const b=ev.target.closest("[data-tm],[data-set],[data-rv]");if(!b||b.disabled)return;ev.stopPropagation();
- if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;if(k==="glim"){gSet.lim=v==="1";view="";gHome(gm);return}setup[k]=k==="mode"?v:!!v;const y=$("tm").scrollTop;setupV();$("tm").scrollTop=y}
+ if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;if(k==="glim"){gSet.lim=v==="1";view="";gHome(gm);return}setup[k]=k==="mode"?v:k==="life"?+v:!!v;const y=$("tm").scrollTop;setupV();$("tm").scrollTop=y}
  else if(b.dataset.rv){rvI=+b.dataset.rv;view==="gres"?gReview():review()}
  else act(b.dataset.tm,b).catch(fail)});
 $("tm").addEventListener("input",ev=>{const id=ev.target.id,v=i=>Math.max(0,parseFloat($(i).value)||0);if(id==="pm"||id==="ps"){setup.per=v("pm")*60+v("ps");$("tl").value=num1(setup.per*NQ/60)}else if(id==="tl"){setup.per=Math.round(v("tl")*6000/NQ)/100;$("pm").value=Math.floor(setup.per/60);$("ps").value=num1(setup.per%60)}else return;if(setup.per)$("rl").textContent=gTxt()});
@@ -1245,7 +1332,7 @@ $("tm").addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.targ
  if(f.id==="sf"&&!(setup.per>=5&&setup.per<=1800&&setup.per*NQ<=39600)){$("je").textContent=x().badT;$("pm").focus();return}
  b.disabled=true;try{if(f.id==="jf")await tryCode($("jc").value);else if(f.id==="sf")await create(setup,nm);else await join(JD.code,nm,JD.d)}catch(e){if(f.id==="nf"&&e.code===401)$("je").textContent=x().begun;else fail(e)}b.disabled=false});
 $("tm").addEventListener("keydown",e=>e.stopPropagation());
-const hashIn=()=>{const h=location.hash.slice(1);if((h==="sudden"||h==="nyawa")&&!R){gOff();gHome(h);return}if(!DBU)return;if(/^[A-Z2-9]{5}$/i.test(h)&&(!R||R.code!==h.toUpperCase())){leave(true);tryCode(h).catch(fail)}else if(h==="test"&&!R)testHome()};
+const hashIn=()=>{const h=location.hash.slice(1);if((h==="sudden"||h==="nyawa")&&!R){gOff();gHome(h);return}if(!DBU)return;if(/^bareng-(sudden|nyawa)$/.test(h)&&!R){setup.life=h.endsWith("n")?1:3;setupV();return}if(/^[A-Z2-9]{5}$/i.test(h)&&(!R||R.code!==h.toUpperCase())){leave(true);tryCode(h).catch(fail)}else if(h==="test"&&!R)testHome()};
 addEventListener("hashchange",hashIn);
 let last=Date.now(),n=0;
 setInterval(()=>{const now=Date.now(),d=(now-last)/1000;last=now;
