@@ -5,7 +5,7 @@
 <body><main><h1>Kuis PMP bareng</h1><form id="f"><label for="c">Punya kode ruang? Masuk di sini</label><input id="c" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Masuk</button></form><p id="e" role="alert"></p><h2>Pilih kuis</h2><div id="l"></div></main>
 <script src="config.js"></script><script>{
 const $=i=>document.getElementById(i),L=window.KUIS_LIST||[],[u,q]=(window.KUIS_DB||"").split("?");
-L.forEach(k=>{const a=document.createElement("a"),b=document.createElement("b"),s=document.createElement("span");a.href=k.dir+"/";b.textContent=k.title;s.textContent=`${k.n} soal, ${k.mins} menit`;a.append(b,s);$("l").append(a)});
+L.forEach(k=>{const a=document.createElement("a"),b=document.createElement("b"),s=document.createElement("span");a.href=k.dir+"/";b.textContent=k.title;s.textContent=`${k.n} soal`;a.append(b,s);$("l").append(a)});
 $("f").addEventListener("submit",async e=>{e.preventDefault();const c=$("c").value.trim().toUpperCase(),m=t=>$("e").textContent=t;if(!/^[A-Z2-9]{5}$/.test(c))return m("Kode terdiri dari 5 huruf atau angka.");
 try{const v=await(await fetch(`${u}/rooms/${c}/meta/quiz.json${q?"?"+q:""}`)).json(),k=L.find(x=>x.key===v);if(k)location.href=k.dir+"/#"+c;else m("Ruang dengan kode itu tidak ditemukan.")}catch(_){m("Tidak bisa tersambung. Periksa internet lalu coba lagi.")}});
 }</script></body></html>

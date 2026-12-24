@@ -810,7 +810,7 @@ function tdraw(){
  Every client works out the same scores from the server-stamped answers, so no score is ever sent. */
 const DIR=K.replace(/^pmp-kuis-|-v\d+$/g,"");
 // quizzes live on the test site: add the folder name once build_site.py has deployed it
-const KUIS_SITE=["miniexam1","miniexam2","miniexam3","miniexam4","situasional10"].includes(DIR)?"https://yusufsopyan.github.io/kuis-pmp/":"";
+const KUIS_SITE=["miniexam1","miniexam2","miniexam3","miniexam4","situasional10","mock120","mastery130","video200"].includes(DIR)?"https://yusufsopyan.github.io/kuis-pmp/":"";
 const [DBU,DBQ]=(window.KUIS_DB||"").split("?"),NQ=Q.length;
 const X={id:{
  pickT:"Mau belajar dengan cara apa?",lT:"Latihan",lD:"Kerjakan sendiri. Pembahasan muncul begitu jawaban dipilih.",lC:(a,n)=>`Lanjutkan: ${a} dari ${n} soal sudah dijawab.`,
@@ -871,7 +871,9 @@ const mine=()=>R.pid&&R.d.players?.[R.pid];
 const sync=()=>R.d.meta.mode==="sync",tEnd=()=>R.d.start+R.d.meta.tot*1000;
 const BMS=BRK*1000,brkN=n=>n>=100?2:n>40?1:0,brkOf=m=>Math.max(0,Math.round((m.tot-m.per*m.n)/BRK));
 const goal=m=>m.per*1000*(m.mode==="sync"?.75:1);
-const evs=(p,pend)=>{const o={...(p?.ans||{})};for(const k in pend||{})if(!o["q"+k])o["q"+k]=pend[k];return Object.entries(o).map(([k,a])=>{const c=String(a.c),j=c.indexOf(":"),n=+k.slice(1);return j<0?{k:n,i:n,v:c,at:a.at}:{k:n,i:+c.slice(0,j),v:c.slice(j+1),at:a.at}}).sort((a,b)=>a.k-b.k)};
+const evC=new WeakMap;
+const evs=(p,pend)=>{const A=p?.ans,z=A?Object.keys(A).length:0;if(!A||pend&&Object.keys(pend).length)return parse(p,pend);const h=evC.get(A);if(h&&h[0]===z)return h[1];const l=parse(p);evC.set(A,[z,l]);return l};
+const parse=(p,pend)=>{const o={...(p?.ans||{})};for(const k in pend||{})if(!o["q"+k])o["q"+k]=pend[k];return Object.entries(o).map(([k,a])=>{const c=String(a.c),j=c.indexOf(":"),n=+k.slice(1);return j<0?{k:n,i:n,v:c,at:a.at}:{k:n,i:+c.slice(0,j),v:c.slice(j+1),at:a.at}}).sort((a,b)=>a.k-b.k)};
 function walk(p,pend,now){ // replays one player's log: answers, time per question, breaks, own deadline
  const s=R.d.start,m=R.d.meta,base=s+m.per*m.n*1000,o={q:{},seen:new Set,used:0,paused:0,on:null,done:false,prev:s,k:0,legacy:false};
  const at=i=>o.q[i]=o.q[i]||{c:null,t:0},wake=t=>{const e=Math.min(t,o.on+BMS);o.paused+=e-o.on;o.prev=e;o.on=null};
