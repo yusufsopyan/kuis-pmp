@@ -327,6 +327,19 @@ body.test #next:disabled{background:rgba(255,255,255,.22);color:#fff;opacity:1}
 @keyframes flip{from{transform:perspective(1200px) rotateY(-14deg);opacity:0}to{transform:none}}
 @keyframes grow{from{width:0}}
 @keyframes pulse{to{opacity:.45}}
+/* sudden death dan 3 nyawa */
+#gs{background:#123c40;color:#fff;padding:5px max(14px,2vw);display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;font-size:16px;font-weight:700}
+#gs b{font-size:21px;font-variant-numeric:tabular-nums}#gs .sp{flex:1}#gs button{min-height:44px;padding:4px 14px;border:0;border-radius:8px;background:#2f6b70;color:#fff;font-weight:700}
+.hts{display:inline-flex;gap:5px}.hts svg{width:26px;height:26px;display:block}.hts .off{opacity:.28}
+body.game :is(#menuB,#prev,#navB,#tRun,#tStart,#tBrk,#tt,#noteB,#flg){display:none}
+body.game .ft{justify-content:center}
+body.game #next{background:var(--y);color:#111;font-weight:800;font-size:18px;min-height:48px;padding:6px 34px;border-radius:8px}
+body.game #next:disabled{background:rgba(255,255,255,.22);color:#fff;opacity:1}
+#tm .door.s{background:#6A2C91}#tm .door.n{background:#0B5CAD}.two.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+#tm .four .door{min-height:270px}.four .door>svg{height:150px}
+.gfig{display:block;width:min(100%,520px);height:auto;margin:0 0 10px}
+.gsum{display:flex;flex-wrap:wrap;gap:10px 34px;margin:14px 0 20px;font-weight:700}.gsum b{display:block;font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums}
+@media(max-width:640px){#tm .four .door{min-height:200px;padding:16px 18px}.four .door>svg{height:100px}.four .door b{font-size:26px}#gs{gap:2px 12px;font-size:15px}#gs>span:first-child{display:none}#gs .hts svg{width:22px;height:22px}}
 #brk{background:#0f3639}
 @media(prefers-reduced-motion:no-preference){.opt{transition:background-color .12s,border-color .12s}}
 </style>
@@ -354,6 +367,7 @@ body.test #next:disabled{background:rgba(255,255,255,.22);color:#fff;opacity:1}
   <span class="pos" id="pos"></span>
  </nav>
  <div id="tbarx" hidden><i></i></div>
+ <div id="gs" hidden></div>
  <div id="strip" hidden><div id="lane"></div><span id="stripT"></span></div>
 </div>
 <main id="qbody" aria-live="polite"></main>
@@ -458,7 +472,9 @@ const u=()=>U[S.lang];
 const F=(q,f)=>S.lang==="en"&&q.en&&q.en[f]!=null?q.en[f]:q[f];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inT=()=>R&&R.play;
-const save=()=>{if(inT())return mem.set("kuis-s-"+R.pid,JSON.stringify(S));try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const FRESH=()=>({ans:{},f:"all",wrong:false,shuf:false,cur:null,order:null,lang:S.lang,hl:{},x:{},hlm:false,xm:false,tl:T0,T:T0,tr:false,qt:{},bk:0,fl:{},flo:false,nt:{}});
+let G=null; // permainan yang sedang berjalan (sudden death atau 3 nyawa), lihat bagian di bawah
+const save=()=>{if(G)return gSave();if(inT())return mem.set("kuis-s-"+R.pid,JSON.stringify(S));try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const isOk=(q,c)=>q.dd?q.a.every((x,i)=>c[i]===x):c.length===q.a.length&&q.a.every(x=>c.includes(x));
@@ -529,6 +545,7 @@ function order(){return S.order&&S.order.length===Q.length?S.order:Q.map(q=>q.id
 function inF(q){return S.f==="all"||q.l===S.f||dom(q)===S.f}
 function list(){
  if(inT())return [Q[R.i]];
+ if(G)return [byId[S.cur]];
  return order().map(i=>byId[i]).filter(q=>q&&inF(q)&&(!S.wrong||(S.ans[q.id]&&!S.ans[q.id].ok)||S.ans[q.id]?.redo||q.id===S.cur)&&(!S.flo||S.fl[q.id]||q.id===S.cur));
 }
 function ui(){
@@ -576,11 +593,12 @@ function render(){
  ${q.dd&&!shown?`<p class="hint">${u().ddH}</p><div class="acts"${inT()?" hidden":""}><button class="pb" id="chk" ${put(q).includes(null)?"disabled":""}>${u().chk}</button></div>`:""}
  ${!shown&&!q.dd&&(q.m||S.xm)?`<p class="hint">${q.m?u().pick2(q.a.length)+" ":""}${S.xm?u().xOn:""}</p>`:""}
  ${q.m&&!shown&&!inT()?`<div class="acts"><button class="pb" id="chk" ${sel.length!==q.a.length?"disabled":""}>${u().chk}</button></div>`:""}
- ${shown?`<div class="exp"><h3 class="${A.ok?"ok":"no"}">${A.ok?u().ok:u().bad+keyTx(q)}</h3><div class="why">${C.D?F(q,"e"):`<p>${F(q,"e")}</p>`}</div>${rem}${src}${!A.ok?`<div class="acts"><button class="pb" id="retry">${u().retry}</button></div>`:""}</div>`:""}
+ ${shown?`<div class="exp"><h3 class="${A.ok?"ok":"no"}">${A.ok?u().ok:u().bad+keyTx(q)}</h3><div class="why">${C.D?F(q,"e"):`<p>${F(q,"e")}</p>`}</div>${rem}${src}${!A.ok&&!G?`<div class="acts"><button class="pb" id="retry">${u().retry}</button></div>`:""}</div>`:""}
  ${inT()&&R.locked?`<p class="lockmsg" id="lockS">${x().locked}</p>`:""}
- ${allDone&&i===ls.length-1?`<p class="hint">${u().allDone}</p>`:""}`;
+ ${allDone&&!G&&i===ls.length-1?`<p class="hint">${u().allDone}</p>`:""}`;
  $("pos").textContent=`${i+1} ${u().of} ${ls.length}`;
  $("prev").disabled=i===0;$("next").disabled=i===ls.length-1;
+ if(G)gBar(shown);
  if(inT()){$("pos").textContent=`${R.i+1} ${u().of} ${NQ}`;const a=ansOf(q),w=me();$("next").textContent=R.locked?x().locked:a?(!sync()&&w.seen.has(R.i)?x().ret:x().lock):!sync()&&S.fl[q.id]?x().skip1:x().lock;$("next").disabled=R.locked||!a&&(sync()||!S.fl[q.id]);$("navB").textContent=u().nav+(flN().length?` ⚑${flN().length}`:"")}
  panels();tdraw();
 }
@@ -663,7 +681,7 @@ function drawMenu(){
  const ts=d?Object.keys(C.L.id).filter(k=>"D"+k.split(".")[0]===d):[];
  $("menuT").textContent=C.h1[S.lang];
  $("menuIn").innerHTML=`<p class="small" style="margin-top:0">${C.intro[S.lang]}${C.video?` <a href="${C.video}" target="_blank" rel="noopener">YouTube ↗</a>`:""}</p>
- ${DBU||KUIS_SITE?`<div class="chips"><button class="cbtn" id="modeB">${x().lT} / ${x().tT}</button></div>`:""}
+ <div class="chips"><button class="cbtn" id="modeB">${[x().lT,...(DBU||KUIS_SITE?[x().tT]:[]),x().gm.sudden,x().gm.nyawa].join(" / ")}</button></div>
  <h3>${u().lang}</h3><div class="chips"><button data-lang="id" aria-pressed="${S.lang==="id"}">Bahasa Indonesia</button><button data-lang="en" aria-pressed="${S.lang==="en"}">English</button></div>
  <h3>${u().filt}</h3><div class="chips">${fs.map(([k,n])=>`<button data-f="${k}" aria-pressed="${S.f===k||k===d}">${esc(n)}</button>`).join("")}</div>
  ${ts.length?`<div class="chips sm" style="margin-top:8px">${ts.map(k=>`<button data-f="${k}" aria-pressed="${S.f===k}" title="${esc(Lb(k))}">${k}</button>`).join("")}</div>`:""}
@@ -673,7 +691,7 @@ function drawMenu(){
  <h3>&nbsp;</h3><div class="chips"><button class="cbtn" id="reset">${rsure?u().sure:u().reset}</button></div>
  <p class="small">${u().keys}</p>`;
 }
-function answer(c){const q=byId[S.cur];S.ans[q.id]={c,ok:isOk(q,c)};if(S.dd)delete S.dd[q.id];sel=[];save();render();}
+function answer(c){const q=byId[S.cur];S.ans[q.id]={c,ok:isOk(q,c)};if(G)gMark(q,S.ans[q.id].ok);if(S.dd)delete S.dd[q.id];sel=[];save();render();}
 function cross(j){
  const q=byId[S.cur],A=q&&S.ans[q.id];if(!q||q.dd||(A&&!A.redo)||!live(q))return;
  const X=S.x[q.id]||[];S.x[q.id]=X.includes(j)?X.filter(v=>v!==j):X.concat(j);
@@ -687,9 +705,9 @@ function pick(j){
  else if(inT()){sel=[j];render()}
  else answer([j]);
 }
-function go(d){if(inT())return;const ls=list(),i=ls.findIndex(q=>q.id===S.cur);const n=ls[i+d];if(n){S.cur=n.id;sel=[];save();render();scrollTo(0,0)}}
-function flag(){if(!S.cur||(inT()&&R.locked))return;if(S.fl[S.cur])delete S.fl[S.cur];else S.fl[S.cur]=1;save();render()}
-function toggle(k){if(inT()&&(k==="menu"||k==="nav"&&(sync()||R.locked)))return;P[k]=!P[k];if(k==="nav"||k==="menu"){if(P[k])P[k==="nav"?"menu":"nav"]=false}render();if(k==="note"&&P.note)$("noteTx").focus()}
+function go(d){if(inT())return;if(G){if(d>0&&!$("next").disabled)gNext();return}const ls=list(),i=ls.findIndex(q=>q.id===S.cur);const n=ls[i+d];if(n){S.cur=n.id;sel=[];save();render();scrollTo(0,0)}}
+function flag(){if(!S.cur||G||(inT()&&R.locked))return;if(S.fl[S.cur])delete S.fl[S.cur];else S.fl[S.cur]=1;save();render()}
+function toggle(k){if(G&&["menu","nav","note"].includes(k))return;if(inT()&&(k==="menu"||k==="nav"&&(sync()||R.locked)))return;P[k]=!P[k];if(k==="nav"||k==="menu"){if(P[k])P[k==="nav"?"menu":"nav"]=false}render();if(k==="note"&&P.note)$("noteTx").focus()}
 function setF(f){S.f=f;S.cur=null;sel=[];save();render()}
 /* calculator */
 const CA={d:"0",acc:null,op:null,fresh:true,m:0,ex:""};
@@ -759,13 +777,14 @@ document.addEventListener("click",ev=>{
  else if(id==="tBrk"||id==="bkEnd"){if(S.bk>0){S.bk=0;S.tr=S.tb||false}else{S.tb=S.tr;S.tr=false;S.bk=BRK}save();render()}
  else if(id==="prev")go(-1);
  else if(id==="next")inT()?lock():go(1);
+ else if(id==="gsX")gOff(),home();
  else if(id==="modeB"){S.tr=false;P.menu=false;save();render();home()}
  else if(id==="chk"){const q=byId[S.cur];answer(q.dd?put(q).slice():sel.slice())}
  else if(id==="retry"){S.ans[S.cur].redo=true;S.qt[S.cur]=0;delete S.x[S.cur];sel=[];save();render()}
  else if(id==="wrongOnly"){S.wrong=!S.wrong;if(S.wrong)Object.entries(S.ans).forEach(([k,a])=>{if(!a.ok){a.redo=true;delete S.x[k]}});S.cur=null;sel=[];save();render()}
  else if(id==="shuf"){S.shuf=!S.shuf;const ids=Q.map(q=>q.id);if(S.shuf)for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}S.order=ids;S.cur=null;save();render()}
  else if(id==="tReset"){if(tsure){S.tl=T0;S.tr=false;S.qt={};tsure=false}else tsure=true;save();render()}
- else if(id==="reset"){if(rsure){S={ans:{},f:"all",wrong:false,shuf:false,cur:null,order:null,lang:S.lang,hl:{},x:{},hlm:false,xm:false,tl:T0,T:T0,tr:false,qt:{},bk:0,fl:{},flo:false,nt:{}};sel=[];rsure=false;$("noteTx").dataset.q="";save();render()}else{rsure=true;render()}}
+ else if(id==="reset"){if(rsure){S=FRESH();sel=[];rsure=false;$("noteTx").dataset.q="";save();render()}else{rsure=true;render()}}
 });
 const CK={"*":"×","x":"×","/":"÷","-":"−","+":"+","Enter":"=","=":"=","Backspace":"⌫","Escape":"C","Delete":"CE",",":".",".":".","%":"%"};
 document.addEventListener("keydown",ev=>{
@@ -793,7 +812,7 @@ function tdraw(){
  $("tMin").textContent=S.tl<=0?u().tUp:mins;$("tUnit").hidden=S.tl<=0;
  tt.className="tt"+(S.tl<=0?" over":S.tl<=Math.min(600,T0*.2)?" warn":"");
  tt.title=`${u().tExam}: ${fmt(S.tl)}${S.tr?"":" ("+u().paused+")"}`;
- const e=S.qt[S.cur]||0,c=$("tQ");c.textContent="⏱ "+fmt(e);c.className="qchip"+(e>QT?" over":"");c.title=u().tQ;c.hidden=!S.cur;
+ const e=S.qt[S.cur]||0,c=$("tQ");c.textContent="⏱ "+fmt(G&&G.lim?QT-Math.min(QT,e):e);c.className="qchip"+(e>QT?" over":"");c.title=u().tQ;c.hidden=!S.cur;
  const fresh=!S.tr&&S.tl>=T0&&!Object.keys(S.qt).length;
  $("tStart").hidden=!fresh||S.bk>0;
  const r=$("tRun");r.hidden=fresh;r.innerHTML=S.tr?IC.pause:IC.play;r.title=S.tr?u().pause:u().resume;r.setAttribute("aria-label",r.title);r.disabled=S.bk>0;
@@ -813,6 +832,7 @@ const DIR=K.replace(/^pmp-kuis-|-v\d+$/g,"");
 const KUIS_SITE=["miniexam1","miniexam2","miniexam3","miniexam4","situasional10","mock120","mastery130","video200"].includes(DIR)?"https://yusufsopyan.github.io/kuis-pmp/":"";
 const [DBU,DBQ]=(window.KUIS_DB||"").split("?"),NQ=Q.length;
 const X={id:{
+ gm:{sudden:"Sudden death",nyawa:"3 nyawa"},gd:{sudden:"Jawab benar berturut-turut. Satu kali salah, permainan selesai.",nyawa:"Boleh salah dua kali. Salah yang ketiga mengakhiri permainan."},gr:n=>`Rekor ${n}`,gn:"Belum ada rekor",gt:"Batas waktu",gt0:"Tanpa batas",gt1:"1 menit per soal",gtD:"Kalau waktunya habis, soal itu dihitung salah.",gRule:n=>`Soal diambil acak dari ${n} soal di kuis ini, tanpa pengulangan. Pembahasan muncul setelah tiap jawaban. Progres latihan Anda tidak berubah.`,gGo:"Mulai",gCo:n=>`Lanjutkan, sudah benar ${n}`,gNew:"Mulai dari awal",gOk:"Benar",gRun:"Benar berturut-turut",gX:"Keluar",gPick:"Pilih jawaban dulu",gRes:"Lihat hasil",gLeft:n=>`Sisa nyawa ${n} dari 3`,gE:{sudden:n=>n?`${n} benar berturut-turut`:"Langsung salah di soal pertama",nyawa:n=>`${n} benar sebelum nyawa habis`},gAll:n=>`Tamat, semua ${n} soal selesai`,gBest:"Rekor baru",gRec:"Rekor",gAns:"Dijawab",gRv:"Soal yang dimainkan",gRvD:"Pilih nomor untuk membaca lagi soal dan pembahasannya.",gAg:"Main lagi",out:"‹ Kembali ke Racik kuis",
  pickT:"Mau belajar dengan cara apa?",lT:"Latihan",lD:"Kerjakan sendiri. Pembahasan muncul begitu jawaban dipilih.",lC:(a,n)=>`Lanjutkan: ${a} dari ${n} soal sudah dijawab.`,
  tT:"Test bareng",tD:"Mulai serentak dengan teman, tanpa login. Pembahasan dan ranking muncul di akhir.",back:"‹ Kembali",
  homeT:"Test bareng",mk:"Buat ruang baru",mkD:"Anda memegang tombol mulai.",jn:"Masuk ruang",jnD:"Pakai kode dari pembuat ruang.",code:"Kode ruang",name:"Nama Anda",namePh:"Nama panggilan",dice:"Ganti karakter",
@@ -830,6 +850,7 @@ const X={id:{
  rvT:"Review jawaban",rvD:"Angka kecil di tiap nomor adalah persentase peserta yang benar.",rvC:p=>`${p}% peserta benar`,rvY:(s,p)=>`Waktu Anda ${s} detik, ${p} poin`,rvN:"Tidak Anda jawab",yourA:"Jawaban Anda",key:"Kunci",
  more:"Main lagi dengan ruang baru",nextR:"Masuk ronde berikutnya",toL:"Ke mode latihan",replay:"Putar ulang animasi",leave:"Keluar",dup:"Simpan link ruang ini untuk membuka hasilnya lagi."},
 en:{
+ gm:{sudden:"Sudden death",nyawa:"3 lives"},gd:{sudden:"Answer correctly in a row. One mistake ends the game.",nyawa:"Two mistakes are allowed. The third one ends the game."},gr:n=>`Best ${n}`,gn:"No record yet",gt:"Time limit",gt0:"No limit",gt1:"1 minute per question",gtD:"If time runs out, that question counts as wrong.",gRule:n=>`Questions come at random from the ${n} in this quiz, without repeats. The explanation appears after each answer. Your practice progress stays as it is.`,gGo:"Start",gCo:n=>`Continue, ${n} correct so far`,gNew:"Start from the beginning",gOk:"Correct",gRun:"Correct in a row",gX:"Leave",gPick:"Pick an answer first",gRes:"See result",gLeft:n=>`${n} of 3 lives left`,gE:{sudden:n=>n?`${n} correct in a row`:"Wrong on the first question",nyawa:n=>`${n} correct before running out of lives`},gAll:n=>`All ${n} questions completed`,gBest:"New record",gRec:"Best",gAns:"Answered",gRv:"Questions you played",gRvD:"Pick a number to read the question and explanation again.",gAg:"Play again",out:"‹ Back to the quiz builder",
  pickT:"How do you want to study?",lT:"Practice",lD:"Work alone. The explanation appears as soon as you pick an answer.",lC:(a,n)=>`Continue: ${a} of ${n} questions answered.`,
  tT:"Group test",tD:"Start together with friends, no login. Explanations and ranking come at the end.",back:"‹ Back",
  homeT:"Group test",mk:"Create a room",mkD:"You hold the start button.",jn:"Join a room",jnD:"Use the code from the room's creator.",code:"Room code",name:"Your name",namePh:"Nickname",dice:"Change character",
@@ -985,7 +1006,7 @@ function nextQ(i){
  S.cur=i<0?null:Q[i].id;save();render();scrollTo(0,0);const b=$("qbody");b.classList.remove("in");void b.offsetWidth;b.classList.add("in")}
 function play(on){
  if(on===R.play)return;
- if(on){R.S0=S;S={ans:{},f:"all",wrong:false,shuf:false,cur:null,order:null,lang:S.lang,hl:{},x:{},hlm:false,xm:false,tl:T0,T:T0,tr:false,qt:{},bk:0,fl:{},flo:false,nt:{}};
+ if(on){gOff();R.S0=S;S=FRESH();
   try{Object.assign(S,JSON.parse(mem.get("kuis-s-"+R.pid)||"{}"),{lang:R.S0.lang,bk:0})}catch(e){}
   P={};$("noteTx").dataset.q="";R.play=true;$("tm").hidden=true;view="";
   nextQ(sync()?segNow(T()).b?segNow(T()).at:segNow(T()).i:front(me()))}
@@ -1038,7 +1059,51 @@ function home(){
  const dl=`<svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="70" y="30" width="160" height="112" rx="8" fill="#fff"/><path d="M88 54h90M88 70h64" stroke="#3b6e72" stroke-width="7" stroke-linecap="round"/><rect x="86" y="86" width="128" height="18" rx="4" fill="#cdebd8"/><path d="M94 95l5 5 9-10" stroke="#0b7a3b" stroke-width="4" fill="none"/><rect x="86" y="110" width="128" height="18" rx="4" fill="#e7eded"/><g transform="translate(196 92) scale(.86)">${av(33)}</g></svg>`;
  const dt=`<svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="112" y="92" width="76" height="98" fill="#ffc93c"/><rect x="36" y="122" width="76" height="68" fill="#cfd8dc"/><rect x="188" y="140" width="76" height="50" fill="#e39a5f"/><g transform="translate(116 20) scale(.7)">${av(0)}</g><g transform="translate(42 54) scale(.66)">${av(13)}</g><g transform="translate(194 72) scale(.66)">${av(64)}</g></svg>`;
  const tb=`${dt}<b>${x().tT}</b><span>${x().tD}</span>`;
- show("home",`${SKY}<div class="wrap">${topbar(`<b>${esc(C.h1[S.lang])}</b>`)}<h1>${x().pickT}</h1><div class="two" style="margin-top:22px"><button class="door l" data-tm="practice">${dl}<b>${x().lT}</b><span>${a?x().lC(a,NQ):x().lD}</span></button>${DBU?`<button class="door t" data-tm="lobbyhome">${tb}</button>`:`<a class="door t" href="${KUIS_SITE+DIR}/#test" target="_blank" rel="noopener">${tb}</a>`}</div></div>`);
+ show("home",`${SKY}<div class="wrap">${topbar(C.out?`<button class="gh" data-tm="out">${x().out}</button>`:`<b>${esc(C.h1[S.lang])}</b>`)}<h1>${x().pickT}</h1><div class="two four" style="margin-top:22px"><button class="door l" data-tm="practice">${dl}<b>${x().lT}</b><span>${a?x().lC(a,NQ):x().lD}</span></button>${DBU?`<button class="door t" data-tm="lobbyhome">${tb}</button>`:KUIS_SITE?`<a class="door t" href="${KUIS_SITE+DIR}/#test" target="_blank" rel="noopener">${tb}</a>`:""}${["sudden","nyawa"].map(m=>`<button class="door ${m[0]}" data-tm="g-${m}">${gFig(m)}<b>${x().gm[m]}</b><span>${x().gd[m]}${gRec(m).best?` ${x().gr(gRec(m).best)}.`:""}</span></button>`).join("")}</div></div>`);
+}
+/* ===== Sudden death dan 3 nyawa: main sendiri, tanpa jaringan =====
+ Tersimpan di localStorage K+"-main": {sudden|nyawa: {best, g, s}, lim}. g = permainan berjalan {m, o urutan id, i, lives, ok, lim, end}, s = S milik permainan itu.
+ Selama G terisi, S diganti sementara (S0 = progres latihan), jadi latihan tidak tersentuh. */
+const GK=K+"-main";let gSet={lim:false},gS0=null,gm="sudden",gLast=null;
+try{gSet=Object.assign(gSet,JSON.parse(mem.get(GK)||"{}"))}catch(e){}
+const gRec=m=>gSet[m]||(gSet[m]={best:0}),gPut=()=>mem.set(GK,JSON.stringify(gSet));
+function gSave(){gRec(G.m).g=G;gRec(G.m).s=S;gPut()}
+const hts=n=>`<span class="hts" role="img" aria-label="${x().gLeft(n)}">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?"":"off"}"><path d="M12 21C5 15 2 11.500 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 3.500-3 7-10 13z" fill="#ff6b5e" stroke="#fff" stroke-width="1.500"/></svg>`).join("")}</span>`;
+const gFig=(m,c="")=>m==="sudden"?`<svg class="${c}" viewBox="0 0 300 150" aria-hidden="true"><path d="M0 104Q150 128 300 104" fill="none" stroke="#ffe14d" stroke-width="5"/><path d="M14 150V84M286 150V84" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M92 76l116-14" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g transform="translate(112 40) scale(.76)">${av(0)}</g></svg>`:`<svg class="${c}" viewBox="0 0 300 150" aria-hidden="true">${[[20,30],[56,14],[92,30]].map(([a,b],i)=>`<g transform="translate(${a+(i*14)} ${b}) scale(2.500)" opacity="${i<2?1:.35}"><path d="M12 21C5 15 2 11.500 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 3.500-3 7-10 13z" fill="#ff6b5e" stroke="#fff" stroke-width="1.200"/></g>`).join("")}<g transform="translate(200 52) scale(.9)">${av(13)}</g></svg>`;
+function gHome(m){
+ gm=m;const r=gRec(m),g=r.g&&!r.g.end&&r.g.o.every(i=>byId[i])?r.g:null;view="";
+ show("gh",`${SKY}<div class="wrap" style="max-width:760px">${topbar(backB("home"))}${gFig(m,"gfig")}<h1>${x().gm[m]}</h1><p style="font-size:20px">${x().gd[m]}</p><p>${x().gRule(NQ)}</p><p><b>${r.best?x().gr(r.best):x().gn}</b></p>
+ <label class="f">${x().gt}</label><div class="seg">${[["",x().gt0],["1",x().gt1]].map(([v,t])=>`<button type="button" data-set="glim" data-v="${v}" aria-pressed="${!!v===!!gSet.lim}">${t}</button>`).join("")}</div><p class="mut" style="margin-top:8px">${x().gtD}</p>
+ <div class="bar" style="justify-content:flex-start;gap:14px;margin-top:22px">${g?`<button class="cta" data-tm="gcont">${x().gCo(g.ok)}</button><button class="gh" data-tm="gstart">${x().gNew}</button>`:`<button class="cta" data-tm="gstart">${x().gGo}</button>`}</div></div>`);
+}
+function gStart(m,lanjut){
+ const r=gRec(m);if(!G)gS0=S;const L=gS0.lang;
+ if(lanjut&&r.g){G=r.g;S=Object.assign(FRESH(),r.s,{lang:L})}
+ else{const o=Q.map(q=>q.id);for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
+  G={m,o,i:0,lives:m==="nyawa"?3:1,ok:0,lim:!!gSet.lim,end:false,rec:false};S=FRESH();S.lang=L;S.cur=o[0]}
+ S.tr=true;P={};sel=[];dt=null;$("noteTx").dataset.q="";document.body.classList.add("game");$("gs").hidden=false;$("tm").hidden=true;view="";save();render();scrollTo(0,0);
+}
+function gOff(){if(!G)return;save();const L=S.lang;S=gS0;S.lang=L;G=gS0=null;P={};sel=[];dt=null;document.body.classList.remove("game");$("gs").hidden=true;render()}
+function gMark(q,ok){
+ const r=gRec(G.m);if(ok){G.ok++;if(G.ok>r.best){G.rec=true;r.best=G.ok}}else G.lives--;
+ if(G.lives<=0||G.i===G.o.length-1)G.end=true}
+function gBar(shown){
+ $("gs").innerHTML=`<span>${x().gm[G.m]}</span>${G.m==="nyawa"?hts(G.lives):""}<span>${G.m==="sudden"?x().gRun:x().gOk} <b>${G.ok}</b></span><span>${x().gRec} <b>${gRec(G.m).best}</b></span><span class="sp"></span><button id="gsX">${x().gX}</button>`;
+ $("pos").textContent=`${G.i+1} ${u().of} ${G.o.length}`;$("prev").disabled=true;$("next").disabled=!shown;$("next").textContent=!shown?x().gPick:G.end?x().gRes:u().next}
+function gNext(){if(G.end){const l={g:G,s:S};gOff();gEnd(l);return}G.i++;S.cur=G.o[G.i];sel=[];dt=null;P={};save();render();scrollTo(0,0)}
+function gEnd(l){
+ gLast=l;const {g}=l,win=g.lives>0,n=g.i+1;gm=g.m;rvI=Math.max(0,g.o.slice(0,n).findLastIndex(i=>!l.s.ans[i]?.ok));view="";
+ show("gres",`${SKY}<canvas id="conf"></canvas><div class="wrap">${topbar(backB("home"))}${gFig(g.m,"gfig")}<h1>${win?x().gAll(NQ):x().gE[g.m](g.ok)}</h1>
+ <div class="gsum"><div><b>${g.ok}</b>${x().gOk}</div><div><b>${n}</b>${x().gAns}</div><div><b>${gRec(g.m).best}</b>${g.rec?x().gBest:x().gRec}</div></div>
+ <div class="bar" style="justify-content:flex-start"><button class="cta" data-tm="gstart">${x().gAg}</button>${["sudden","nyawa"].filter(m=>m!==g.m).map(m=>`<button class="gh" data-tm="g-${m}">${x().gm[m]}</button>`).join("")}<button class="gh" data-tm="practice">${x().toL}</button></div>
+ <h2>${x().gRv}</h2><p class="mut">${x().gRvD}</p><div class="qn" id="qn"></div><div id="rvb"></div></div>`);
+ gReview();if((g.rec&&g.ok>2||win)&&!calmM)confetti();
+}
+function gReview(){
+ const {g,s}=gLast,i=rvI,q=byId[g.o[i]],A=s.ans[q.id],o=F(q,"o");
+ $("qn").innerHTML=g.o.slice(0,g.i+1).map((id,k)=>`<button data-rv="${k}" class="${s.ans[id]?.ok?"c":"w"}${k===i?" cur":""}" aria-label="${u().qn(k+1)}">${k+1}</button>`).join("");
+ const row=(k,t,y)=>`<div class="ro ${k?"ok":y?"no":""}"><div><span>${t}</span>${k||y?`<span class="you" style="color:${k?"#07552a":"#8f1a12"}">${k?"✓ "+x().key:"✗"}${y?" · "+x().yourA:""}</span>`:""}</div></div>`;
+ $("rvb").innerHTML=`<article class="rv"><div class="hdr"><i>${u().qn(i+1)}</i><i>${esc(tagOf(q))}</i><i class="${A.ok?"g":"r"}">${A.ok?u().ok:x().rvN&&!A.c.length?x().rvN:u().bad+keyTx(q)}</i></div><div class="q">${esc(F(q,"q"))}</div>${q.img?`<div class="fig"><img src="${q.img.src}" alt="${esc(q.img.alt[S.lang])}"></div>`:""}${q.dd?q.dd.map((l,j)=>row(true,`${j+1}) ${esc(l)} → <b>${LET[q.a[j]]}. ${esc(o[q.a[j]])}</b>`,A.c[j]===q.a[j])).join(""):o.map((t,j)=>row(q.a.includes(j),`${LET[j]}. ${esc(t)}`,A.c.includes(j))).join("")}<div class="why">${C.D?F(q,"e"):`<p>${F(q,"e")}</p>`}</div></article>`;
 }
 function testHome(code){
  show("th",`${SKY}<div class="wrap">${topbar(backB("home"))}<h1>${x().homeT}</h1><p class="mut">${esc(C.h1[S.lang])}</p><div class="two">
@@ -1066,6 +1131,7 @@ async function tryCode(code){
  if(!/^[A-Z2-9]{5}$/.test(code))return er(x().noCode);
  let d;try{d=await api("GET","rooms/"+code)}catch(e){return er(x().net)}
  if(!d||!d.meta)return er(x().noRoom);
+ if(d.meta.quiz!==K&&d.meta.quiz.startsWith("r1:")){if(/\/racik\/$/.test(location.pathname)){location.hash=code;location.reload()}else location.href=`../racik/#${code}`;return} // racikan sendiri: soalnya tersimpan di kode ruang
  if(d.meta.quiz!==K){const o=/^pmp-kuis-([a-z0-9]+)-v\d+$/.exec(d.meta.quiz);if(o){location.href=`../${o[1]}/#${code}`;return}return er(x().other)}
  const ses=mem.get("kuis-pid-"+code,sessionStorage);if(ses&&d.players?.[ses]?.info)return enter(code,ses,d);
  if(mem.get("kuis-host-"+code)==="1"&&!mem.get("kuis-pid-"+code))return enter(code,null,d);
@@ -1147,11 +1213,15 @@ function confetti(){
  const a=Array.from({length:170},(_,i)=>({x:w/2+(Math.random()-.5)*w*.3,y:h*.55,vx:(Math.random()-.5)*w*.9,vy:-h*(.7+Math.random()*.9),s:6+Math.random()*8,r:Math.random()*6,k:COL[i%10]}));
  (function f(n){const t=(n-t0)/1000;g.clearRect(0,0,w,h);if(t>5||!c.isConnected)return;for(const p of a){const X=p.x+p.vx*t*(1-t*.08),Y=p.y+p.vy*t+h*.55*t*t;g.save();g.translate(X,Y);g.rotate(p.r+t*4);g.scale(1,Math.cos(p.r+t*7));g.fillStyle=p.k;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()}requestAnimationFrame(f)})(t0);
 }
-function leave(keep){if(R){if(R.play)play(false);R.es&&R.es.close();R=null}endRun++;document.body.classList.remove("test");if(keep)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+function leave(keep){gOff();if(R){if(R.play)play(false);R.es&&R.es.close();R=null}endRun++;document.body.classList.remove("test");if(keep)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 const fail=e=>{const j=$("je");if(j)j.textContent=x().net;console.warn(e)};
 async function act(k,b){
- if(k==="lang"){S.lang=S.lang==="id"?"en":"id";save();render();const v=view;view="";if(v==="home")home();else if(v==="th")testHome($("jc")?.value);else if(v==="setup")setupV();else if(v==="join")tryCode(JD.code);else if(v==="res")result(false,true)}
+ if(k==="lang"){S.lang=S.lang==="id"?"en":"id";save();render();const v=view;view="";if(v==="home")home();else if(v==="gh")gHome(gm);else if(v==="gres")gEnd(gLast);else if(v==="th")testHome($("jc")?.value);else if(v==="setup")setupV();else if(v==="join")tryCode(JD.code);else if(v==="res")result(false,true)}
  else if(k==="home"){leave();home()}
+ else if(k==="out")C.out();
+ else if(k==="g-sudden"||k==="g-nyawa")gHome(k.slice(2));
+ else if(k==="gstart")gStart(gm);
+ else if(k==="gcont")gStart(gm,true);
  else if(k==="practice"){leave();view="";$("tm").hidden=true}
  else if(k==="lobbyhome"){leave();testHome()}
  else if(k==="leave"){leave();home()}
@@ -1167,8 +1237,8 @@ async function act(k,b){
  else if(k==="nextroom"){const c=R.d.next,me=mine();if(!me)return tryCode(c);avSel=me.info.av;const d=await api("GET","rooms/"+c);R.es.close();if(d.start)await enter(c,null,d);else await join(c,me.info.name,d)}
 }
 $("tm").addEventListener("click",ev=>{const b=ev.target.closest("[data-tm],[data-set],[data-rv]");if(!b||b.disabled)return;ev.stopPropagation();
- if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;setup[k]=k==="mode"?v:!!v;const y=$("tm").scrollTop;setupV();$("tm").scrollTop=y}
- else if(b.dataset.rv){rvI=+b.dataset.rv;review()}
+ if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;if(k==="glim"){gSet.lim=v==="1";view="";gHome(gm);return}setup[k]=k==="mode"?v:!!v;const y=$("tm").scrollTop;setupV();$("tm").scrollTop=y}
+ else if(b.dataset.rv){rvI=+b.dataset.rv;view==="gres"?gReview():review()}
  else act(b.dataset.tm,b).catch(fail)});
 $("tm").addEventListener("input",ev=>{const id=ev.target.id,v=i=>Math.max(0,parseFloat($(i).value)||0);if(id==="pm"||id==="ps"){setup.per=v("pm")*60+v("ps");$("tl").value=num1(setup.per*NQ/60)}else if(id==="tl"){setup.per=Math.round(v("tl")*6000/NQ)/100;$("pm").value=Math.floor(setup.per/60);$("ps").value=num1(setup.per%60)}else return;if(setup.per)$("rl").textContent=gTxt()});
 $("tm").addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.target,b=f.querySelector("button.cta,button:not([type])"),nm=$("nm")?.value.trim();
@@ -1176,17 +1246,17 @@ $("tm").addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.targ
  if(f.id==="sf"&&!(setup.per>=5&&setup.per<=1800&&setup.per*NQ<=39600)){$("je").textContent=x().badT;$("pm").focus();return}
  b.disabled=true;try{if(f.id==="jf")await tryCode($("jc").value);else if(f.id==="sf")await create(setup,nm);else await join(JD.code,nm,JD.d)}catch(e){if(f.id==="nf"&&e.code===401)$("je").textContent=x().begun;else fail(e)}b.disabled=false});
 $("tm").addEventListener("keydown",e=>e.stopPropagation());
-const hashIn=()=>{const h=location.hash.slice(1);if(!DBU)return;if(/^[A-Z2-9]{5}$/i.test(h)&&(!R||R.code!==h.toUpperCase())){leave(true);tryCode(h).catch(fail)}else if(h==="test"&&!R)testHome()};
+const hashIn=()=>{const h=location.hash.slice(1);if((h==="sudden"||h==="nyawa")&&!R){gOff();gHome(h);return}if(!DBU)return;if(/^[A-Z2-9]{5}$/i.test(h)&&(!R||R.code!==h.toUpperCase())){leave(true);tryCode(h).catch(fail)}else if(h==="test"&&!R)testHome()};
 addEventListener("hashchange",hashIn);
 let last=Date.now(),n=0;
 setInterval(()=>{const now=Date.now(),d=(now-last)/1000;last=now;
  if(S.bk>0){S.bk-=d;if(S.bk<=0){S.bk=0;S.tr=S.tb||false;render()}}
- else if(S.tr){if(S.tl>0)S.tl=Math.max(0,S.tl-d);if(qLive())S.qt[S.cur]=(S.qt[S.cur]||0)+d}
+ else if(S.tr){if(S.tl>0)S.tl=Math.max(0,S.tl-d);if(qLive()){S.qt[S.cur]=(S.qt[S.cur]||0)+d;if(G&&G.lim&&S.qt[S.cur]>=QT){const q=byId[S.cur];answer(q.dd?put(q).slice():q.m?sel.slice():[])}}}
  tdraw();if(++n%5===0)save();},1000);
 addEventListener("pagehide",save);
 cpress("C");
 render();
-if(DBU||KUIS_SITE){home();hashIn()}
+if(C.mode)gHome(C.mode);else if(DBU||KUIS_SITE){home();hashIn()}
 }
 </script>
 </body>
