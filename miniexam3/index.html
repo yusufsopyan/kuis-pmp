@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini Exam 3</title>
+<meta name="claude:search" content="Simulasi ujian PMP interaktif berisi 10 soal Mini Exam 3 (9 situasional dan 1 drag and drop rumus earned value), dipetakan ke task ECO Juli 2026. Tampilan mirip ujian komputer: timer menit di kanan atas, tombol terjemahan di dalam soal, kalkulator, note per soal, highlight, strikethrough, tandai soal dan navigasi nomor soal. Pembahasan tiap opsi, skor, ulang soal salah, bahasa Indonesia dan Inggris.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Shared exam-style quiz template: kuis-pmp/exam-template.html (used by mastery/build.py and video-1/build.py) */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191b1b);--ink:light-dark(#1d1f20,#ecefee);--mut:light-dark(#5a6062,#a7afb0);--pl:light-dark(#d5dcdc,#333a3b);--pl2:light-dark(#f1f4f4,#232829);--hd:#3b6e72;--tb:#557f83;--ft:#5b8f93;--btn:#4b8286;--y:#ffe14d;--ok:light-dark(#0b7a3b,#5fd08a);--bad:light-dark(#c0261c,#ff7b70);--okb:light-dark(#e6f4ea,#173222);--badb:light-dark(#fbe7e5,#3a1d1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:4px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:10}
+.hd{background:var(--hd);color:#fff;display:flex;align-items:center;gap:10px;padding:8px max(14px,2vw)}
+.hd .ttl{font-size:clamp(18px,2.4vw,26px);font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:transparent;border:0;color:#fff;min-height:40px;min-width:40px;padding:4px 8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600}
+.ib:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.ib[aria-pressed=true]{background:rgba(255,255,255,.22)}
+.ib svg{width:20px;height:20px;flex:none}
+.tm{display:flex;align-items:center;gap:4px}
+.tt{text-align:right;line-height:1.05;padding-left:6px}
+.tt b{font-size:clamp(18px,2.2vw,22px);font-weight:800;font-variant-numeric:tabular-nums}
+.tt span{font-size:14px;opacity:.9;margin-left:3px}
+.tt.warn b{color:var(--y)}.tt.over b{color:#ffb0a8}
+.qchip{font-size:13px;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.22);padding:3px 8px;border-radius:10px;white-space:nowrap}
+.qchip.over{background:#c0261c}
+.go{background:var(--y);color:#111;border:0;white-space:nowrap;min-height:36px;padding:4px 12px;font-weight:700;font-size:15px}
+.tb{background:var(--tb);color:#fff;display:flex;align-items:center;gap:2px 6px;flex-wrap:wrap;padding:2px max(8px,1.5vw)}
+.tb .sp{flex:1}
+.sw{width:18px;height:18px;flex:none;border-radius:2px}
+.sw.n{background:#fff}.sw.h{background:#f5a623}
+.pos{font-weight:700;padding:0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#flg[aria-pressed=true]{background:#c0261c}
+#noteB.has::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--y);margin-left:-2px;align-self:flex-start}
+@media(max-width:620px){.tb .lb{display:none}.hd .ttl{font-size:17px}}
+main{max-width:1000px;margin:0 auto;padding:clamp(18px,3vw,34px) max(16px,4vw) 110px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mut);font-size:14px;margin-bottom:12px}
+.tag{background:var(--pl2);border:1px solid var(--pl);padding:2px 8px;border-radius:3px;font-weight:600}
+.ftag{background:#c0261c;color:#fff;padding:2px 8px;border-radius:3px;font-weight:700}
+.q{font-size:clamp(17px,2vw,20px);line-height:1.55;margin:0 0 18px;white-space:pre-line}
+.fig{overflow-x:auto;background:#fff;border:1px solid var(--pl);border-radius:6px;padding:8px;margin:0 0 18px}.fig img{display:block;width:100%;min-width:520px;max-width:900px;height:auto;margin:auto}
+.q.hlmode{cursor:text;outline:2px dashed #f5a623;outline-offset:6px}
+mark{background:var(--y);color:#111;padding:0 1px;cursor:pointer}
+.trb{background:var(--btn);color:#fff;border:0;min-height:44px;padding:8px 22px;font-weight:700;margin:0 0 18px}
+.trb:hover{filter:brightness(1.08)}
+.opts{display:grid;gap:4px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:transparent;border:2px solid transparent;padding:8px 10px;width:100%;font-size:clamp(16px,1.9vw,19px);line-height:1.45}
+.opt:hover:not(:disabled){background:var(--pl2)}
+.rd{flex:none;width:18px;height:18px;margin-top:4px;border-radius:50%;border:2px solid #6c7a8f;background:#6c7a8f;position:relative}
+.rd.sq{border-radius:3px}
+.opt.sel .rd{background:var(--bg);border-color:var(--btn);border-width:3px}
+.opt.sel .rd::after{content:"";position:absolute;inset:2px;border-radius:inherit;background:var(--btn)}
+.opt.sel{background:var(--pl2);border-color:var(--btn)}
+.opt.ok{background:var(--okb);border-color:var(--ok)}
+.opt.ok .rd{background:var(--ok);border-color:var(--ok)}
+.opt.no{background:var(--badb);border-color:var(--bad)}
+.opt.no .rd{background:var(--bad);border-color:var(--bad)}
+.opt:disabled{opacity:1;cursor:default}
+.opt.x span{text-decoration:line-through;text-decoration-thickness:2px;opacity:.5}
+.opt.x .rd{opacity:.4}
+.opts.xmode .opt{cursor:crosshair}
+/* drag and drop (q.dd = slot labels, q.o = terms, q.a[i] = term index for slot i) */
+.dd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.dd h4{margin:0 0 8px;font-size:15px;color:var(--mut)}
+.dd ol,.dd .bank{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.dd li{display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr);gap:4px 12px;align-items:center}
+.dd li>b{font-size:18px;white-space:nowrap}
+.dd li>small{grid-column:2;font-size:14px;color:var(--ok);font-weight:700}
+.term,.slot{min-height:52px;width:100%;text-align:left;padding:8px 12px;font-size:16px;line-height:1.35;border:2px solid var(--btn);background:var(--pl2)}
+.term[data-t],.slot[data-t]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.term.sel{background:var(--btn);color:#fff}
+.slot:not([data-t]){border-style:dashed;background:transparent;color:var(--mut)}
+.slot.over,.dd.pk .slot:hover{outline:3px solid var(--y);outline-offset:1px}
+.slot:disabled{opacity:1;color:inherit;cursor:default}
+.slot.ok{border-color:var(--ok);background:var(--okb)}.slot.no{border-color:var(--bad);background:var(--badb)}
+.ghost{position:fixed;z-index:50;pointer-events:none;width:auto;max-width:300px;box-shadow:0 8px 20px rgba(0,0,0,.35);background:var(--btn);color:#fff}
+.term.off,.slot.off{opacity:.35}
+@media(max-width:620px){.dd{gap:12px}.dd li{grid-template-columns:minmax(0,1fr)}.dd li>small{grid-column:1}.term,.slot{font-size:15px;padding:8px}}
+.hint{color:var(--mut);font-size:14px;margin:12px 0 0}
+.lk{background:none;border:0;padding:0;text-decoration:underline;color:var(--mut);font-size:14px;margin-left:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pb{background:var(--btn);color:#fff;border:0;min-height:44px;padding:8px 20px;font-weight:700}
+.exp{margin-top:22px;border-left:6px solid var(--btn);padding:4px 0 4px 16px}
+.exp h3{margin:0 0 6px;font-size:19px}
+.exp h3.ok{color:var(--ok)}.exp h3.no{color:var(--bad)}
+.exp p{margin:6px 0}
+.why ul{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:8px}
+.why li{padding:8px 10px;border-radius:6px;background:var(--pl2)}
+.why li.y{background:var(--okb)}
+.why .fix{font-size:14px;opacity:.85;margin-top:8px}
+.src{color:var(--mut);font-size:14px}
+.done{text-align:center;padding:40px 0}
+.done b{font-size:28px;display:block;margin-bottom:8px}
+.ft{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--ft);color:#fff;display:flex;justify-content:flex-end;align-items:center;gap:4px 18px;padding:6px max(14px,2vw);padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.ft .ib{font-size:16px}
+.pane{position:fixed;z-index:30;background:var(--bg);color:var(--ink);border:1px solid var(--pl);box-shadow:0 10px 30px rgba(0,0,0,.28);border-radius:6px;overflow:hidden}
+.pane[hidden],.ov[hidden]{display:none}
+.ph{background:var(--hd);color:#fff;display:flex;align-items:center;gap:8px;padding:2px 4px 2px 12px;font-weight:700;cursor:move;touch-action:none;user-select:none}
+.ph span{flex:1}
+#calc{top:120px;right:16px;width:272px}
+#note{top:120px;left:16px;width:min(360px,calc(100vw - 32px))}
+#trp{top:110px;left:50%;transform:translateX(-50%);width:min(640px,calc(100vw - 32px))}
+#trp.moved{transform:none}
+#trIn{padding:14px 16px 16px;max-height:min(60vh,520px);overflow:auto;font-size:16px;line-height:1.5}
+#trIn p{margin:0 0 12px;white-space:pre-line}
+#trIn ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#trIn li{display:flex;gap:8px}
+#trIn li b{flex:none}
+#note textarea{display:block;width:100%;min-height:180px;resize:vertical;border:0;padding:12px;font:16px/1.5 inherit;font-family:inherit;background:var(--bg);color:var(--ink)}
+.cd{padding:10px 12px 4px;text-align:right;background:var(--pl2)}
+.cd small{display:block;min-height:18px;color:var(--mut);font-size:13px}
+.cd div{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.ck{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
+.ck button{min-height:44px;border:1px solid var(--pl);background:var(--bg);font-size:17px;font-weight:600}
+.ck button:hover{background:var(--pl2)}
+.ck .op{background:var(--pl2)}
+.ck .eq{background:var(--btn);color:#fff;border-color:var(--btn)}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(10,20,20,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:var(--bg);color:var(--ink);width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.dlg .ph{cursor:default;position:sticky;top:0}
+.dlg .in{padding:16px clamp(16px,3vw,24px) 20px}
+.dlg h3{font-size:16px;margin:18px 0 8px}
+.dlg h3:first-child{margin-top:0}
+#menu{justify-content:flex-start;align-items:stretch;padding:0}
+#menu .dlg{width:min(460px,100%);max-height:none;height:100dvh;border-radius:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.cbtn{border:2px solid var(--pl);background:var(--bg);min-height:40px;padding:4px 12px;font-size:15px}
+.chips button[aria-pressed=true],.cbtn[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.chips.sm button{min-height:34px;padding:2px 10px;font-size:14px}
+.cbtn.red[aria-pressed=true]{background:#c0261c;border-color:#c0261c}
+.big{font-size:40px;font-weight:800;line-height:1}
+.small{font-size:14px;color:var(--mut)}
+.row{margin-bottom:10px;font-size:15px}
+.row>div:first-child{display:flex;justify-content:space-between;gap:8px}
+.row.sub{font-size:13px}
+.track{height:10px;background:var(--pl);margin-top:3px;display:flex}
+.track i{display:block;height:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:12px 0}
+.grid button{position:relative;min-height:44px;border:2px solid var(--pl);background:var(--bg);font-weight:600;font-size:15px}
+.grid .a{background:var(--pl2);border-color:var(--btn)}
+.grid .c{background:var(--ok);border-color:var(--ok);color:#fff}
+.grid .w{background:var(--bad);border-color:var(--bad);color:#fff}
+.grid .cur{outline:3px solid var(--y);outline-offset:1px}
+.grid .f::after{content:"";position:absolute;top:-2px;right:-2px;border-style:solid;border-width:0 13px 13px 0;border-color:transparent #c0261c transparent transparent}
+.grid .s::before{content:"";position:absolute;bottom:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:var(--y);border:2px solid #111}
+.grid .n{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.cnt{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+.cnt b{font-variant-numeric:tabular-nums}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.sc>div{border:2px solid var(--pl);border-radius:6px;padding:10px 12px}
+.sc>div.pass{border-color:var(--ok)}.sc>div.fail{border-color:var(--bad)}.sc>div.pend{border-color:#d08a00}
+.sc h4{margin:0;font-size:14px;font-weight:600;color:var(--mut)}
+.sc .v{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.sc .v small{font-size:14px;font-weight:600;color:var(--mut);margin-left:6px}
+.sc .st{font-size:14px;font-weight:700}
+.pass .st{color:var(--ok)}.fail .st{color:var(--bad)}.pend .st{color:#b57600}
+.sbar{position:relative;height:8px;background:var(--pl);margin:8px 0 6px}
+.sbar i{display:block;height:100%;background:var(--btn)}
+.pass .sbar i{background:var(--ok)}.fail .sbar i{background:var(--bad)}.pend .sbar i{background:#d08a00}
+.sbar b{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.rec{background:var(--pl2);border-left:6px solid var(--btn);padding:10px 14px;margin:0 0 14px;border-radius:0 6px 6px 0}
+.rec summary{font-weight:800;cursor:pointer;font-size:16px}
+.rec ol{margin:8px 0 2px;padding-left:22px;display:grid;gap:8px}
+.rec li b{display:block}
+.brkb{background:var(--hd);color:#fff;text-align:center;padding:30px 24px;border-radius:6px;width:min(480px,100%)}
+.brkb .big{font-size:clamp(60px,14vw,110px);font-variant-numeric:tabular-nums;margin:6px 0 10px}
+.brkb p{opacity:.9}
+/* ===== mode pilihan + test bareng (#tm) ===== */
+#tm{position:fixed;inset:0;z-index:35;overflow:auto;background:#0f3639;color:#fff;font-size:17px;--gold:#ffc93c;--sil:#cfd8dc;--brz:#e39a5f;--card:#184a4e;--line:#2f6b70}
+#tm button{border:0}
+#tm .wrap{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:clamp(18px,3vw,36px) max(16px,3vw) 48px}
+#tm h1{font-size:clamp(30px,5vw,50px);line-height:1.06;font-weight:800;margin:0 0 10px;text-wrap:balance}
+#tm h2{font-size:clamp(22px,3vw,30px);line-height:1.15;font-weight:800;margin:36px 0 12px}
+#tm p{margin:0 0 12px;max-width:66ch}
+#tm .mut{color:#b5d3d4;font-size:15px}
+#tm .err{color:#ffb7ae;font-weight:700;min-height:1.5em;margin:8px 0 0}
+#tm .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:clamp(14px,3vw,30px)}
+#tm .gh{background:#0f3639;color:#fff;min-height:44px;padding:6px 14px;font-weight:700;border-radius:8px;box-shadow:inset 0 0 0 2px var(--line)}
+#tm .gh:hover{background:var(--card)}
+#tm .cta{background:var(--y);color:#13282a;font-weight:800;font-size:18px;min-height:54px;padding:10px 26px;border-radius:10px;box-shadow:0 5px 0 #b89a10;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#tm .cta:active{transform:translateY(4px);box-shadow:0 1px 0 #b89a10}
+#tm .cta:disabled{opacity:.5}
+#tm input{font:inherit;font-size:20px;font-weight:700;width:100%;min-height:54px;padding:8px 14px;border-radius:10px;border:3px solid transparent;background:#fff;color:#13282a}
+#tm input:focus{outline:none;border-color:var(--y)}
+#tm label.f{display:block;font-weight:700;margin:16px 0 6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+#tm .door{position:relative;overflow:hidden;text-align:left;color:#fff;border-radius:16px;padding:22px 22px 24px;min-height:330px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;transition:transform .2s}
+#tm .door:hover{transform:translateY(-4px)}
+#tm .door.l{background:#3f7d82}#tm .door.t{background:#b23a2c}
+.door b{font-size:30px;line-height:1.1;font-weight:800}.door span{font-size:16px;margin-top:6px}
+.door>svg{position:absolute;inset:0 0 auto 0;width:100%;height:190px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+#tm .seg button{background:var(--card);color:#fff;min-height:46px;padding:6px 16px;border-radius:8px;font-weight:700}
+#tm .seg button[aria-pressed=true]{background:var(--y);color:#13282a}
+#tm .way{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+#tm .way button{background:var(--card);color:#fff;text-align:left;padding:14px 16px;border-radius:12px;box-shadow:inset 0 0 0 3px transparent}
+#tm .way button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--y)}
+.way b{display:block;font-size:18px}.way span{font-size:15px;color:#cfe3e4}
+.me{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.me .av{width:104px;height:104px}
+.av{display:block;overflow:visible}
+/* ruang tunggu */
+#tm .sky{position:fixed;inset:auto 0 0 0;aspect-ratio:4/1;min-height:210px;z-index:0;width:100%}
+.hang{position:relative;width:min(560px,100%);margin:0 auto;transform-origin:50% -120px}
+.hang::before{content:"";position:absolute;left:50%;top:-140px;height:140px;border-left:4px dashed #ffe14d}
+.hang .plate{background:var(--y);color:#13282a;border-radius:14px;padding:14px 18px 16px;text-align:center}
+.hang .code{font-size:clamp(50px,13vw,96px);font-weight:800;line-height:1;letter-spacing:.06em;padding-left:.06em}
+.hang small{font-size:15px;font-weight:700}
+.lob{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:22px;align-items:start;margin-top:22px}
+.qr{background:#fff;padding:12px;border-radius:12px;color:#13282a;text-align:center;font-size:14px;font-weight:700}.qr svg{display:block;width:100%;height:auto}
+.crew{display:flex;flex-wrap:wrap;gap:16px 14px;min-height:150px;align-content:flex-start;padding:10px 0}
+.crew figure{margin:0;width:96px;text-align:center}
+.crew .av{width:78px;height:78px;margin:0 auto}
+.crew figcaption{font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere;background:#0b2a2c;border-radius:8px;padding:3px 6px;margin-top:4px}
+.crew .off{opacity:.4}.crew .mine figcaption{background:var(--y);color:#13282a}
+.cd3{position:fixed;inset:0;display:grid;place-items:center;text-align:center;z-index:3}
+.cd3 b{font-size:min(56vw,340px);line-height:.9;font-weight:800;color:var(--y);display:block}
+@media(max-width:640px){.lob{grid-template-columns:minmax(0,1fr)}.qr{width:170px;margin:0 auto}#tm .door{min-height:290px}.door>svg{height:140px}}
+/* selama test */
+#strip{background:#123c40;color:#fff;padding:5px max(14px,2vw) 6px;display:flex;align-items:center;gap:14px;font-size:14px;font-weight:700}
+#lane{position:relative;flex:1;height:30px;margin-right:22px}
+#lane::before{content:"";position:absolute;left:0;right:-22px;bottom:2px;height:4px;border-radius:2px;background:#2f6b70}
+#lane .av{position:absolute;bottom:4px;width:26px;height:26px;transition:left .7s cubic-bezier(.3,1.4,.5,1)}
+#lane .av.mine{z-index:2;filter:drop-shadow(0 0 3px #ffe14d) drop-shadow(0 0 2px #ffe14d)}
+#tbarx{height:6px;background:#0b2a2c}#tbarx i{display:block;height:100%;background:var(--y);transform-origin:0 50%}
+#tbarx.low i{background:#ff6b5e}
+body.test #menuB,body.test #flg,body.test #prev,body.test #navB,body.test #tRun,body.test #tBrk,body.test #tStart{display:none}
+body.test .ft{justify-content:center}
+body.test #next{background:var(--y);color:#111;font-weight:800;font-size:18px;min-height:48px;padding:6px 34px;border-radius:8px}
+body.test #next:disabled{background:rgba(255,255,255,.22);color:#fff;opacity:1}
+.lockmsg{display:inline-flex;gap:8px;align-items:center;margin-top:16px;padding:8px 14px;border-radius:8px;background:var(--hd);color:#fff;font-weight:700}
+/* menunggu, ranking */
+.lanes{display:grid;gap:8px}
+.lanes>div{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) 62px;gap:12px;align-items:center;font-weight:700}
+.lanes .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lanes .rail{position:relative;height:42px;background:var(--card);border-radius:21px;padding-right:42px}
+.lanes .rail div{position:relative;height:100%}
+.lanes .av{position:absolute;top:2px;width:38px;height:38px;transition:left .8s cubic-bezier(.3,1.4,.5,1)}
+.lanes em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.race{position:relative}
+.race .rw{position:absolute;left:0;right:0;top:0;height:46px;display:grid;grid-template-columns:34px 40px minmax(0,1fr) 74px;gap:10px;align-items:center;transition:transform .65s cubic-bezier(.3,1.2,.4,1);font-weight:700}
+.race .av{width:40px;height:40px}
+.race .tr{position:relative;height:36px;border-radius:8px;background:var(--card);overflow:hidden}
+.race .tr i{position:absolute;inset:0 auto 0 0;background:#3f8f95;transition:width .7s ease-out}
+.race .mine .tr i{background:#c79a00}
+.race .tr span{position:relative;line-height:36px;padding-left:12px;white-space:nowrap}
+.race u,.race em{text-decoration:none;font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);align-items:end;max-width:720px;margin:10px auto 0;min-height:380px}
+.pod>div{text-align:center;font-weight:800}
+.pod .av{width:clamp(72px,16vw,124px);height:clamp(72px,16vw,124px);margin:0 auto -4px}
+.pod .n{font-size:clamp(15px,2.4vw,20px);line-height:1.15;overflow-wrap:anywhere;margin-bottom:6px}
+.pod .col{border-radius:12px 12px 0 0;color:#13282a;padding-top:10px;overflow:hidden}
+.pod .col b{display:block;font-size:clamp(34px,7vw,58px);line-height:1}
+.pod .col span{font-size:clamp(14px,2.2vw,18px);font-variant-numeric:tabular-nums}
+.pod .p1 .col{height:200px;background:var(--gold)}.pod .p2 .col{height:146px;background:var(--sil)}.pod .p3 .col{height:106px;background:var(--brz)}
+#conf{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.tbl{display:grid;gap:6px}
+.tbl>div{display:grid;grid-template-columns:32px 44px minmax(0,1.6fr) repeat(4,minmax(0,1fr)) 84px;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:6px 14px 6px 10px;font-weight:700;font-variant-numeric:tabular-nums}
+.tbl .av{width:42px;height:42px}
+.tbl .mine{box-shadow:inset 0 0 0 3px var(--y)}
+.tbl small{display:block;font-size:13px;font-weight:500;color:#b5d3d4}
+.tbl .pt{text-align:right;font-size:20px;font-weight:800}
+.plus{color:#8ff0b4}.minus{color:#ffb7ae}
+.gift{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.gift>div{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:12px}
+.gift svg.av{width:56px;height:56px;flex:none}
+.gift b{display:block;color:var(--y);font-size:17px}
+.gift span{font-size:15px}
+.qn{display:flex;flex-wrap:wrap;gap:8px}
+#tm .qn button{width:52px;min-height:58px;border-radius:10px;background:var(--card);color:#fff;font-weight:800;line-height:1.1;padding:4px 0}
+.qn small{display:block;font-size:13px;font-weight:600}
+#tm .qn .c{background:#137a43}#tm .qn .w{background:#b23a2c}
+#tm .qn .cur{outline:3px solid var(--y);outline-offset:2px}
+.rv{background:#fff;color:#1d1f20;border-radius:14px;padding:clamp(16px,3vw,28px);margin-top:16px;color-scheme:light}
+#tm .rv p{max-width:none}
+.rv .hdr{display:flex;flex-wrap:wrap;gap:8px 14px;font-weight:700;font-size:15px;margin-bottom:12px}
+.rv .hdr i{font-style:normal;padding:2px 10px;border-radius:6px;background:#eaf0f0}.rv .hdr .g{background:#d8f1e1;color:#07552a}.rv .hdr .r{background:#fbdedb;color:#8f1a12}
+.rv .ro{position:relative;border:2px solid #d5dcdc;border-radius:10px;padding:10px 12px;margin-top:8px;overflow:hidden}
+.rv .ro>i{position:absolute;inset:0 auto 0 0;background:#e7eded;width:calc(var(--w)*1%)}
+.rv .ro.ok{border-color:#0b7a3b}.rv .ro.ok>i{background:#cdebd8}
+.rv .ro.no{border-color:#c0261c}.rv .ro.no>i{background:#f8d5d1}
+.rv .ro>div{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.rv .who{display:flex;align-items:center;font-size:14px;font-weight:700}
+.rv .who .av{width:26px;height:26px;margin-left:-6px}
+.rv .you{font-weight:800;font-size:14px;grid-column:1/-1}
+.rv .why{margin-top:18px}
+.rv .why li{color:#1d1f20}
+@media(max-width:720px){.tbl>div{grid-template-columns:26px 38px minmax(0,1fr) 78px;row-gap:0}.tbl .av{width:36px;height:36px}.tbl .x{display:none}.lanes>div{grid-template-columns:84px minmax(0,1fr) 48px}}
+@media(prefers-reduced-motion:no-preference){
+ .av .eye{animation:blink 4.6s infinite}.av .bod{animation:breathe 2.2s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}
+ .hang{animation:sway 4.5s ease-in-out infinite alternate}
+ .crew figure{animation:drop .75s cubic-bezier(.3,1.5,.5,1) backwards}
+ .cd3 b{animation:punch 1s cubic-bezier(.2,1.6,.4,1)}
+ body.test #qbody.in{animation:qin .38s ease-out}
+ .lockmsg{animation:stamp .3s cubic-bezier(.3,1.8,.5,1)}
+ .pod .col{animation:rise .8s cubic-bezier(.3,1.25,.5,1) backwards}.pod .top{animation:drop .7s cubic-bezier(.3,1.5,.5,1) backwards}
+ .pod .p3 *{animation-delay:.2s}.pod .p2 *{animation-delay:1.1s}.pod .p1 *{animation-delay:2.1s}
+ .pod .p3 .top{animation-delay:.6s}.pod .p2 .top{animation-delay:1.5s}.pod .p1 .top{animation-delay:2.6s}
+ .pod .av *{animation-delay:0s!important}
+ .pod.still *{animation:none}
+ .late{animation:up .5s ease-out backwards;animation-delay:calc(var(--d)*1s)}
+ .rv{animation:flip .45s ease-out}.rv .ro>i{animation:grow .8s ease-out}
+ #tbarx.low i{animation:pulse .5s infinite alternate}
+}
+@media(prefers-reduced-motion:reduce){#lane .av,.lanes .av,.race .rw,.race .tr i{transition:none}}
+@keyframes blink{0%,94%,100%{opacity:1}97%{opacity:0}}
+@keyframes breathe{to{transform:scale(1.03,.97)}}
+@keyframes sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+@keyframes drop{from{transform:translateY(-60vh)}60%{transform:none}75%{transform:scale(1.12,.86)}to{transform:none}}
+@keyframes punch{from{transform:scale(.2);opacity:0}35%{transform:scale(1.08);opacity:1}to{transform:none}}
+@keyframes qin{from{transform:translateX(40px);opacity:0}to{transform:none}}
+@keyframes stamp{from{transform:scale(1.5) rotate(-4deg);opacity:0}to{transform:none}}
+@keyframes rise{from{transform:translateY(100%);opacity:0}to{transform:none}}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none}}
+@keyframes flip{from{transform:perspective(1200px) rotateY(-14deg);opacity:0}to{transform:none}}
+@keyframes grow{from{width:0}}
+@keyframes pulse{to{opacity:.45}}
+@media(prefers-reduced-motion:no-preference){.opt{transition:background-color .12s,border-color .12s}}
+</style>
+</head>
+<body>
+<div class="top">
+ <header class="hd">
+  <button class="ib" id="menuB" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <div class="ttl" id="ttl"></div>
+  <div class="tm">
+   <span class="qchip" id="tQ" title=""></span>
+   <button class="go" id="tStart" hidden></button>
+   <button class="ib" id="tRun"></button>
+   <button class="ib" id="tBrk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg></button>
+   <div class="tt" id="tt" role="timer"><b id="tMin"></b><span id="tUnit">menit</span></div>
+  </div>
+ </header>
+ <nav class="tb" id="tbar">
+  <button class="ib" id="noteB" aria-pressed="false"><span class="sw n"></span><span class="lb">Note</span></button>
+  <button class="ib" id="hlt" aria-pressed="false"><span class="sw h"></span><span class="lb">Highlight</span></button>
+  <button class="ib" id="xm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="2"/><path d="M15.5 8.5c-.6-1.3-1.9-2-3.5-2-2 0-3.5 1-3.5 2.6 0 3.4 7 1.9 7 5.4 0 1.6-1.5 2.9-3.6 2.9-1.8 0-3.2-.8-3.8-2.2M5 12h14"/></svg><span class="lb">Strikethrough</span></button>
+  <button class="ib" id="calcB" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M7.5 6h9v3h-9zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" stroke-linecap="round" stroke-width="2.4"/></svg><span class="lb">Calculator</span></button>
+  <span class="sp"></span>
+  <button class="ib" id="flg" aria-pressed="false"><svg viewBox="0 0 24 24" fill="#e2463a" stroke="#fff" stroke-width="1.2"><path d="M5 21V3"/><path d="M5 4h12l-3 4 3 4H5z"/></svg><span class="lb" id="flgL">Tandai Soal</span></button>
+  <span class="pos" id="pos"></span>
+ </nav>
+ <div id="tbarx" hidden><i></i></div>
+ <div id="strip" hidden><div id="lane"></div><span id="stripT"></span></div>
+</div>
+<main id="qbody" aria-live="polite"></main>
+<footer class="ft">
+ <button class="ib" id="prev"></button>
+ <button class="ib" id="navB"></button>
+ <button class="ib" id="next"></button>
+</footer>
+
+<div class="pane" id="calc" hidden role="dialog" aria-label="Calculator">
+ <div class="ph"><span>Calculator</span><button class="ib" data-close="calc" aria-label="Tutup">✕</button></div>
+ <div class="cd"><small id="cExp"></small><div id="cVal">0</div></div>
+ <div class="ck" id="ck"></div>
+</div>
+<div class="pane" id="trp" hidden role="dialog" aria-labelledby="trT">
+ <div class="ph"><span id="trT"></span><button class="ib" data-close="trp" aria-label="Tutup">✕</button></div>
+ <div id="trIn"></div>
+</div>
+<div class="pane" id="note" hidden role="dialog" aria-labelledby="noteT">
+ <div class="ph"><span id="noteT">Note</span><button class="ib" data-close="note" aria-label="Tutup">✕</button></div>
+ <textarea id="noteTx"></textarea>
+</div>
+<div class="ov" id="nav" hidden><div class="dlg" role="dialog" aria-labelledby="navT"><div class="ph"><span id="navT">Navigasi</span><button class="ib" data-close="nav" aria-label="Tutup">✕</button></div><div class="in" id="navIn"></div></div></div>
+<div class="ov" id="menu" hidden><div class="dlg" role="dialog" aria-labelledby="menuT"><div class="ph"><span id="menuT">Menu</span><button class="ib" data-close="menu" aria-label="Tutup">✕</button></div><div class="in" id="menuIn"></div></div></div>
+<div class="ov" id="brk" hidden><div class="brkb"><div id="brkT"></div><div class="big" id="bkv">10:00</div><p id="brkP"></p><button class="go" id="bkEnd"></button></div></div>
+
+<div id="tm" hidden></div>
+<script src="../config.js"></script><script src="../qr.js"></script>
+<script>
+{
+const C={"key": "pmp-kuis-miniexam3-v1", "mins": 13, "short": {"id": "PMP Exam · Mini Exam 3", "en": "PMP Exam · Mini Exam 3"}, "h1": {"id": "Mini Exam 3", "en": "Mini Exam 3"}, "intro": {"id": "10 soal: 9 situasional dan 1 drag and drop rumus earned value. Semua kunci berasal dari sumber soal. Pemetaan ke task ECO Juli 2026 adalah hasil analisis. Timer 13 menit mengikuti ritme ujian asli (180 soal dalam 240 menit). Progres tersimpan di browser ini.", "en": "10 questions: 9 situational and 1 drag and drop on earned value formulas. All keys come from the question source. The mapping to July 2026 ECO tasks is from analysis. The 13-minute timer follows the real exam pace (180 questions in 240 minutes). Progress is saved in this browser."}, "rem": {"id": "Task ECO:", "en": "ECO task:"}, "src": {"id": "Mini Exam 3", "en": "Mini Exam 3"}, "L": {"id": {"1.3": "Memimpin tim proyek", "1.4": "Melibatkan stakeholder", "1.7": "Memastikan transfer pengetahuan", "2.4": "Merencanakan dan mengelola sumber daya", "2.5": "Merencanakan dan mengelola pengadaan", "2.9": "Mengevaluasi status proyek", "3.3": "Mengelola dan mengendalikan perubahan", "3.4": "Menghilangkan hambatan dan mengelola issue"}, "en": {"1.3": "Lead the project team", "1.4": "Engage stakeholders", "1.7": "Help ensure knowledge transfer", "2.4": "Plan and manage resources", "2.5": "Plan and manage procurement", "2.9": "Evaluate project status", "3.3": "Manage and control changes", "3.4": "Remove impediments and manage issues"}}, "D": {"id": {"D1": "People", "D2": "Process", "D3": "Business Environment"}, "en": {"D1": "People", "D2": "Process", "D3": "Business Environment"}}};
+const Q=[{"id":"s1","l":"1.3","a":[1],"q":"Seorang subject matter expert (SME) yang sangat terampil terlibat dalam proyek pemerintah, di mana sekitar 30% deliverable akan memakai pendekatan agile. Project manager mengundang SME tersebut bergabung dengan tim agile untuk berkontribusi pada iterasi-iterasi ini. SME itu enggan karena merasa bekerja dalam tim menurunkan motivasi dan memperlambat dirinya, sedangkan ia ingin mencapai output dengan mutu setinggi mungkin.\n\nApa yang harus dilakukan project manager untuk mengatasi kekhawatiran SME dan mendorongnya bergabung dengan tim agile?","o":["Merekomendasikan agar SME mengembangkan kecerdasan emosional dengan berbaur dengan tim.","Menjelaskan bahwa kerja tim mendorong perbaikan berkelanjutan dan putaran umpan balik yang lebih awal.","Meminta SME memimpin rapat retrospective sebagai pengamat yang objektif.","Meminta sponsor bertemu dengan SME dan membantu memperbaiki sikapnya terhadap kerja tim."],"e":"<ul><li class=\"y\"><b>B ✓ Benar:</b> Perbaikan berkelanjutan dan umpan balik yang lebih awal menghasilkan output bermutu lebih tinggi, dan itulah yang diinginkan SME. Project manager juga bisa memberi pelatihan dan dukungan, menugaskan pekerjaan yang sesuai kekuatan SME, serta memberi umpan balik agar SME tetap termotivasi dan selaras dengan tujuan proyek.</li><li class=\"n\"><b>A ✗ Salah:</b> Ini tidak menjawab kekhawatiran SME, dan menganggap SME kurang cerdas secara emosional, padahal belum tentu.</li><li class=\"n\"><b>C ✗ Salah:</b> Ini mengabaikan kekhawatiran SME dan menempatkannya di posisi yang mungkin tidak nyaman baginya.</li><li class=\"n\"><b>D ✗ Salah:</b> Sponsor baru dilibatkan kalau project manager tidak bisa menyelesaikan masalahnya sendiri.</li></ul><p><b>Pola untuk soal serupa:</b> Untuk meyakinkan orang, hubungkan permintaan Anda dengan hal yang sudah ia pedulikan. SME ingin mutu tertinggi, jadi jelaskan bagaimana kerja tim menghasilkan mutu. Menilai orangnya (A) atau mengeskalasi (D) terlalu dini.</p><p class=\"fix\">Kunci dan alasannya dari pembahasan sumber soal, diringkas. Pola dan sebutan pengecoh adalah tambahan analisis.</p>","t":"1.3 Memimpin tim proyek","ref":"Question 1 · Moderate","en":{"q":"A highly skilled subject matter expert (SME) is engaged in a government project where approximately 30% of the deliverables will follow an agile approach. The project manager invites the SME to join the agile team to contribute to these iterations. The SME is reluctant because they think that working on a team is demotivating and slows them down, and they want to achieve the highest-quality output possible.\n\nWhat should the project manager do to address the SME's concerns and encourage them to join the agile team?","o":["Recommend that the SME develop emotional intelligence by integrating with the team.","Explain that teamwork fosters continuous improvement and early feedback loops.","Request that the SME conduct the retrospective meetings as an objective observer.","Ask the sponsor to meet with the SME and help improve their attitude towards teamwork."],"e":"<ul><li class=\"y\"><b>B ✓ Correct:</b> Continuous improvement and early feedback loops lead to higher-quality output, which is exactly what the SME wants. The project manager can also offer training and support, assign tasks that match the SME&#x27;s strengths, and give feedback so the SME stays motivated and aligned with the project goals.</li><li class=\"n\"><b>A ✗ Incorrect:</b> This does not address the SME&#x27;s concerns, and it assumes the SME lacks emotional intelligence, which may not be the case.</li><li class=\"n\"><b>C ✗ Incorrect:</b> This ignores the SME&#x27;s concerns and puts them in a position they may not be comfortable with.</li><li class=\"n\"><b>D ✗ Incorrect:</b> Involving the sponsor should only happen if the project manager cannot resolve the issue themselves.</li></ul><p><b>Pattern for similar questions:</b> To persuade someone, link your request to what they already care about. The SME wants the highest quality, so explain how teamwork produces quality. Judging the person (A) or escalating (D) comes too early.</p><p class=\"fix\">Key and reasoning come from the question source's solution, condensed. The pattern and distractor labels are added analysis.</p>","t":"1.3 Lead the project team"}},{"id":"s2","l":"1.3","a":[1],"q":"Sebuah tim proyek yang tersebar baru saja menyelesaikan sprint dengan tugas-tugas kompleks lebih cepat dari jadwal. Saat retrospective, seorang anggota baru menyela dan meminta semua orang menjelaskan peran mereka serta apa yang akan mereka kerjakan di sprint berikutnya.\n\nApa yang harus dilakukan project manager?","o":["Menangani situasinya saat itu juga dan menjawab anggota tim baru tersebut secara langsung.","Memberi tahu anggota tim tersebut bahwa hal ini bisa dibahas, tetapi lebih baik di rapat lain.","Meminta setiap anggota tim menjelaskan peran mereka dan apa yang akan mereka kerjakan di sprint berikutnya.","Mengatur pertemuan empat mata antara setiap anggota tim dan anggota tim baru tersebut."],"e":"<ul><li class=\"y\"><b>B ✓ Benar:</b> Project manager harus menyampaikan dengan sopan bahwa retrospective bukan waktu terbaik untuk membahas peran. Retrospective dipakai untuk meninjau pekerjaan dan hasilnya, lalu mengusulkan perbaikan proses dan efisiensi. Anggota baru tetap mendapat informasi yang ia butuhkan tanpa mengganggu rapat.</li><li class=\"n\"><b>A ✗ Salah:</b> Pengecoh terkuat, karena terlihat tanggap. Namun menjawab saat itu juga bisa memicu pembicaraan panjang di luar topik dan membelokkan retrospective.</li><li class=\"n\"><b>C ✗ Salah:</b> Masalahnya sama, bahkan lebih parah, karena semua orang ikut keluar dari topik.</li><li class=\"n\"><b>D ✗ Salah:</b> Pertemuan empat mata dengan setiap anggota tim memakan waktu dan tidak efisien.</li></ul><p><b>Pola untuk soal serupa:</b> Setiap event agile punya tujuan sendiri. Kalau pertanyaan yang baik muncul di event yang salah, jangan ditolak dan jangan dijawab di situ: pindahkan ke waktu yang tepat. Rencana sprint berikutnya tempatnya di sprint planning.</p><p class=\"fix\">Kunci dan alasannya dari pembahasan sumber soal, diringkas. Pola dan sebutan pengecoh adalah tambahan analisis.</p>","t":"1.3 Memimpin tim proyek","ref":"Question 2 · Moderate","en":{"q":"A dispersed project team just finished a sprint with complex tasks ahead of schedule. During the retrospective, a new member of the team interrupts and asks everyone to explain their roles and what they are planning on working on for the next sprint.\n\nWhat should the project manager do?","o":["Address the situation immediately and answer the new team member directly.","Inform the team member that this can be discussed, but it's better to do so in another meeting.","Ask each team member to explain their role and what they will work on for the next sprint.","Set up one-on-one meetings with each team member and the new team member."],"e":"<ul><li class=\"y\"><b>B ✓ Correct:</b> The project manager should politely say that a retrospective is not the best time to discuss roles. The retrospective is for reviewing the work and results and suggesting improvements to processes and efficiency. The new member still gets the information they need, without disrupting the meeting.</li><li class=\"n\"><b>A ✗ Incorrect:</b> The strongest distractor, because it looks responsive. But answering right away may start a long off-topic conversation and sidetrack the retrospective.</li><li class=\"n\"><b>C ✗ Incorrect:</b> This has the same problem and is worse, because everyone gets pulled off topic.</li><li class=\"n\"><b>D ✗ Incorrect:</b> One-on-one meetings with each team member are time-consuming and inefficient.</li></ul><p><b>Pattern for similar questions:</b> Every agile event has its own purpose. If a good question comes up at the wrong event, do not reject it and do not answer it there: move it to the right time. Plans for the next sprint belong in sprint planning.</p><p class=\"fix\">Key and reasoning come from the question source's solution, condensed. The pattern and distractor labels are added analysis.</p>","t":"1.3 Lead the project team"}},{"id":"s3","l":"1.7","a":[1],"q":"Seorang project manager akan pensiun dari sebuah perusahaan besar. Manajemen ingin project manager tersebut membagikan tacit knowledge yang diperolehnya selama bekerja. Seorang stakeholder kunci menekankan perlunya pendekatan yang sistematis agar perusahaan mendapat manfaat dari pengalaman project manager itu.\n\nApa yang harus dilakukan project manager pertama kali?","o":["Memanfaatkan alat digital kolaboratif, menjadwalkan sesi berbagi pengetahuan virtual, dan membuat komunitas online untuk memfasilitasi pertukaran yang berkelanjutan.","Meminta project management office (PMO) mengidentifikasi struktur dan tipologi orang-orang yang terlibat dalam proyek-proyek perusahaan.","Merancang metode untuk menarik kesimpulan dari data yang dikumpulkan saat penutupan proyek-proyek sebelumnya demi perbaikan berkelanjutan.","Bertemu empat mata dengan project manager penggantinya untuk membagikan wawasan dan pengetahuan tentang proyek-proyek sebelumnya secara personal."],"e":"<ul><li class=\"y\"><b>B ✓ Benar:</b> PMO harus menjadi pusat koordinasi berbagi pengetahuan di seluruh perusahaan. Dalam knowledge management, langkah pertama adalah memahami peta pengetahuannya: siapa yang memegang pengetahuan penting, bagaimana pengetahuan mengalir, dan hubungan berbagi seperti apa yang ada. Mengidentifikasi struktur dan tipologi orang yang terlibat menjadi fondasi pendekatan yang sistematis.</li><li class=\"n\"><b>A ✗ Salah:</b> Ini mungkin membantu dalam jangka panjang, tetapi tujuan saat ini adalah menangkap tacit knowledge project manager yang akan pergi secara sistematis.</li><li class=\"n\"><b>C ✗ Salah:</b> Kesimpulan dari data penutupan proyek tidak menangkap tacit knowledge milik project manager.</li><li class=\"n\"><b>D ✗ Salah:</b> Pengecoh terkuat, karena tacit knowledge memang dibagikan dari orang ke orang. Namun yang terbantu hanya satu pengganti. Ini bukan pendekatan sistematis untuk seluruh organisasi.</li></ul><p><b>Pola untuk soal serupa:</b> Tiga petunjuk mengarah ke B: “systematic” (sistematis), “the company benefits” (perusahaan mendapat manfaat), dan “first” (pertama kali). Petakan dulu siapa yang memegang dan membutuhkan pengetahuan, baru pilih cara membagikannya. Tanpa petunjuk itu, serah terima empat mata akan terlihat jauh lebih kuat.</p><p class=\"fix\">Kunci dan alasannya dari pembahasan sumber soal, diringkas. Pola dan sebutan pengecoh adalah tambahan analisis.</p>","t":"1.7 Memastikan transfer pengetahuan","ref":"Question 3 · Expert","en":{"q":"A project manager is retiring from a large enterprise. Management wants the project manager to share any tacit knowledge learned while on the job. A key stakeholder stresses the need to take a systematic approach to this task to ensure the company benefits from the project manager's experience.\n\nWhat should the project manager do first?","o":["Leverage collaborative digital tools, schedule virtual knowledge-sharing sessions, and create online communities to facilitate ongoing exchange.","Ask the project management office (PMO) to identify the structure and typology of people involved in the enterprise’s projects.","Devise a method to draw conclusions from data gathered at the closing of previous projects for continuous improvement.","Meet one-on-one with the incoming project manager to share insights and knowledge about previous projects in a personalized manner."],"e":"<ul><li class=\"y\"><b>B ✓ Correct:</b> The PMO should be the central point for coordinating knowledge sharing across the enterprise. In knowledge management, the first step is to understand the knowledge landscape: who holds important knowledge, how it flows, and what kinds of knowledge-sharing relationships exist. Identifying the structure and typology of the people involved is the foundation for a systematic approach.</li><li class=\"n\"><b>A ✗ Incorrect:</b> This might help in the long term, but the immediate goal is to capture the outgoing project manager&#x27;s tacit knowledge systematically.</li><li class=\"n\"><b>C ✗ Incorrect:</b> Conclusions from project closing data do not capture the project manager&#x27;s tacit knowledge.</li><li class=\"n\"><b>D ✗ Incorrect:</b> The strongest distractor, because tacit knowledge is indeed shared person to person. But it only helps one successor. It is not a systematic approach for the whole organization.</li></ul><p><b>Pattern for similar questions:</b> Three signals point to B: “systematic”, “the company benefits”, and “first”. Map who needs and holds the knowledge first, then choose the way to share it. Without those signals, a one-on-one handover would look much stronger.</p><p class=\"fix\">Key and reasoning come from the question source's solution, condensed. The pattern and distractor labels are added analysis.</p>","t":"1.7 Help ensure knowledge transfer"}},{"id":"s4","l":"1.4","a":[2],"q":"Sebuah proyek agile berada di iterasi pertama dari 12 iterasi, dan setiap iterasi berlangsung dua minggu. Dalam iteration review pertama, para stakeholder meminta laporan bulanan sebagai pengganti kehadiran mereka di iteration review rutin.\n\nApa yang harus dilakukan project manager?","o":["Menyurvei stakeholder dan menanyakan metode pelaporan alternatif yang mereka sukai.","Membuat laporan bulanan yang merangkum beberapa iterasi untuk menjaga transparansi.","Membimbing (coaching) stakeholder tentang prinsip agile dan membantu mereka memahami nilai menghadiri iteration review.","Mengizinkan stakeholder melewatkan iteration review dan meminta mereka meninjau dashboard sebagai pengganti laporan bulanan."],"e":"<ul><li class=\"y\"><b>C ✓ Benar:</b> Iteration review yang rutin memungkinkan kolaborasi, umpan balik langsung, dan penyesuaian. Dengan mengedukasi stakeholder tentang prinsip agile, project manager mendapat dukungan mereka dan menjaga umpan balik tepat waktu yang menentukan keberhasilan agile.</li><li class=\"n\"><b>A ✗ Salah:</b> Membiarkan stakeholder memilih metode tidak menjamin metodenya sesuai prinsip agile, dan melewatkan kesempatan membimbing mereka. Laporan yang disesuaikan boleh saja, asalkan mereka paham dampaknya dan proses agile tetap berjalan.</li><li class=\"n\"><b>B ✗ Salah:</b> Laporan bulanan memperlambat umpan balik, sehingga masalah bisa terlambat ditemukan.</li><li class=\"n\"><b>D ✗ Salah:</b> Pengecoh terkuat, karena dashboard terdengar agile. Dashboard berguna sebagai sumber informasi, tetapi hanya mengandalkannya merusak kolaborasi dan membuat stakeholder tidak terlibat.</li></ul><p><b>Pola untuk soal serupa:</b> Kalau stakeholder ingin keluar dari event agile, bimbing dulu mereka tentang nilainya. Laporan atau dashboard memberi informasi satu arah, sedangkan review mengumpulkan umpan balik. Waspadai opsi yang mengganti percakapan dengan dokumen.</p><p class=\"fix\">Kunci dan alasannya dari pembahasan sumber soal, diringkas. Pola dan sebutan pengecoh adalah tambahan analisis.</p>","t":"1.4 Melibatkan stakeholder","ref":"Question 4 · Moderate","en":{"q":"An agile project is in its first of 12 iterations, and each iteration lasts two weeks. In the first iteration review meeting, the stakeholders requested monthly reports instead of attending regular iteration reviews.\n\nWhat should the project manager do?","o":["Survey the stakeholders and request their preferred alternative reporting methods.","Develop monthly reports summarizing multiple iterations to maintain transparency.","Coach stakeholders on agile principles and help them understand the value of attending iteration review meetings.","Allow stakeholders to skip iteration reviews and ask them to review dashboards instead of monthly reports."],"e":"<ul><li class=\"y\"><b>C ✓ Correct:</b> Regular iteration reviews enable collaboration, real-time feedback, and adjustments. By educating stakeholders on agile principles, the project manager gains their buy-in and keeps the timely feedback that agile success depends on.</li><li class=\"n\"><b>A ✗ Incorrect:</b> Letting stakeholders choose the method does not guarantee that it follows agile principles, and it misses the chance to coach them. Tailored reports are possible, as long as they understand the impact and the agile process is kept.</li><li class=\"n\"><b>B ✗ Incorrect:</b> Monthly reports delay the feedback loop, so issues may be found too late.</li><li class=\"n\"><b>D ✗ Incorrect:</b> The strongest distractor, because dashboards sound agile. They are useful sources of information, but relying only on them undermines collaboration and leaves stakeholders uninvolved.</li></ul><p><b>Pattern for similar questions:</b> When stakeholders want to step out of an agile event, coach them on its value first. A report or a dashboard informs in one direction, while a review collects feedback. Watch for options that replace a conversation with a document.</p><p class=\"fix\">Key and reasoning come from the question source's solution, condensed. The pattern and distractor labels are added analysis.</p>","t":"1.4 Engage stakeholders"}},{"id":"s5","l":"3.3","a":[0],"q":"Quality management plan (QMP) mewajibkan regression testing sebelum setiap rilis produk, tetapi pengujian ini tidak dimasukkan ke work breakdown structure (WBS).\n\nApa yang harus dilakukan project manager pertama kali?","o":["Mengajukan change request untuk menambahkan work package regression testing ke scope proyek.","Meminta tambahan sumber daya pengujian dari functional manager quality assurance.","Menyarankan kepada klien proyek agar regression testing dihapus dari persyaratan mutu.","Meminta persetujuan sponsor proyek untuk menghapus regression testing dari QMP."],"e":"<ul><li class=\"y\"><b>A ✓ Benar:</b> Quality management plan mengarahkan proses manajemen mutu, dan regression testing adalah bagian darinya. Karena itu project manager harus mengajukan change request agar work package regression testing masuk ke scope proyek.</li><li class=\"n\"><b>B ✗ Salah:</b> Pengecoh terkuat. Tambahan sumber daya baru dipertimbangkan setelah change request untuk work package itu disetujui.</li><li class=\"n\"><b>C ✗ Salah:</b> Menghapus pengujian yang dibutuhkan menurunkan mutu proyek.</li><li class=\"n\"><b>D ✗ Salah:</b> Masalahnya sama: pengujian tidak boleh dihapus kecuali memang tidak diperlukan, dan di sini tidak begitu.</li></ul><p><b>Pola untuk soal serupa:</b> Pekerjaan yang wajib tetapi tidak ada di WBS dimasukkan lewat change request. Ikuti urutannya: change request, persetujuan, baru sumber daya. Jangan menurunkan mutu demi menyesuaikan WBS yang tidak lengkap.</p><p class=\"fix\">Kunci dan alasannya dari pembahasan sumber soal, diringkas. Pola dan sebutan pengecoh adalah tambahan analisis.</p>","t":"3.3 Mengelola dan mengendalikan perubahan","ref":"Question 5 · Easy","en":{"q":"The quality management plan (QMP) calls for regression testing before each product release, but these tests were not included in the work breakdown structure (WBS).\n\nWhat should the project manager do first?","o":["Submit a change request to add regression testing work packages to the project scope.","Request additional test resources from the quality assurance functional manager.","Suggest to the project client that regression testing be removed from the quality requirements.","Seek approval from the project sponsor to remove regression testing from the QMP."],"e":"<ul><li class=\"y\"><b>A ✓ Correct:</b> The quality management plan drives the quality management processes, and regression testing is part of it. The project manager should therefore submit a change request to include the regression testing work packages in the project scope.</li><li class=\"n\"><b>B ✗ Incorrect:</b> The strongest distractor. Extra resources are considered only after the change request for the work packages is approved.</li><li class=\"n\"><b>C ✗ Incorrect:</b> Removing a needed test lowers the project&#x27;s quality.</li><li class=\"n\"><b>D ✗ Incorrect:</b> This has the same problem: testing should not be removed unless it is unnecessary, which is not the case here.</li></ul><p><b>Pattern for similar questions:</b> Work that is required but missing from the WBS goes in through a change request. Follow the order: change request, approval, then resources. Do not lower the quality to match an incomplete WBS.</p><p class=\"fix\">Key and reasoning come from the question source's solution, condensed. The pattern and distractor labels are added analysis.</p>","t":"3.3 Manage and control changes"}},{"id":"s6","l":"3.4","a":[2],"q":"Selama fase eksekusi proyek, project manager dipindahkan ke proyek lain. Project manager baru mengambil alih dan segera melihat masalah pada mutu dan penjadwalan beberapa deliverable.\n\nApa yang harus dilakukan project manager baru pertama kali?","o":["Memperbarui project management plan agar mencerminkan jadwal dan persyaratan mutu yang baru.","Meninjau jadwal proyek dan fokus menyelesaikan proyek tepat waktu dan sesuai anggaran.","Bertemu dengan tim proyek untuk menilai situasi dan menyusun rencana untuk mengatasi masalah tersebut.","Mengevaluasi keterampilan tim proyek dan meminta tambahan sumber daya dari sponsor proyek."],"e":"<ul><li class=\"y\"><b>C ✓ Benar:</b> Tim menjalankan proyek dan paling tahu masalah yang sedang terjadi. Dengan bertemu tim, project manager baru memahami masalahnya dan menyusun rencana penanganan bersama mereka. Keputusan tidak boleh diambil sebelum masalahnya dipahami dengan jelas.</li><li class=\"n\"><b>A ✗ Salah:</b> Memperbarui rencana belum tentu perlu dan belum tentu menyelesaikan masalah. Pahami situasinya dulu.</li><li class=\"n\"><b>B ✗ Salah:</b> Fokus pada waktu dan anggaran tidak langsung menangani masalah yang sudah diketahui.</li><li class=\"n\"><b>D ✗ Salah:</b> Tambahan sumber daya belum tentu perlu. Eskalasi ke sponsor baru dilakukan setelah informasinya cukup.</li></ul><p><b>Pola untuk soal serupa:</b> Project manager baru dan pertanyaan “first” (pertama kali): bicara dengan tim dan pahami dulu, baru bertindak. Opsi yang langsung mengubah rencana atau meminta sumber daya melompati tahap penilaian.</p><p class=\"fix\">Kunci dan alasannya dari pembahasan sumber soal, diringkas. Pola dan sebutan pengecoh adalah tambahan analisis.</p>","t":"3.4 Menghilangkan hambatan dan mengelola issue","ref":"Question 6 · Moderate","en":{"q":"During the project's execution phase, the project manager is reassigned to another project. A new project manager takes over and quickly notices problems with the quality and scheduling of several deliverables.\n\nWhat should the new project manager do first?","o":["Update the project management plan to reflect the new schedule and quality requirements.","Review the project schedule and focus on delivering the project on time and within budget.","Meet with the project team to assess the situation and develop a plan to address the concerns.","Evaluate the project team's skills and request additional resources from the project sponsor."],"e":"<ul><li class=\"y\"><b>C ✓ Correct:</b> The team executes the project and knows the most about the current issues. By meeting with them, the new project manager understands the issues and develops the response plan together with the team. No decision should be made without a clear understanding of the problem.</li><li class=\"n\"><b>A ✗ Incorrect:</b> Updating the plan may not be necessary or solve the problem. Understand the situation first.</li><li class=\"n\"><b>B ✗ Incorrect:</b> Focusing on time and budget does not directly address the known issues.</li><li class=\"n\"><b>D ✗ Incorrect:</b> Additional resources may not be necessary. Escalating to the sponsor should only happen after gathering enough information.</li></ul><p><b>Pattern for similar questions:</b> A new project manager with a “first” question: talk to the team and understand, then act. Options that already change the plan or ask for resources skip the assessment.</p><p class=\"fix\">Key and reasoning come from the question source's solution, condensed. The pattern and distractor labels are added analysis.</p>","t":"3.4 Remove impediments and manage issues"}},{"id":"s7","l":"2.5","a":[1],"q":"Vendor untuk sebuah proyek besar dan kompleks telah mengerjakan lebih banyak pekerjaan daripada yang semula diperkirakan dalam kontrak time and material. Jenis kontrak ini menyebabkan proyek terlambat dari jadwal dan melebihi anggaran. Kontraknya akan segera berakhir.\n\nApa yang harus dilakukan project manager?","o":["Membuat request for quotation (RFQ) untuk menyusun daftar vendor baru.","Beralih ke master services agreement dengan lampiran untuk pekerjaan tambahan sesuai kebutuhan.","Memeriksa lessons learned repository untuk menyusun daftar calon vendor baru.","Mencoba menegosiasikan kontrak fixed-price dengan vendor saat ini."],"e":"<ul><li class=\"y\"><b>B ✓ Benar:</b> Master services agreement dengan lampiran memungkinkan pekerjaan tambahan dimasukkan tanpa menegosiasikan ulang seluruh kontrak. Perjanjian ini mencakup beragam layanan, menyederhanakan perubahan kontrak, dan mengutamakan penyampaian nilai.</li><li class=\"n\"><b>A ✗ Salah:</b> RFQ hanya berguna kalau project manager mempertimbangkan mengganti vendor, dan itu bisa mengganggu proyek serta menambah keterlambatan.</li><li class=\"n\"><b>C ✗ Salah:</b> Mencari vendor baru butuh waktu. Kontraknya hampir berakhir dan proyek sudah terlambat.</li><li class=\"n\"><b>D ✗ Salah:</b> Pengecoh terkuat, karena seolah membatasi biaya. Namun kontrak fixed-price cocok untuk scope yang jelas dan stabil. Kalau scope berubah, biayanya bisa makin membengkak.</li></ul><p><b>Pola untuk soal serupa:</b> Cocokkan kontrak dengan kepastian scope. Scope terus bertambah: master agreement plus lampiran. Scope jelas dan stabil: fixed price. Kalau soal tidak menyebut kinerja vendor buruk, mengganti vendor bukan jawabannya.</p><p class=\"fix\">Kunci dan alasannya dari pembahasan sumber soal, diringkas. Pola dan sebutan pengecoh adalah tambahan analisis.</p>","t":"2.5 Merencanakan dan mengelola pengadaan","ref":"Question 7 · Difficult","en":{"q":"A vendor for a large and complex project has been performing more work than originally anticipated in the time and material contract. This type of contract caused the project to be behind schedule and over budget. The contract is about to expire.\n\nWhat should the project manager do?","o":["Create a request for quotation (RFQ) to formulate a list of new vendors.","Shift to a master services agreement with appendices for the additional work as required.","Consult the lessons learned repository to formulate a list of potential new vendors.","Try to negotiate a fixed-price contract with the current vendor."],"e":"<ul><li class=\"y\"><b>B ✓ Correct:</b> A master services agreement with appendices lets additional work be added without renegotiating the entire contract. It covers a broad range of services, streamlines contract modifications, and prioritizes value delivery.</li><li class=\"n\"><b>A ✗ Incorrect:</b> An RFQ only helps if the project manager is considering replacing the vendor, which can disrupt the project and add delays.</li><li class=\"n\"><b>C ✗ Incorrect:</b> Looking for new vendors takes time. The contract is about to expire and the project is already behind schedule.</li><li class=\"n\"><b>D ✗ Incorrect:</b> The strongest distractor, because it seems to cap the cost. But fixed-price contracts suit a well-defined, stable scope. If the scope changes, this could lead to further cost overruns.</li></ul><p><b>Pattern for similar questions:</b> Match the contract to how certain the scope is. Scope keeps growing: a master agreement plus appendices. Scope is clear and stable: fixed price. If nothing says the vendor performs badly, replacing the vendor is not the answer.</p><p class=\"fix\">Key and reasoning come from the question source's solution, condensed. The pattern and distractor labels are added analysis.</p>","t":"2.5 Plan and manage procurement"}},{"id":"s8","l":"1.7","a":[3],"q":"Sebuah institusi keuangan global menjalankan banyak proyek dalam portofolionya. Sponsor mengakui bahwa banyaknya data dan informasi menyulitkan identifikasi dan penerapan pengetahuan yang relevan secara efektif. Project manager perlu memastikan tim dapat menangkap dan membagikan explicit knowledge maupun tacit knowledge, termasuk pengalaman profesional dan intuisi, dengan cara yang meningkatkan kinerja di seluruh institusi.\n\nApa yang harus dilakukan project manager?","o":["Menyelaraskan praktik knowledge management dengan tujuan dan sasaran organisasi.","Memberi insentif bagi keahlian teknis untuk membangun repositori terpusat.","Memasukkan perilaku berbagi pengetahuan ke dalam evaluasi kinerja individu.","Memfasilitasi kolaborasi lintas batas budaya dan organisasi."],"e":"<ul><li class=\"y\"><b>D ✓ Benar:</b> Tacit knowledge membutuhkan interaksi pribadi. Perbedaan budaya dan organisasi membuat nada bahasa tulisan sulit ditafsirkan, dan tacit knowledge hampir mustahil dibagikan kecuali secara langsung. Karena itu project manager harus memfasilitasi kolaborasi lintas batas tersebut.</li><li class=\"n\"><b>A ✗ Salah:</b> Pengecoh terkuat. Ini langkah yang baik, tetapi tidak langsung menyentuh tacit knowledge.</li><li class=\"n\"><b>B ✗ Salah:</b> Ini berfokus pada teknologi repositori, bukan pada berbagi pengetahuan antarmanusia.</li><li class=\"n\"><b>C ✗ Salah:</b> Evaluasi bisa menekan staf dan membuat mereka enggan berbagi. Project manager harus mendorong, bukan memaksa.</li></ul><p><b>Pola untuk soal serupa:</b> Tacit knowledge (pengalaman, intuisi) berpindah lewat interaksi antarmanusia. Explicit knowledge bisa disimpan di repositori. Kalau soal menyebut tacit knowledge, pilih opsi yang mempertemukan orang.</p><p class=\"fix\">Kunci dan alasannya dari pembahasan sumber soal, diringkas. Pola dan sebutan pengecoh adalah tambahan analisis.</p>","t":"1.7 Memastikan transfer pengetahuan","ref":"Question 8 · Difficult","en":{"q":"A global financial institution is executing multiple projects across its portfolio. The sponsor acknowledges that the volume of data and information makes it challenging to identify and apply relevant knowledge effectively. The project manager needs to ensure that teams can capture and share explicit knowledge as well as tacit knowledge, including professional experience and intuition, in a way that improves performance across the institution.\n\nWhat should the project manager do?","o":["Align knowledge management practices with organizational goals and objectives.","Incentivize technical expertise for building centralized repositories.","Include knowledge-sharing behaviors in individual performance evaluations.","Facilitate collaboration across cultural and organizational boundaries."],"e":"<ul><li class=\"y\"><b>D ✓ Correct:</b> Tacit knowledge requires personal interaction. Cultural and organizational differences make it difficult to interpret tone in written language, and tacit knowledge is almost impossible to share unless it is done in person. So the project manager should facilitate collaboration across those boundaries.</li><li class=\"n\"><b>A ✗ Incorrect:</b> The strongest distractor. It is a good step, but it does not address tacit knowledge directly.</li><li class=\"n\"><b>B ✗ Incorrect:</b> This focuses on repository technology rather than on sharing knowledge between people.</li><li class=\"n\"><b>C ✗ Incorrect:</b> Evaluations could put pressure on staff and make them reluctant to share. The project manager should encourage, not enforce.</li></ul><p><b>Pattern for similar questions:</b> Tacit knowledge (experience, intuition) moves through interaction between people. Explicit knowledge can go into a repository. If the question mentions tacit knowledge, choose the option that brings people together.</p><p class=\"fix\">Key and reasoning come from the question source's solution, condensed. The pattern and distractor labels are added analysis.</p>","t":"1.7 Help ensure knowledge transfer"}},{"id":"s9","l":"2.4","a":[2],"q":"Seorang anggota tim kunci pada proyek multi-tahun mengumumkan bahwa ia akan segera pensiun. Project manager khawatir tentang potensi dampaknya pada beberapa tugas kritis.\n\nApa yang harus dilakukan project manager?","o":["Meminta anggota tim yang tersisa mengambil alih tugas-tugas itu untuk mengurangi dampaknya.","Memberi tahu stakeholder bahwa kepergian anggota tim ini akan memengaruhi jadwal tugas kritis.","Bekerja sama dengan resource manager untuk mencari dan melatih pengganti anggota tim yang akan pensiun.","Meminta anggota tim yang akan pensiun menunda pensiunnya untuk mendukung transisi proyek yang lancar."],"e":"<ul><li class=\"y\"><b>C ✓ Benar:</b> Merencanakan transisi secara proaktif menjaga kelangsungan pekerjaan dan meminimalkan gangguan pada jadwal. Caranya bisa dengan merekrut orang baru atau melatih silang anggota yang sudah ada.</li><li class=\"n\"><b>A ✗ Salah:</b> Meminta anggota lain menanggung beban kerjanya tidak menyentuh inti masalah dan bisa menyebabkan burnout.</li><li class=\"n\"><b>B ✗ Salah:</b> Pengecoh terkuat, karena terdengar transparan. Namun yang ada baru kekhawatiran, bukan bukti bahwa jadwal akan terlambat. Cari solusinya dulu, lalu tentukan dampaknya.</li><li class=\"n\"><b>D ✗ Salah:</b> Meminta orang menunda pensiun tidak etis dan tidak berkelanjutan.</li></ul><p><b>Pola untuk soal serupa:</b> Kepergian yang sudah diketahui jauh hari memberi waktu untuk merencanakan. Pilih opsi yang membereskan penyebabnya (pengganti yang terlatih), lalu laporkan dampaknya setelah jelas.</p><p class=\"fix\">Kunci dan alasannya dari pembahasan sumber soal, diringkas. Pola dan sebutan pengecoh adalah tambahan analisis.</p>","t":"2.4 Merencanakan dan mengelola sumber daya","ref":"Question 9 · Moderate","en":{"q":"A key team member on a multi-year project announces their upcoming retirement. The project manager is concerned about the potential impact on several critical tasks.\n\nWhat should the project manager do?","o":["Request that the remaining team members take on the tasks to mitigate the impact.","Inform stakeholders that the resource’s departure will impact critical task timelines.","Work with the resource manager to identify and train a replacement for the retiring team member.","Ask the retiring team member to postpone their retirement to support a smooth project transition."],"e":"<ul><li class=\"y\"><b>C ✓ Correct:</b> Planning the transition proactively ensures continuity and minimizes disruption to the schedule. This may involve hiring a new resource or cross-training an existing one.</li><li class=\"n\"><b>A ✗ Incorrect:</b> Asking the others to absorb the workload does not address the core issue and can lead to burnout.</li><li class=\"n\"><b>B ✗ Incorrect:</b> The strongest distractor, because it sounds transparent. But there is only concern, not proof, that the timeline could slip. Find a solution first, then determine the impact.</li><li class=\"n\"><b>D ✗ Incorrect:</b> Asking someone to delay retirement is not ethical or sustainable.</li></ul><p><b>Pattern for similar questions:</b> A departure that is known in advance gives you time to plan. Choose the option that fixes the cause (a trained replacement), and report the impact once you know it.</p><p class=\"fix\">Key and reasoning come from the question source's solution, condensed. The pattern and distractor labels are added analysis.</p>","t":"2.4 Plan and manage resources"}},{"id":"s10","l":"2.9","a":[1,0,3,2],"q":"Seret dan taruh istilah di bawah ini ke persamaan yang benar:","o":["Cost performance index (CPI)","Cost variance (CV)","Schedule variance (SV)","Schedule performance index (SPI)"],"e":"<ul><li class=\"y\"><b>1) B ✓</b> CV = EV − AC. Nilai pekerjaan yang selesai dikurangi uang yang sudah keluar. Negatif berarti melebihi anggaran.</li><li class=\"y\"><b>2) A ✓</b> CPI = EV ÷ AC. Nilai yang didapat untuk setiap $1 yang keluar. Di bawah 1 berarti melebihi anggaran.</li><li class=\"y\"><b>3) D ✓</b> SPI = EV ÷ PV. Pekerjaan yang selesai dibanding yang direncanakan. Di bawah 1 berarti terlambat.</li><li class=\"y\"><b>4) C ✓</b> SV = EV − PV. Nilai pekerjaan yang selesai dikurangi yang direncanakan. Negatif berarti terlambat.</li></ul><p><b>Pola untuk soal serupa:</b> EV selalu di depan. Variance = dikurangi, index = dibagi. Cost memakai AC, schedule memakai PV. Kabar baiknya di atas 0 untuk variance dan di atas 1 untuk index.</p><p>Contoh: EV = $90, AC = $100, PV = $120. CV = −$10, CPI = 0.9, SV = −$30, SPI = 0.75. Proyek melebihi anggaran dan terlambat.</p><p class=\"fix\">Kunci dan rumus dari pembahasan sumber soal. Arti tiap rumus, pola, dan contoh angka adalah tambahan analisis.</p>","t":"2.9 Mengevaluasi status proyek","ref":"Question 10 · Moderate","en":{"q":"Drag and drop the terms below to the correct equation:","o":["Cost performance index (CPI)","Cost variance (CV)","Schedule variance (SV)","Schedule performance index (SPI)"],"e":"<ul><li class=\"y\"><b>1) B ✓</b> CV = EV − AC. The value of the completed work minus the money spent. Negative means over budget.</li><li class=\"y\"><b>2) A ✓</b> CPI = EV ÷ AC. The value earned for every $1 spent. Below 1 means over budget.</li><li class=\"y\"><b>3) D ✓</b> SPI = EV ÷ PV. Work completed compared with work planned. Below 1 means behind schedule.</li><li class=\"y\"><b>4) C ✓</b> SV = EV − PV. The value of the completed work minus the planned work. Negative means behind schedule.</li></ul><p><b>Pattern for similar questions:</b> EV always comes first. Variance = subtract, index = divide. Cost uses AC, schedule uses PV. Good news is above 0 for a variance and above 1 for an index.</p><p>Example: EV = $90, AC = $100, PV = $120. CV = −$10, CPI = 0.9, SV = −$30, SPI = 0.75. The project is over budget and behind schedule.</p><p class=\"fix\">Key and formulas come from the question source's solution. The meaning of each formula, the pattern and the worked example are added analysis.</p>","t":"2.9 Evaluate project status"},"dd":["= EV − AC","= EV ÷ AC","= EV ÷ PV","= EV − PV"]}];
+const K=C.key,LET="ABCDE",MN=C.mins||240,T0=MN*60,QT=60,BRK=600;
+const U={
+id:{all:"Semua",wrong:"Ulang yang salah saja",shuf:"Acak urutan",reset:"Mulai dari nol",sure:"Yakin? Klik lagi untuk hapus progres",score:"Skor",
+noWrong:"Tidak ada yang salah",noQ:"Tidak ada soal",noWrongP:"Semua soal di filter ini sudah benar. Matikan “Ulang yang salah saja” di Menu untuk melihat semua soal.",noFlP:"Belum ada soal yang ditandai. Matikan “Hanya yang ditandai” di Navigasi.",
+of:"dari",min:"menit",pick2:n=>`Pilih ${n} jawaban (semua yang benar), lalu tekan Cek.`,ok:"Benar.",ddS:"Persamaan",ddT:"Istilah",ddE:"Taruh istilah di sini",ddH:"Seret istilah ke persamaannya. Bisa juga klik istilah, lalu klik kotaknya. Klik kotak yang sudah terisi untuk mengosongkannya.",ddN:"Semua istilah sudah ditempatkan.",bad:"Belum tepat. Jawaban: ",prev:"‹ Sebelumnya",chk:"Cek jawaban",retry:"Coba lagi",next:"Selanjutnya ›",nav:"Navigasi",
+allDone:"Semua soal di filter ini sudah dijawab. Buka Navigasi atau Menu untuk melihat skor.",sub:(d,w)=>`${d} dijawab · ${w} salah`,qn:i=>`Soal ${i}`,
+tr:"Bahasa Inggris",fl:"Tandai Soal",flOn:"Ditandai",noteT:i=>`Note · Soal ${i}`,noteP:"Tulis catatan untuk soal ini (tersimpan otomatis di browser ini).",
+hlOn:"Highlight aktif: blok kata di soal untuk menandainya. Klik tanda kuning untuk menghapusnya.",hlClr:"Hapus highlight",xOn:"Strikethrough aktif: klik pilihan untuk mencoretnya (klik lagi untuk batal).",xClr:"Batalkan coretan",
+lang:"Bahasa",filt:"Filter soal",prac:"Latihan",tmr:"Timer",tReset:`Reset timer ke ${MN} menit`,tResetS:"Yakin? Klik lagi untuk reset timer",
+slow:"Dijawab lebih dari 1 menit",flOnly:n=>`Hanya yang ditandai (${n})`,fNext:n=>`Ke soal ditandai berikutnya (${n})`,
+cnt:(a,f,n,b)=>[["Dijawab",a],["Ditandai",f],["Ada note",n],["Belum dijawab",b]],
+sc:{acc:"Akurasi (benar ÷ dijawab)",tot:"Skor total (benar ÷ semua soal)",tim:"Lewat limit waktu (÷ dijawab)",tgt:t=>`Target ${t}`,pass:"Lulus target",fail:"Belum lulus",pend:"Tahap 1: jawab semua soal",of:(a,b)=>`${a} dari ${b}`,max:t=>`Batas ≤ ${t}`,nt:"Timer belum dipakai",none:"Belum ada jawaban"},
+recT:"Rekomendasi",
+rec:{
+start:["Mulai dulu","Jawab beberapa soal dengan timer menyala. Skor dan rekomendasi akan muncul di sini setelah Anda menjawab."],
+small:n=>["Sampel masih kecil",`Baru ${n} soal dijawab. Angka di atas masih bisa berubah banyak; jadikan patokan setelah minimal ${Math.min(20,Q.length)} soal.`],
+accLow:(p,w)=>["Perkuat pemahaman konsep dulu",`Akurasi ${p} masih di bawah 75%. Baca ulang pembahasan setiap soal yang salah (bukan hanya kuncinya), lalu pakai “Ulang yang salah saja” di Menu sampai benar tanpa melihat jawaban.${w?` Area terlemah: ${w}.`:""}`],
+accLowSlow:["Lambat dan sering salah: masalahnya pemahaman, bukan kecepatan","Soal yang memakan waktu lama biasanya karena konsepnya belum yakin. Jangan kejar kecepatan dulu; perbaiki pemahaman, dan kecepatan biasanya ikut naik."],
+accLowFast:t=>["Terlalu cepat memutuskan?",`Hampir semua soal dijawab di bawah 1 menit (lewat waktu hanya ${t}), tetapi akurasi rendah. Baca kalimat terakhir soal dulu, tandai kata kunci dengan Highlight, dan coret pilihan yang jelas salah dengan Strikethrough sebelum memilih.`],
+endur:(a,n,r)=>["Latih endurance: selesaikan semua soal",`Baru ${a} dari ${n} soal dijawab; ${r} soal tersisa. Target pertama adalah menjawab semua soal dalam satu sesi ${MN} menit ${MN<240?"dengan ritme ujian asli":"seperti ujian asli (pakai Break 10 menit di tengah)"}. Skor total baru dinilai terhadap 75% setelah semua terjawab.`],
+pace:(m,l)=>["Waktu tidak akan cukup dengan kecepatan sekarang",`Dengan rata-rata saat ini, sisa soal butuh sekitar ${m} menit, sedangkan sisa timer ${l} menit. Percepat soal yang mudah dan tandai soal sulit untuk dikerjakan belakangan.`],
+totLow:p=>["Semua soal sudah dijawab, skor total belum 75%",`Skor total ${p}. Ulangi soal yang salah, lalu kerjakan ulang seluruh set (acak urutan di Menu) untuk memastikan peningkatannya bukan hafalan urutan.`],
+timeHigh:(t,c)=>["Kurangi soal yang lewat 1 menit",`${c} soal (${t} dari yang dijawab) lewat 1 menit, di atas batas 20%. Latih pola: baca pertanyaan di akhir soal dulu, cari kata kunci (first, next, best), buang 2 pilihan yang jelas salah, lalu putuskan. Kalau masih ragu setelah 1 menit, tandai soal dan lanjut.`],
+timeOkAccOk:["Akurat dan cepat","Akurasi dan waktu sudah sesuai target. Pertahankan ritme ini di soal berikutnya."],
+noTimer:["Nyalakan timer","Belum ada waktu yang tercatat untuk soal yang dijawab, jadi skor waktu belum bermakna. Tekan ▶ Mulai di kanan atas sebelum menjawab."],
+ready:["Siap ujian untuk set ini",`Semua soal terjawab, skor total ≥ 75% dan soal yang lewat waktu ≤ 20%. Langkah berikutnya: coba set soal lain, atau ulang set ini dengan urutan acak setelah beberapa hari untuk menguji retensi.`],
+flags:n=>["Tinjau soal yang ditandai",`Ada ${n} soal yang ditandai. Buka dengan “Ke soal ditandai berikutnya” di bawah dan pastikan Anda paham pembahasannya.`],
+weak:w=>["Fokus ke area terlemah",`Akurasi terendah ada di ${w}. Pilih area itu di filter Menu untuk latihan terfokus.`]},
+navLeg:"Hijau benar, merah salah, putih belum dijawab. Sudut merah = ditandai, titik kuning = dijawab lebih dari 1 menit, nomor bergaris bawah = ada note.",
+keys:"Keyboard: A–E memilih jawaban, Shift + A–E atau klik kanan mencoret pilihan, H highlight, S strikethrough, F tandai soal, N note, T pop-up terjemahan, panah kiri/kanan pindah soal. Saat kalkulator terbuka, angka dan + − × ÷ Enter mengetik ke kalkulator.",
+start:"▶ Mulai",pause:"Jeda timer",resume:"Lanjutkan timer",brk:"Break 10 menit",brkT:"Break",brkP:"Timer ujian dan stopwatch soal dijeda. Soal disembunyikan selama break.",brkEnd:"Selesai break, lanjut",tUp:"Waktu habis",tExam:"Sisa waktu ujian",tQ:"Waktu soal ini (target 1 menit)",paused:"dijeda",src:"Sumber"},
+en:{all:"All",wrong:"Retry wrong only",shuf:"Shuffle",reset:"Start over",sure:"Sure? Click again to clear progress",score:"Score",
+noWrong:"Nothing wrong",noQ:"No questions",noWrongP:"All questions in this filter are correct. Turn off “Retry wrong only” in the Menu to see all questions.",noFlP:"No questions are flagged yet. Turn off “Flagged only” in Navigation.",
+of:"of",min:"min",pick2:n=>`Choose ${n} answers (all that apply), then press Check.`,ddS:"Equation",ddT:"Terms",ddE:"Drop a term here",ddH:"Drag each term to its equation. You can also click a term, then click a box. Click a filled box to empty it.",ddN:"All terms are placed.",ok:"Correct.",bad:"Not quite. Answer: ",prev:"‹ Previous",chk:"Check answer",retry:"Try again",next:"Next ›",nav:"Navigation",
+allDone:"All questions in this filter are answered. Open Navigation or the Menu to see your score.",sub:(d,w)=>`${d} answered · ${w} wrong`,qn:i=>`Question ${i}`,
+tr:"Bahasa Indonesia",fl:"Flag for review",flOn:"Flagged",noteT:i=>`Note · Question ${i}`,noteP:"Write a note for this question (saved automatically in this browser).",
+hlOn:"Highlight on: select words in the question to mark them. Click a yellow mark to remove it.",hlClr:"Clear highlights",xOn:"Strikethrough on: click an option to cross it out (click again to undo).",xClr:"Undo cross-outs",
+lang:"Language",filt:"Filter questions",prac:"Practice",tmr:"Timer",tReset:`Reset timer to ${MN} minutes`,tResetS:"Sure? Click again to reset the timer",
+slow:"Answered in over 1 minute",flOnly:n=>`Flagged only (${n})`,fNext:n=>`Next flagged question (${n})`,
+cnt:(a,f,n,b)=>[["Answered",a],["Flagged",f],["With notes",n],["Unanswered",b]],
+sc:{acc:"Accuracy (correct ÷ answered)",tot:"Total score (correct ÷ all questions)",tim:"Over the time limit (÷ answered)",tgt:t=>`Target ${t}`,pass:"Target met",fail:"Not yet",pend:"Stage 1: answer every question",of:(a,b)=>`${a} of ${b}`,max:t=>`Limit ≤ ${t}`,nt:"Timer not used yet",none:"No answers yet"},
+recT:"Recommendations",
+rec:{
+start:["Get started","Answer a few questions with the timer running. Scores and recommendations appear here once you have answered."],
+small:n=>["Small sample so far",`Only ${n} questions answered. The numbers above can still swing a lot; treat them as a guide after at least ${Math.min(20,Q.length)} questions.`],
+accLow:(p,w)=>["Strengthen the concepts first",`Accuracy is ${p}, below 75%. Reread the explanation of every wrong question (not just the key), then use “Retry wrong only” in the Menu until you get them right without looking.${w?` Weakest area: ${w}.`:""}`],
+accLowSlow:["Slow and often wrong: the problem is understanding, not speed","Questions that take long are usually ones where the concept isn't solid. Don't chase speed yet; fix the understanding and speed usually follows."],
+accLowFast:t=>["Deciding too fast?",`Almost every question is answered within 1 minute (only ${t} over), yet accuracy is low. Read the last sentence of the question first, mark keywords with Highlight, and cross out clearly wrong options with Strikethrough before choosing.`],
+endur:(a,n,r)=>["Build endurance: finish every question",`${a} of ${n} questions answered; ${r} left. The first target is to answer all of them in one ${MN}-minute sitting ${MN<240?"at the real exam pace":"like the real exam (use the 10-minute Break midway)"}. The total score is judged against 75% only once everything is answered.`],
+pace:(m,l)=>["At this pace the time won't be enough",`At your current average, the remaining questions need about ${m} minutes, but only ${l} minutes are left on the timer. Speed up on easy questions and flag hard ones for later.`],
+totLow:p=>["All questions answered, total score below 75%",`Total score ${p}. Retry the wrong ones, then redo the whole set (shuffle in the Menu) to make sure the gain isn't memorised order.`],
+timeHigh:(t,c)=>["Cut down questions over 1 minute",`${c} questions (${t} of those answered) went over 1 minute, above the 20% limit. Practise the routine: read the question at the end first, find the keywords (first, next, best), drop two clearly wrong options, then decide. If still unsure after 1 minute, flag it and move on.`],
+timeOkAccOk:["Accurate and fast","Accuracy and time are on target. Keep this rhythm on the next questions."],
+noTimer:["Turn on the timer","No time was recorded for the answered questions, so the time score isn't meaningful yet. Press ▶ Start at the top right before answering."],
+ready:["Exam-ready for this set","Every question answered, total score ≥ 75% and questions over time ≤ 20%. Next: try another question set, or redo this one shuffled after a few days to test retention."],
+flags:n=>["Review flagged questions",`${n} questions are flagged. Open them with “Next flagged question” below and make sure you understand the explanation.`],
+weak:w=>["Focus on the weakest area",`Lowest accuracy is in ${w}. Pick that area in the Menu filter for focused practice.`]},
+navLeg:"Green correct, red wrong, white unanswered. Red corner = flagged, yellow dot = answered in over 1 minute, underlined number = has a note.",
+keys:"Keyboard: A–E picks an answer, Shift + A–E or right-click crosses out an option, H highlight, S strikethrough, F flag, N note, T translation pop-up, left/right arrows move between questions. While the calculator is open, digits and + − × ÷ Enter type into it.",
+start:"▶ Start",pause:"Pause timer",resume:"Resume timer",brk:"10-minute break",brkT:"Break",brkP:"The exam timer and question stopwatch are paused. Questions are hidden during the break.",brkEnd:"End break and resume",tUp:"Time is up",tExam:"Exam time left",tQ:"Time on this question (1-minute target)",paused:"paused",src:"Source"}};
+const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+let S={ans:{},f:"all",wrong:false,shuf:false,cur:null,order:null,lang:"id",hl:{},x:{},hlm:false,xm:false,tl:T0,T:T0,tr:false,qt:{},bk:0,fl:{},flo:false,nt:{}};
+try{const s=JSON.parse(localStorage.getItem(K)||"null");if(s){S=Object.assign(S,s);if(s.T==null)S.T=180*60;
+ // older video quiz kept its timer in s.tm (milliseconds)
+ if(s.tm&&s.tl==null){if(typeof s.tm.left==="number")S.tl=s.tm.left/1000;S.qt=Object.fromEntries(Object.entries(s.tm.qt||{}).map(([k,v])=>[k,v/1000]))}
+ delete S.tm}}catch(e){}
+if(S.lang!=="en")S.lang="id";for(const k of["hl","x","qt","fl","nt","ans"])if(!S[k]||typeof S[k]!=="object")S[k]={};
+if(typeof S.tl!=="number"||!isFinite(S.tl))S.tl=T0;if(S.T!==T0){S.tl=Math.max(0,S.tl+T0-(S.T||180*60));S.T=T0}S.tr=false;S.bk=0;
+const u=()=>U[S.lang];
+const F=(q,f)=>S.lang==="en"&&q.en&&q.en[f]!=null?q.en[f]:q[f];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inT=()=>R&&R.play;
+const save=()=>{if(inT())return;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const byId=Object.fromEntries(Q.map(q=>[q.id,q]));
+const isOk=(q,c)=>q.dd?q.a.every((x,i)=>c[i]===x):c.length===q.a.length&&q.a.every(x=>c.includes(x));
+const hk=q=>q.id+"|"+S.lang;
+const dom=q=>C.D?"D"+q.l.split(".")[0]:null;
+const Lb=k=>(S.lang==="en"?C.L.en:C.L.id)[k]||k;
+const Db=k=>(S.lang==="en"?C.D.en:C.D.id)[k]||k;
+const tagOf=q=>C.D?`${q.l} · ${Lb(q.l)}`:Lb(q.l);
+const nFl=()=>Object.keys(S.fl).filter(k=>byId[k]).length;
+const hasNote=id=>!!(S.nt[id]&&S.nt[id].trim());
+const keyTx=q=>q.dd?q.a.map((x,i)=>`${i+1}-${LET[x]}`).join(", "):q.a.map(x=>LET[x]).join(" & ");
+const live=q=>q&&!(inT()&&R.locked)&&!(S.ans[q.id]&&!S.ans[q.id].redo);
+const put=q=>{if(!S.dd||typeof S.dd!=="object")S.dd={};return S.dd[q.id]||(S.dd[q.id]=q.dd.map(()=>null))};
+let dt=null,dq=null,drag=null,dEnd=0;
+function place(q,t,i){const D=put(q),k=D.indexOf(t);if(k>=0)D[k]=i==null?null:D[i];if(i!=null)D[i]=t;dt=null;save();render()}
+function ddHTML(q,A){
+ const o=F(q,"o"),D=A?A.c:put(q);if(dq!==q.id){dq=q.id;dt=null}
+ const slots=q.dd.map((l,i)=>{const t=D[i],f=t!=null,ok=A&&t===q.a[i];
+  return `<li><b>${i+1}) ${esc(l)}</b><button class="slot${A?(ok?" ok":" no"):""}" data-s="${i}"${f&&!A?` data-t="${t}"`:""}${A?" disabled":""} aria-label="${esc(l)}: ${f?esc(o[t]):u().ddE}">${A?(ok?"✓ ":"✗ "):""}${f?LET[t]+". "+esc(o[t]):u().ddE}</button>${A&&!ok?`<small>→ ${LET[q.a[i]]}. ${esc(o[q.a[i]])}</small>`:""}</li>`}).join("");
+ const free=o.map((x,j)=>j).filter(j=>!D.includes(j));
+ return `<div class="dd${dt!=null?" pk":""}"${A?' style="grid-template-columns:minmax(0,1fr)"':""}><div><h4>${u().ddS}</h4><ol>${slots}</ol></div>${A?"":`<div><h4>${u().ddT}</h4><div class="bank">${free.map(j=>`<button class="term${dt===j?" sel":""}" data-t="${j}" aria-pressed="${dt===j}">${LET[j]}. ${esc(o[j])}</button>`).join("")||`<p class="small">${u().ddN}</p>`}</div></div>`}</div>`;
+}
+function ddClick(b){
+ const q=byId[S.cur];if(!q||!q.dd||!live(q)||Date.now()-dEnd<120)return;
+ const s=b.dataset.s,t=b.dataset.t;let f;
+ if(s!=null){f=`[data-s="${s}"]`;if(dt!=null)place(q,dt,+s);else if(t!=null)place(q,+t,null);else return}
+ else{dt=dt===+t?null:+t;f=`.term[data-t="${t}"]`;render()}
+ const e=document.querySelector("#qbody "+f);if(e)e.focus({preventScroll:true});
+}
+document.addEventListener("pointerdown",ev=>{const b=ev.target.closest&&ev.target.closest(".dd [data-t]");if(!b||ev.button||!live(byId[S.cur]))return;drag={b,t:+b.dataset.t,x:ev.clientX,y:ev.clientY,id:ev.pointerId,g:null}});
+document.addEventListener("pointermove",ev=>{
+ if(!drag||ev.pointerId!==drag.id)return;
+ if(!drag.g){if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)<6)return;const g=drag.g=document.createElement("div");g.className="term ghost";g.textContent=drag.b.textContent;document.body.append(g);drag.b.classList.add("off")}
+ drag.g.style.left=ev.clientX-30+"px";drag.g.style.top=ev.clientY-26+"px";
+ const o=slotAt(ev);document.querySelectorAll(".slot.over").forEach(e=>e!==o&&e.classList.remove("over"));if(o)o.classList.add("over");
+});
+const slotAt=ev=>{const e=document.elementFromPoint(ev.clientX,ev.clientY);return e&&e.closest(".dd li")?.querySelector(".slot")||null};
+const drop=ev=>{
+ if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=null;if(!d.g)return;
+ d.g.remove();dEnd=Date.now();const o=ev.type==="pointerup"?slotAt(ev):null,q=byId[S.cur];
+ if(ev.type==="pointerup"&&q&&q.dd&&live(q))place(q,d.t,o?+o.dataset.s:null);else render();
+};
+document.addEventListener("pointerup",drop);document.addEventListener("pointercancel",drop);
+let sel=[],P={},rsure=false,tsure=false;
+function hlHTML(q){
+ const t=F(q,"q"),R=(S.hl[hk(q)]||[]).slice().sort((a,b)=>a[0]-b[0]);
+ let out="",p=0;
+ R.forEach(([a,b],i)=>{if(a<p)a=p;if(b<=a)return;out+=esc(t.slice(p,a))+`<mark data-h="${i}">${esc(t.slice(a,b))}</mark>`;p=b});
+ return out+esc(t.slice(p));
+}
+function offsetIn(root,node,off){
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,c=0;
+ while((n=w.nextNode())){if(n===node)return c+off;c+=n.length}
+ return node===root?(off===0?0:c):c;
+}
+function addHL(){
+ if(!S.hlm)return;
+ const s=window.getSelection();if(!s||s.isCollapsed)return;
+ const root=document.querySelector("#qbody .q");if(!root)return;
+ const r=s.getRangeAt(0);if(!root.contains(r.commonAncestorContainer))return;
+ let a=offsetIn(root,r.startContainer,r.startOffset),b=offsetIn(root,r.endContainer,r.endOffset);
+ if(a>b)[a,b]=[b,a];if(b-a<1)return;
+ const q=byId[S.cur],k=hk(q);let R=(S.hl[k]||[]).concat([[a,b]]).sort((x,y)=>x[0]-y[0]);
+ const m=[];R.forEach(x=>{const l=m[m.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else m.push(x.slice())});
+ S.hl[k]=m;s.removeAllRanges();save();render();
+}
+function order(){return S.order&&S.order.length===Q.length?S.order:Q.map(q=>q.id)}
+function inF(q){return S.f==="all"||q.l===S.f||dom(q)===S.f}
+function list(){
+ if(inT())return [Q[R.i]];
+ return order().map(i=>byId[i]).filter(q=>q&&inF(q)&&(!S.wrong||(S.ans[q.id]&&!S.ans[q.id].ok)||S.ans[q.id]?.redo||q.id===S.cur)&&(!S.flo||S.fl[q.id]||q.id===S.cur));
+}
+function ui(){
+ document.documentElement.lang=S.lang;
+ $("ttl").textContent=C.short[S.lang];document.title=C.short[S.lang];
+ $("prev").textContent=u().prev;$("next").textContent=u().next;$("navB").textContent=u().nav;$("navT").textContent=u().nav;
+ $("flgL").textContent=S.fl[S.cur]?u().flOn:u().fl;$("flg").setAttribute("aria-pressed",!!S.fl[S.cur]);
+ $("hlt").setAttribute("aria-pressed",S.hlm);$("xm").setAttribute("aria-pressed",S.xm);
+ $("noteB").setAttribute("aria-pressed",!!P.note);$("noteB").classList.toggle("has",hasNote(S.cur));$("calcB").setAttribute("aria-pressed",!!P.calc);
+ $("tUnit").textContent=u().min;$("brkT").textContent=u().brkT;$("brkP").textContent=u().brkP;$("bkEnd").textContent=u().brkEnd;
+ $("tBrk").title=u().brk;$("tBrk").setAttribute("aria-label",u().brk);$("tStart").textContent=u().start;
+}
+function render(){
+ ui();
+ $("brk").hidden=!(S.bk>0);
+ const ls=list();
+ if(!ls.length){
+  $("qbody").innerHTML=`<div class="done"><b>${S.flo&&!nFl()?u().noQ:S.wrong?u().noWrong:u().noQ}</b><p>${S.flo?u().noFlP:S.wrong?u().noWrongP:""}</p></div>`;
+  $("pos").textContent="";$("prev").disabled=$("next").disabled=true;panels();tdraw();return;
+ }
+ let q=byId[S.cur];if(!q||!ls.includes(q))q=ls.find(x=>!S.ans[x.id]||S.ans[x.id].redo)||ls[0];
+ if(S.cur!==q.id){S.cur=q.id;sel=[]}save();ui();
+ const i=ls.indexOf(q),A=S.ans[q.id],shown=A&&!A.redo,X=S.x[q.id]||[];
+ const opts=q.dd?"":F(q,"o").map((o,j)=>{
+  let c="opt";
+  if(shown){if(q.a.includes(j))c+=" ok";else if(A.c.includes(j))c+=" no";}
+  else if(sel.includes(j))c+=" sel";
+  if(X.includes(j))c+=" x";
+  const on=shown?A.c.includes(j):sel.includes(j);
+  return `<button class="${c}" data-o="${j}" role="${q.m?"checkbox":"radio"}" aria-checked="${on}" ${shown||(inT()&&R.locked)?"disabled":""}><i class="rd${q.m?" sq":""}"></i><span>${LET[j]}. ${esc(o)}</span></button>`;
+ }).join("");
+ const allDone=ls.every(x=>S.ans[x.id]&&!S.ans[x.id].redo);
+ const hasHL=(S.hl[hk(q)]||[]).length;
+ const src=C.video&&q.ts!=null?`<p class="src">${u().src}: <a href="${C.video}&t=${q.ts}" target="_blank" rel="noopener">${C.vlabel[S.lang]} ${Math.floor(q.ts/60)}:${String(q.ts%60).padStart(2,"0")} ↗</a></p>`:C.src?`<p class="src">${u().src}: ${esc(C.src[S.lang]||C.src)}${q.ref?", "+esc(q.ref):""}</p>`:"";
+ const rem=F(q,"t")?`<p><b>${C.rem[S.lang]}</b> ${F(q,"t")}</p>`:"";
+ const tools=(hasHL?`<button class="lk" id="hlc">${u().hlClr}</button>`:"")+(X.length&&!shown?`<button class="lk" id="xc">${u().xClr}</button>`:"");
+ $("qbody").innerHTML=`
+ <div class="meta"><span class="tag">${esc(tagOf(q))}</span>${S.fl[q.id]?`<span class="ftag">⚑ ${u().flOn}</span>`:""}${tools}</div>
+ <div class="q${S.hlm?" hlmode":""}">${hlHTML(q)}</div>
+ ${q.img?`<div class="fig" tabindex="0"><img src="${q.img.src}" alt="${esc(q.img.alt[S.lang])}"></div>`:""}
+ ${S.hlm?`<p class="hint" style="margin:-8px 0 14px">${u().hlOn}</p>`:""}
+ <button class="trb" id="trB" aria-pressed="${!!P.trp}" aria-controls="trp">${u().tr}</button>
+ ${q.dd?ddHTML(q,shown?A:null):`<div class="opts${S.xm&&!shown?" xmode":""}" role="${q.m?"group":"radiogroup"}">${opts}</div>`}
+ ${q.dd&&!shown?`<p class="hint">${u().ddH}</p><div class="acts"${inT()?" hidden":""}><button class="pb" id="chk" ${put(q).includes(null)?"disabled":""}>${u().chk}</button></div>`:""}
+ ${!shown&&!q.dd&&(q.m||S.xm)?`<p class="hint">${q.m?u().pick2(q.a.length)+" ":""}${S.xm?u().xOn:""}</p>`:""}
+ ${q.m&&!shown&&!inT()?`<div class="acts"><button class="pb" id="chk" ${sel.length!==q.a.length?"disabled":""}>${u().chk}</button></div>`:""}
+ ${shown?`<div class="exp"><h3 class="${A.ok?"ok":"no"}">${A.ok?u().ok:u().bad+keyTx(q)}</h3><div class="why">${C.D?F(q,"e"):`<p>${F(q,"e")}</p>`}</div>${rem}${src}${!A.ok?`<div class="acts"><button class="pb" id="retry">${u().retry}</button></div>`:""}</div>`:""}
+ ${inT()&&R.locked?`<p class="lockmsg" id="lockS">${x().locked}</p>`:""}
+ ${allDone&&i===ls.length-1?`<p class="hint">${u().allDone}</p>`:""}`;
+ $("pos").textContent=`${i+1} ${u().of} ${ls.length}`;
+ $("prev").disabled=i===0;$("next").disabled=i===ls.length-1;
+ if(inT()){$("pos").textContent=`${R.i+1} ${u().of} ${NQ}`;$("next").textContent=R.locked?x().locked:x().lock;$("next").disabled=R.locked||!ansOf(q)}
+ panels();tdraw();
+}
+function panels(){
+ $("calc").hidden=!P.calc;$("trp").hidden=!P.trp;if(P.trp)drawTr();$("note").hidden=!P.note;$("nav").hidden=!P.nav;$("menu").hidden=!P.menu;
+ if(P.note){const ls=list(),i=ls.findIndex(q=>q.id===S.cur);$("noteT").textContent=u().noteT(i+1);const t=$("noteTx");t.placeholder=u().noteP;if(t.dataset.q!==S.cur){t.value=S.nt[S.cur]||"";t.dataset.q=S.cur||""}}
+ if(P.nav)drawNav();
+ if(P.menu)drawMenu();
+}
+const pct=x=>Math.round(x*100)+"%";
+const ACC=.75,TOT=.75,SLOW=.2;
+function card(cls,title,val,sub,fill,mark,status){
+ return `<div class="${cls}"><h4>${title}</h4><div class="v">${val}<small>${sub}</small></div><div class="sbar"><i style="width:${Math.min(100,fill*100)}%"></i>${mark!=null?`<b style="left:calc(${mark*100}% - 1px)"></b>`:""}</div><div class="st">${status}</div></div>`;
+}
+function weakest(all){
+ const g={};all.forEach(q=>{const A=S.ans[q.id];if(!A||A.redo)return;const k=q.l;(g[k]=g[k]||[0,0]);g[k][1]++;if(A.ok)g[k][0]++});
+ let best=null;Object.entries(g).forEach(([k,[c,n]])=>{if(n>=3&&c/n<ACC&&(!best||c/n<best[1]))best=[k,c/n]});
+ if(!best)return "";const k=best[0];return `${C.D?k+" "+Lb(k):Lb(k)} (${pct(best[1])})`;
+}
+function analysis(all){
+ const ans=all.filter(q=>S.ans[q.id]&&!S.ans[q.id].redo),N=all.length,a=ans.length,c=ans.filter(q=>S.ans[q.id].ok).length;
+ const timed=ans.filter(q=>(S.qt[q.id]||0)>0).length,slow=ans.filter(q=>(S.qt[q.id]||0)>QT).length;
+ const acc=a?c/a:0,tot=N?c/N:0,sr=a?slow/a:0,full=a===N&&N>0,sc=u().sc;
+ const aOk=acc>=ACC,tOk=sr<=SLOW,totOk=full&&tot>=TOT;
+ let h=`<div class="sc">`;
+ h+=a?card(aOk?"pass":"fail",sc.acc,pct(acc),sc.of(c,a),acc,ACC,(aOk?"✓ "+sc.pass:"✗ "+sc.fail)+" · "+sc.tgt("≥ 75%"))
+     :card("",sc.acc,"–",sc.none,0,ACC,sc.tgt("≥ 75%"));
+ h+=!full?card("pend",sc.tot,pct(tot),sc.of(c,N),a/N,null,`${sc.pend} (${sc.of(a,N)})`)
+     :card(totOk?"pass":"fail",sc.tot,pct(tot),sc.of(c,N),tot,TOT,(totOk?"✓ "+sc.pass:"✗ "+sc.fail)+" · "+sc.tgt("≥ 75%"));
+ h+=!a?card("",sc.tim,"–",sc.none,0,SLOW,sc.max("20%")):!timed?card("pend",sc.tim,"–",sc.nt,0,SLOW,sc.max("20%"))
+     :card(tOk?"pass":"fail",sc.tim,pct(sr),sc.of(slow,a),sr,SLOW,(tOk?"✓ "+sc.pass:"✗ "+sc.fail)+" · "+sc.max("20%"));
+ h+=`</div>`;
+ const R=u().rec,L=[];
+ if(!a)L.push(R.start);
+ else{
+  const w=weakest(all);
+  if(!timed)L.push(R.noTimer);
+  if(!aOk){L.push(R.accLow(pct(acc),w));if(timed&&!tOk)L.push(R.accLowSlow);else if(timed&&a>=10)L.push(R.accLowFast(pct(sr)))}
+  if(!full){L.push(R.endur(a,N,N-a));
+   const spent=ans.reduce((x,q)=>x+(S.qt[q.id]||0),0);if(timed>=5&&S.tl>0){const need=spent/timed*(N-a)/60;if(need>S.tl/60)L.push(R.pace(Math.ceil(need),Math.ceil(S.tl/60)))}}
+  else if(!totOk&&aOk)L.push(R.totLow(pct(tot)));
+  if(timed&&!tOk&&aOk)L.push(R.timeHigh(pct(sr),slow));
+  if(aOk&&w)L.push(R.weak(w));
+  if(full&&totOk&&tOk&&timed)L.unshift(R.ready);
+  else if(aOk&&tOk&&timed&&!full)L.push(R.timeOkAccOk);
+  const nf=all.filter(q=>S.fl[q.id]).length;if(nf)L.push(R.flags(nf));
+  if(a<Math.min(20,Q.length))L.push(R.small(a));
+ }
+ return h+`<details class="rec" open><summary>${u().recT}</summary><ol>${L.map(([t,d])=>`<li><b>${esc(t)}</b>${esc(d)}</li>`).join("")}</ol></details>`;
+}
+function drawTr(){
+ const q=byId[S.cur],o=S.lang==="en"?"id":"en";$("trT").textContent=u().tr;
+ if(!q){$("trIn").innerHTML="";return}
+ const G=f=>o==="en"?(q.en&&q.en[f]!=null?q.en[f]:q[f]):q[f];
+ $("trIn").lang=o;$("trIn").innerHTML=`<p>${esc(G("q"))}${q.dd?"\n"+q.dd.map((x,i)=>`${i+1}) ${esc(x)}`).join("\n"):""}</p><ol>${G("o").map((x,j)=>`<li><b>${LET[j]}.</b><span>${esc(x)}</span></li>`).join("")}</ol>`;
+}
+function drawNav(){
+ const ls=list(),all=Q.filter(inF);
+ const a=all.filter(q=>S.ans[q.id]&&!S.ans[q.id].redo).length,f=all.filter(q=>S.fl[q.id]).length,n=all.filter(q=>hasNote(q.id)).length;
+ const nf=nFl();
+ $("navIn").innerHTML=`<div class="cnt">${u().cnt(a,f,n,all.length-a).map(([k,v])=>`<span>${k}: <b>${v}</b></span>`).join("")}</div>
+ ${analysis(all)}
+ <div class="grid">${ls.map((q,i)=>{const A=S.ans[q.id],sh=A&&!A.redo,sl=sh&&(S.qt[q.id]||0)>QT;
+  return `<button class="${sh?(A.ok?"c":"w"):""}${S.fl[q.id]?" f":""}${sl?" s":""}${hasNote(q.id)?" n":""}${q.id===S.cur?" cur":""}" data-g="${q.id}" aria-label="${u().qn(i+1)}${S.fl[q.id]?", "+u().flOn:""}${sl?", "+u().slow:""}" title="${esc(tagOf(q))}${sl?" · "+u().slow+" ("+fmt(S.qt[q.id])+")":""}">${i+1}</button>`}).join("")}</div>
+ <div class="chips"><button class="cbtn red" id="flagOnly" aria-pressed="${S.flo}">⚑ ${u().flOnly(nf)}</button><button class="cbtn" id="fNext" ${nf?"":"disabled"}>⚑ ${u().fNext(nf)}</button></div>
+ <p class="small">${u().navLeg}</p>`;
+}
+function scoreRows(){
+ const tot=Q.filter(q=>S.ans[q.id]?.ok).length,done=Q.filter(q=>S.ans[q.id]).length;
+ let keys;
+ if(C.D){const d=S.f==="all"?null:(S.f[0]==="D"?S.f:"D"+S.f.split(".")[0]);keys=Object.keys(C.D.id).map(k=>[k,1]);if(d){const ts=Object.keys(C.L.id).filter(k=>"D"+k.split(".")[0]===d).map(k=>[k,0]);const at=keys.findIndex(x=>x[0]===d);keys.splice(at+1,0,...ts)}}
+ else keys=Object.keys(C.L.id).map(k=>[k,1]);
+ const rows=keys.map(([k,top])=>{const qs=Q.filter(q=>C.D&&top?dom(q)===k:q.l===k);if(!qs.length)return "";const ok=qs.filter(q=>S.ans[q.id]?.ok).length,no=qs.filter(q=>S.ans[q.id]&&!S.ans[q.id].ok).length;
+  return `<div class="row${top?"":" sub"}"><div><span>${C.D&&top?Db(k):(C.D?k+" "+esc(Lb(k)):esc(Lb(k)))}</span><span>${ok}/${qs.length}</span></div><div class="track"><i style="width:${ok/qs.length*100}%;background:var(--ok)"></i><i style="width:${no/qs.length*100}%;background:var(--bad)"></i></div></div>`}).join("");
+ return `<div class="big">${tot}/${Q.length}</div><p class="small" style="margin:4px 0 12px">${u().sub(done,done-tot)}</p>${rows}`;
+}
+function drawMenu(){
+ const d=C.D?(S.f==="all"?null:(S.f[0]==="D"?S.f:"D"+S.f.split(".")[0])):null;
+ const fs=[["all",u().all]].concat(C.D?Object.keys(C.D.id).map(k=>[k,Db(k)]):Object.keys(C.L.id).map(k=>[k,Lb(k)]));
+ const ts=d?Object.keys(C.L.id).filter(k=>"D"+k.split(".")[0]===d):[];
+ $("menuT").textContent=C.h1[S.lang];
+ $("menuIn").innerHTML=`<p class="small" style="margin-top:0">${C.intro[S.lang]}${C.video?` <a href="${C.video}" target="_blank" rel="noopener">YouTube ↗</a>`:""}</p>
+ ${DBU||KUIS_SITE?`<div class="chips"><button class="cbtn" id="modeB">${x().lT} / ${x().tT}</button></div>`:""}
+ <h3>${u().lang}</h3><div class="chips"><button data-lang="id" aria-pressed="${S.lang==="id"}">Bahasa Indonesia</button><button data-lang="en" aria-pressed="${S.lang==="en"}">English</button></div>
+ <h3>${u().filt}</h3><div class="chips">${fs.map(([k,n])=>`<button data-f="${k}" aria-pressed="${S.f===k||k===d}">${esc(n)}</button>`).join("")}</div>
+ ${ts.length?`<div class="chips sm" style="margin-top:8px">${ts.map(k=>`<button data-f="${k}" aria-pressed="${S.f===k}" title="${esc(Lb(k))}">${k}</button>`).join("")}</div>`:""}
+ <h3>${u().prac}</h3><div class="chips"><button class="cbtn" id="wrongOnly" aria-pressed="${S.wrong}">${u().wrong}</button><button class="cbtn red" id="flagOnly2" aria-pressed="${S.flo}">⚑ ${u().flOnly(nFl())}</button><button class="cbtn" id="shuf" aria-pressed="${S.shuf}">${u().shuf}</button></div>
+ <h3>${u().score}</h3>${scoreRows()}
+ <h3>${u().tmr}</h3><div class="chips"><button class="cbtn" id="tReset">${tsure?u().tResetS:u().tReset}</button></div>
+ <h3>&nbsp;</h3><div class="chips"><button class="cbtn" id="reset">${rsure?u().sure:u().reset}</button></div>
+ <p class="small">${u().keys}</p>`;
+}
+function answer(c){const q=byId[S.cur];S.ans[q.id]={c,ok:isOk(q,c)};if(S.dd)delete S.dd[q.id];sel=[];save();render();}
+function cross(j){
+ const q=byId[S.cur],A=S.ans[q.id];if(!q||q.dd||(A&&!A.redo)||!live(q))return;
+ const X=S.x[q.id]||[];S.x[q.id]=X.includes(j)?X.filter(v=>v!==j):X.concat(j);
+ if(!S.x[q.id].length)delete S.x[q.id];sel=sel.filter(v=>v!==j);save();render();
+}
+function pick(j){
+ const q=byId[S.cur];if(!q)return;const A=S.ans[q.id];if((A&&!A.redo)||!live(q))return;
+ if(S.xm)return cross(j);
+ if((S.x[q.id]||[]).includes(j))return;
+ if(q.m){sel=sel.includes(j)?sel.filter(x=>x!==j):(sel.length<q.a.length?[...sel,j]:sel);render();}
+ else if(inT()){sel=[j];render()}
+ else answer([j]);
+}
+function go(d){if(inT())return;const ls=list(),i=ls.findIndex(q=>q.id===S.cur);const n=ls[i+d];if(n){S.cur=n.id;sel=[];save();render();scrollTo(0,0)}}
+function flag(){if(inT()||!S.cur)return;if(S.fl[S.cur])delete S.fl[S.cur];else S.fl[S.cur]=1;save();render()}
+function toggle(k){if(inT()&&(k==="nav"||k==="menu"))return;P[k]=!P[k];if(k==="nav"||k==="menu"){if(P[k])P[k==="nav"?"menu":"nav"]=false}render();if(k==="note"&&P.note)$("noteTx").focus()}
+function setF(f){S.f=f;S.cur=null;sel=[];save();render()}
+/* calculator */
+const CA={d:"0",acc:null,op:null,fresh:true,m:0,ex:""};
+const KEYS=["MC","MR","M+","M−","C","CE","⌫","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",".","=","√","%","1/x"];
+$("ck").innerHTML=KEYS.map(k=>`<button data-c="${k}" class="${k==="="?"eq":/^[0-9.]$/.test(k)?"":"op"}"${k==="="?' style="grid-row:span 2"':""}>${k}</button>`).join("");
+const num=()=>parseFloat(CA.d)||0;
+function setD(v){if(!isFinite(v)){CA.d="Error";return}CA.d=String(parseFloat(Number(v).toPrecision(12)))}
+function calcOp(a,b,o){return o==="+"?a+b:o==="−"?a-b:o==="×"?a*b:o==="÷"?a/b:b}
+function cpress(k){
+ if(CA.d==="Error"&&k!=="C"&&k!=="CE")CA.d="0",CA.fresh=true;
+ if(/^[0-9]$/.test(k)){if(CA.fresh||CA.d==="0"){CA.d=k;CA.fresh=false}else if(CA.d.replace(/[-.]/g,"").length<15)CA.d+=k}
+ else if(k==="."){if(CA.fresh){CA.d="0.";CA.fresh=false}else if(!CA.d.includes("."))CA.d+="."}
+ else if("+−×÷".includes(k)){if(CA.op&&!CA.fresh){setD(calcOp(CA.acc,num(),CA.op));CA.acc=num()}else if(!CA.op)CA.acc=num();CA.op=k;CA.fresh=true;CA.ex=`${CA.acc} ${k}`}
+ else if(k==="="){if(CA.op){const b=num();CA.ex=`${CA.acc} ${CA.op} ${b} =`;setD(calcOp(CA.acc,b,CA.op));CA.op=null;CA.acc=null}CA.fresh=true}
+ else if(k==="C"){CA.d="0";CA.acc=null;CA.op=null;CA.fresh=true;CA.ex=""}
+ else if(k==="CE"){CA.d="0";CA.fresh=true}
+ else if(k==="⌫"){if(!CA.fresh){CA.d=CA.d.slice(0,-1);if(!CA.d||CA.d==="-")CA.d="0"}}
+ else if(k==="±"){if(CA.d!=="0")CA.d=CA.d.startsWith("-")?CA.d.slice(1):"-"+CA.d}
+ else if(k==="√"){CA.ex=`√(${CA.d})`;setD(Math.sqrt(num()));CA.fresh=true}
+ else if(k==="%"){const v=num();setD(CA.op&&"+−".includes(CA.op)?CA.acc*v/100:v/100);CA.fresh=true}
+ else if(k==="1/x"){CA.ex=`1/(${CA.d})`;setD(1/num());CA.fresh=true}
+ else if(k==="MC")CA.m=0;else if(k==="MR"){setD(CA.m);CA.fresh=true}else if(k==="M+")CA.m+=num();else if(k==="M−")CA.m-=num();
+ $("cVal").textContent=CA.d;$("cExp").textContent=(CA.m?"M  ":"")+CA.ex;
+}
+/* draggable panes */
+document.querySelectorAll(".pane .ph").forEach(h=>h.addEventListener("pointerdown",e=>{
+ if(e.target.closest("button"))return;const p=h.parentElement,r=p.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;h.setPointerCapture(e.pointerId);
+ const mv=ev=>{p.style.left=Math.min(innerWidth-80,Math.max(0,ev.clientX-dx))+"px";p.style.top=Math.min(innerHeight-40,Math.max(0,ev.clientY-dy))+"px";p.style.right="auto";p.classList.add("moved")};
+ const up=()=>{h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up)};
+ h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);
+}));
+let nsave;
+$("noteTx").addEventListener("input",e=>{const id=e.target.dataset.q;if(!id)return;const v=e.target.value;if(v.trim())S.nt[id]=v;else delete S.nt[id];$("noteB").classList.toggle("has",hasNote(S.cur));clearTimeout(nsave);nsave=setTimeout(save,400)});
+document.addEventListener("mouseup",()=>setTimeout(addHL,0));
+document.addEventListener("touchend",()=>setTimeout(addHL,0));
+document.addEventListener("contextmenu",ev=>{const b=ev.target.closest(".opt");if(b&&!b.disabled){ev.preventDefault();cross(+b.dataset.o)}});
+document.addEventListener("click",ev=>{
+ const m=ev.target.closest("mark[data-h]");
+ if(m){const q=byId[S.cur],k=hk(q),R=(S.hl[k]||[]).slice().sort((a,b)=>a[0]-b[0]);R.splice(+m.dataset.h,1);S.hl[k]=R;save();render();return}
+ if(ev.target.classList.contains("ov")&&ev.target.id!=="brk"){P[ev.target.id]=false;render();return}
+ const b=ev.target.closest("button");if(!b)return;
+ const id=b.id;
+ if(id!=="reset"&&rsure){rsure=false}if(id!=="tReset"&&tsure){tsure=false}
+ if(b.dataset.c){cpress(b.dataset.c);return}
+ if(b.dataset.close){P[b.dataset.close]=false;render();return}
+ if(b.dataset.lang){S.lang=b.dataset.lang;save();render();}
+ else if(b.dataset.s!=null||b.dataset.t!=null)ddClick(b);
+ else if(b.dataset.o!=null)pick(+b.dataset.o);
+ else if(b.dataset.f)setF(b.dataset.f);
+ else if(b.dataset.g){S.cur=b.dataset.g;sel=[];P.nav=false;save();render();scrollTo(0,0)}
+ else if(id==="trB")toggle("trp");
+ else if(id==="hlt"){S.hlm=!S.hlm;save();render()}
+ else if(id==="xm"){S.xm=!S.xm;save();render()}
+ else if(id==="noteB")toggle("note");
+ else if(id==="calcB")toggle("calc");
+ else if(id==="navB")toggle("nav");
+ else if(id==="menuB")toggle("menu");
+ else if(id==="hlc"){delete S.hl[hk(byId[S.cur])];save();render()}
+ else if(id==="xc"){delete S.x[S.cur];save();render()}
+ else if(id==="flg")flag();
+ else if(id==="flagOnly"||id==="flagOnly2"){S.flo=!S.flo;S.cur=null;sel=[];save();render()}
+ else if(id==="fNext"){const ids=order().filter(i=>S.fl[i]&&byId[i]);if(ids.length){const n=ids[(ids.indexOf(S.cur)+1)%ids.length];if(!list().includes(byId[n])){S.f="all";S.wrong=false}S.cur=n;sel=[];P.nav=false;save();render();scrollTo(0,0)}}
+ else if(id==="tRun"||id==="tStart"){S.tr=!S.tr;save();tdraw()}
+ else if(id==="tBrk"||id==="bkEnd"){if(S.bk>0){S.bk=0;S.tr=S.tb||false}else{S.tb=S.tr;S.tr=false;S.bk=BRK}save();render()}
+ else if(id==="prev")go(-1);
+ else if(id==="next")inT()?lock():go(1);
+ else if(id==="modeB"){S.tr=false;P.menu=false;save();render();home()}
+ else if(id==="chk"){const q=byId[S.cur];answer(q.dd?put(q).slice():sel.slice())}
+ else if(id==="retry"){S.ans[S.cur].redo=true;S.qt[S.cur]=0;delete S.x[S.cur];sel=[];save();render()}
+ else if(id==="wrongOnly"){S.wrong=!S.wrong;if(S.wrong)Object.entries(S.ans).forEach(([k,a])=>{if(!a.ok){a.redo=true;delete S.x[k]}});S.cur=null;sel=[];save();render()}
+ else if(id==="shuf"){S.shuf=!S.shuf;const ids=Q.map(q=>q.id);if(S.shuf)for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}S.order=ids;S.cur=null;save();render()}
+ else if(id==="tReset"){if(tsure){S.tl=T0;S.tr=false;S.qt={};tsure=false}else tsure=true;save();render()}
+ else if(id==="reset"){if(rsure){S={ans:{},f:"all",wrong:false,shuf:false,cur:null,order:null,lang:S.lang,hl:{},x:{},hlm:false,xm:false,tl:T0,T:T0,tr:false,qt:{},bk:0,fl:{},flo:false,nt:{}};sel=[];rsure=false;$("noteTx").dataset.q="";save();render()}else{rsure=true;render()}}
+});
+const CK={"*":"×","x":"×","/":"÷","-":"−","+":"+","Enter":"=","=":"=","Backspace":"⌫","Escape":"C","Delete":"CE",",":".",".":".","%":"%"};
+document.addEventListener("keydown",ev=>{
+ if(ev.target.closest&&ev.target.closest("input,textarea"))return;
+ if(ev.ctrlKey||ev.metaKey||ev.altKey||S.bk>0)return;
+ if(P.calc&&(/^[0-9]$/.test(ev.key)||CK[ev.key])){ev.preventDefault();cpress(/^[0-9]$/.test(ev.key)?ev.key:CK[ev.key]);return}
+ if(ev.key==="Escape"){for(const k of["menu","nav","trp","note","calc"])if(P[k]){P[k]=false;render();return}return}
+ if(inT()&&ev.key==="Enter"&&!ev.target.closest("button")){lock();return}
+ const k=ev.key.toUpperCase();const j=LET.indexOf(k);
+ if(dt!=null&&/^[1-9]$/.test(k)){const q=byId[S.cur];if(q&&q.dd&&live(q)&&+k<=q.dd.length)place(q,dt,+k-1)}
+ else if(j>=0&&k.length===1){const q=byId[S.cur];if(q&&q.dd){if(live(q)&&j<q.o.length){dt=j;render()}}else if(q&&j<F(q,"o").length)(ev.shiftKey?cross:pick)(j)}
+ else if(k==="H"){S.hlm=!S.hlm;save();render()}
+ else if(k==="S"){S.xm=!S.xm;save();render()}
+ else if(k==="F")flag();
+ else if(k==="N"){ev.preventDefault();toggle("note")}
+ else if(k==="T")toggle("trp");
+ else if(ev.key==="ArrowRight")go(1);
+ else if(ev.key==="ArrowLeft")go(-1);
+});
+function fmt(t){t=Math.max(0,Math.round(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=String(t%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`}
+function qLive(){const A=S.ans[S.cur];return S.cur&&(!A||A.redo)}
+function tdraw(){
+ if(inT())return;
+ const tt=$("tt"),mins=Math.ceil(S.tl/60);
+ $("tMin").textContent=S.tl<=0?u().tUp:mins;$("tUnit").hidden=S.tl<=0;
+ tt.className="tt"+(S.tl<=0?" over":S.tl<=Math.min(600,T0*.2)?" warn":"");
+ tt.title=`${u().tExam}: ${fmt(S.tl)}${S.tr?"":" ("+u().paused+")"}`;
+ const e=S.qt[S.cur]||0,c=$("tQ");c.textContent="⏱ "+fmt(e);c.className="qchip"+(e>QT?" over":"");c.title=u().tQ;c.hidden=!S.cur;
+ const fresh=!S.tr&&S.tl>=T0&&!Object.keys(S.qt).length;
+ $("tStart").hidden=!fresh||S.bk>0;
+ const r=$("tRun");r.hidden=fresh;r.innerHTML=S.tr?IC.pause:IC.play;r.title=S.tr?u().pause:u().resume;r.setAttribute("aria-label",r.title);r.disabled=S.bk>0;
+ $("tBrk").setAttribute("aria-pressed",S.bk>0);
+ $("bkv").textContent=fmt(S.bk);
+}
+/* ===== Mode pilihan (Latihan / Test bareng) =====
+ Test needs window.KUIS_DB (Firebase Realtime Database URL, set by the site's config.js). Without it the page
+ links to KUIS_SITE, and without either the page opens in Latihan as before.
+ Room: rooms/CODE {meta{quiz,mode,per,tot,n,by,at}, start, stop, next, players/PID{info{name,av,at},seen,ans/qI{c,at}}}
+ Every client works out the same scores from the server-stamped answers, so no score is ever sent. */
+const DIR=K.replace(/^pmp-kuis-|-v\d+$/g,"");
+// quizzes live on the test site: add the folder name once build_site.py has deployed it
+const KUIS_SITE=["miniexam3"].includes(DIR)?"https://yusufsopyan.github.io/kuis-pmp/":"";
+const [DBU,DBQ]=(window.KUIS_DB||"").split("?"),NQ=Q.length;
+const X={id:{
+ pickT:"Mau belajar dengan cara apa?",lT:"Latihan",lD:"Kerjakan sendiri. Pembahasan muncul begitu jawaban dipilih.",lC:(a,n)=>`Lanjutkan: ${a} dari ${n} soal sudah dijawab.`,
+ tT:"Test bareng",tD:"Mulai serentak dengan teman, tanpa login. Pembahasan dan ranking muncul di akhir.",back:"‹ Kembali",
+ homeT:"Test bareng",mk:"Buat ruang baru",mkD:"Anda memegang tombol mulai.",jn:"Masuk ruang",jnD:"Pakai kode dari pembuat ruang.",code:"Kode ruang",name:"Nama Anda",namePh:"Nama panggilan",dice:"Ganti karakter",
+ play:"Ikut mengerjakan",plY:"Ya, saya ikut",plN:"Tidak, saya memandu saja",mv:"Pindah soal",mvA:"Otomatis",mvAD:"Begitu jawaban dikunci, langsung ke soal berikutnya. Ada satu batas waktu untuk semua soal.",mvS:"Bareng-bareng",mvSD:"Semua pindah bersamaan saat waktu tiap soal habis.",
+ tot:"Waktu untuk semua soal",per:"Waktu per soal",mi:"menit",se:"detik",open:"Buka ruang tunggu",enter:"Masuk",again:n=>`Masuk lagi sebagai ${n}`,
+ rules:"Cara nilai dihitung",rule:R=>`Jawaban benar bernilai 1.000 poin. Lebih cepat dari ${R} detik mendapat bonus sampai 300. Lebih lambat dari ${R} detik kena penalti sampai 200, juga kalau jawabannya salah. Soal yang tidak terjawab bernilai 0.`,
+ noCode:"Kode terdiri dari 5 huruf atau angka.",noRoom:"Ruang dengan kode itu tidak ditemukan.",other:"Kode itu untuk kuis lain. Buka kuis tersebut untuk masuk.",begun:"Test sudah dimulai, jadi peserta baru tidak bisa masuk. Anda bisa menonton jalannya test.",noName:"Isi nama dulu.",net:"Tidak bisa tersambung. Periksa internet lalu coba lagi.",
+ lobT:"Menunggu peserta",lobH:"Bagikan kode atau link ini",copy:"Salin link",copied:"Link tersalin",go:n=>`Mulai bersama (${n} peserta)`,wait:"Menunggu pembuat ruang menekan mulai.",scan:"Pindai untuk masuk",none:"Belum ada peserta. Karakter mereka akan mendarat di sini.",setA:(n,m)=>`${n} soal, ${m} menit, pindah otomatis`,setS:(n,s)=>`${n} soal, ${s} detik per soal, pindah bareng`,
+ ready:"Siap-siap",lock:"Kunci jawaban",locked:"Jawaban terkunci",lockW:s=>`Terkunci. Soal berikutnya dalam ${s} detik.`,left:"tersisa",tq:"Waktu soal ini",fin:(a,b)=>`${a}/${b} selesai`,lk:(a,b)=>`${a}/${b} terkunci`,
+ up:"Waktu habis",upD:"Jawaban dikumpulkan. Ranking sedang dihitung.",doneT:"Semua jawaban Anda sudah terkunci",doneD:"Ranking muncul setelah semua peserta selesai atau waktu habis.",watchT:"Test sedang berlangsung",stop:"Akhiri sekarang",stopS:"Yakin? Klik lagi untuk mengakhiri",
+ raceT:"Menghitung poin",raceQ:(a,b)=>`Setelah soal ${a} dari ${b}`,skip:"Lewati animasi",
+ win:(n)=>`${n} juara pertama`,res:"Hasil akhir",nobody:"Tidak ada peserta di ruang ini.",rank:"Ranking lengkap",ok:"benar",avg:"rata-rata",bon:"bonus",pen:"penalti",you:"Anda",gT:"Penghargaan",
+ g:{acc:"Paling akurat",fast:"Jawaban benar tercepat",run:"Benar beruntun terpanjang",calm:"Bonus kecepatan terbesar"},gv:{acc:(a,n)=>`${a} dari ${n} benar`,fast:(s,i)=>`${s} detik di soal ${i}`,run:n=>`${n} soal berturut-turut`,calm:n=>`+${n} poin`},
+ rvT:"Review jawaban",rvD:"Angka kecil di tiap nomor adalah persentase peserta yang benar.",rvC:p=>`${p}% peserta benar`,rvY:(s,p)=>`Waktu Anda ${s} detik, ${p} poin`,rvN:"Tidak Anda jawab",yourA:"Jawaban Anda",key:"Kunci",
+ more:"Main lagi dengan ruang baru",nextR:"Masuk ronde berikutnya",toL:"Ke mode latihan",replay:"Putar ulang animasi",leave:"Keluar",dup:"Simpan link ruang ini untuk membuka hasilnya lagi."},
+en:{
+ pickT:"How do you want to study?",lT:"Practice",lD:"Work alone. The explanation appears as soon as you pick an answer.",lC:(a,n)=>`Continue: ${a} of ${n} questions answered.`,
+ tT:"Group test",tD:"Start together with friends, no login. Explanations and ranking come at the end.",back:"‹ Back",
+ homeT:"Group test",mk:"Create a room",mkD:"You hold the start button.",jn:"Join a room",jnD:"Use the code from the room's creator.",code:"Room code",name:"Your name",namePh:"Nickname",dice:"Change character",
+ play:"Take part",plY:"Yes, I'm playing",plN:"No, I'm only hosting",mv:"Moving to the next question",mvA:"Automatic",mvAD:"As soon as an answer is locked, the next question opens. One time limit covers all questions.",mvS:"All together",mvSD:"Everyone moves when each question's time runs out.",
+ tot:"Time for all questions",per:"Time per question",mi:"minutes",se:"seconds",open:"Open the waiting room",enter:"Enter",again:n=>`Re-enter as ${n}`,
+ rules:"How scoring works",rule:R=>`A correct answer earns 1,000 points. Faster than ${R} seconds adds a bonus of up to 300. Slower than ${R} seconds costs up to 200, also when the answer is wrong. Unanswered questions score 0.`,
+ noCode:"The code has 5 letters or digits.",noRoom:"No room has that code.",other:"That code belongs to another quiz. Open that quiz to join.",begun:"The test has started, so new players can't join. You can watch it.",noName:"Enter a name first.",net:"Can't connect. Check your internet and try again.",
+ lobT:"Waiting for players",lobH:"Share this code or link",copy:"Copy link",copied:"Link copied",go:n=>`Start together (${n} players)`,wait:"Waiting for the room's creator to press start.",scan:"Scan to join",none:"No players yet. Their characters will land here.",setA:(n,m)=>`${n} questions, ${m} minutes, automatic`,setS:(n,s)=>`${n} questions, ${s} seconds each, all together`,
+ ready:"Get ready",lock:"Lock answer",locked:"Answer locked",lockW:s=>`Locked. Next question in ${s} seconds.`,left:"left",tq:"Time on this question",fin:(a,b)=>`${a}/${b} finished`,lk:(a,b)=>`${a}/${b} locked`,
+ up:"Time is up",upD:"Answers are in. The ranking is being worked out.",doneT:"All your answers are locked",doneD:"The ranking appears once everyone finishes or time runs out.",watchT:"The test is running",stop:"End now",stopS:"Sure? Click again to end",
+ raceT:"Counting points",raceQ:(a,b)=>`After question ${a} of ${b}`,skip:"Skip animation",
+ win:(n)=>`${n} takes first place`,res:"Final result",nobody:"No players in this room.",rank:"Full ranking",ok:"correct",avg:"average",bon:"bonus",pen:"penalty",you:"You",gT:"Awards",
+ g:{acc:"Most accurate",fast:"Fastest correct answer",run:"Longest correct streak",calm:"Biggest speed bonus"},gv:{acc:(a,n)=>`${a} of ${n} correct`,fast:(s,i)=>`${s} seconds on question ${i}`,run:n=>`${n} in a row`,calm:n=>`+${n} points`},
+ rvT:"Answer review",rvD:"The small number on each question is the share of players who got it right.",rvC:p=>`${p}% got it right`,rvY:(s,p)=>`Your time ${s} seconds, ${p} points`,rvN:"You didn't answer",yourA:"Your answer",key:"Key",
+ more:"Play again in a new room",nextR:"Join the next round",toL:"Go to practice",replay:"Replay animation",leave:"Leave",dup:"Keep this room's link to open the results again."}};
+const x=()=>X[S.lang],nf=v=>Math.round(v).toLocaleString(S.lang==="en"?"en":"id"),sec=v=>(v/1000).toLocaleString(S.lang==="en"?"en":"id",{maximumFractionDigits:1});
+const calmM=matchMedia("(prefers-reduced-motion:reduce)").matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(n,al="ABCDEFGHJKLMNPQRSTUVWXYZ23456789")=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>al[v%al.length]).join("");
+const mem={get(k,s=localStorage){try{return s.getItem(k)}catch(e){return null}},set(k,v,s=localStorage){try{s.setItem(k,v)}catch(e){}}};
+/* karakter: warna badan, penutup kepala, mulut */
+const COL=["#ff7a59","#ffc93c","#5fd08a","#4db6e6","#c58bf2","#ff8fb8","#3f7bf0","#f2f2ee","#f59e3f","#b98a63"],AVN=10*4*3;
+function av(n,cls=""){n=Math.abs(n|0)%AVN;const c=COL[n%10],h=(n/10|0)%4,m=(n/40|0)%3;
+ const hat=["<path d='M22 34a28 26 0 0 1 56 0z' fill='#ffe14d'/><path d='M45 8h10v26H45z' fill='#e0b800'/><rect x='15' y='32' width='70' height='7' rx='3.5' fill='#e0b800'/>",
+ "<path d='M20 52V42a30 30 0 0 1 60 0v10' fill='none' stroke='#10282a' stroke-width='6'/><rect x='12' y='46' width='14' height='22' rx='6' fill='#e2463a'/><rect x='74' y='46' width='14' height='22' rx='6' fill='#e2463a'/>",
+ "<path d='M24 34a26 22 0 0 1 52 0z' fill='#e2463a'/><path d='M60 34h34a4 4 0 0 0-4-8H60z' fill='#b23a2c'/>",
+ "<path d='M50 22V8' stroke='#10282a' stroke-width='4'/><circle cx='50' cy='7' r='6' fill='#ffe14d'/>"][h];
+ const mo=["<path d='M40 66q10 10 20 0' fill='none' stroke='#10282a' stroke-width='4' stroke-linecap='round'/>","<path d='M39 64h22a11 11 0 0 1-22 0z' fill='#10282a'/>","<path d='M43 69h14' stroke='#10282a' stroke-width='4' stroke-linecap='round'/>"][m];
+ return `<svg class="av ${cls}" width="100" height="100" viewBox="0 0 100 100" aria-hidden="true"><g class="bod"><path d="M16 96V52a34 32 0 0 1 68 0v44q-8.500 6-17 0-8.500-6-17 0-8.500 6-17 0-8.500-6-17 0z" fill="${c}"/><g class="eye"><circle cx="38" cy="50" r="8" fill="#fff"/><circle cx="62" cy="50" r="8" fill="#fff"/><circle cx="40" cy="51" r="4" fill="#10282a"/><circle cx="64" cy="51" r="4" fill="#10282a"/></g>${mo}${hat}</g></svg>`}
+const SKY=`<svg class="sky" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#164448" d="M0 300V170h90v-50h110v80h80V90h120v110h70v-60h140v70h90V70h100v130h80v-50h130v60h70v-90h120v210z"/><path fill="#1f585d" d="M0 300v-60h160v-40h90v40h210v-70h110v70h240v-50h120v50h170v-30h100v90z"/><g stroke="#ffe14d" stroke-width="6" fill="none" opacity=".75"><path d="M980 300V60M1010 300V60M980 100l30-40M980 150l30-50M980 200l30-50M980 250l30-50M760 60h360M995 20L770 60M995 20l120 40M995 20v40"/></g></svg>`;
+/* sambungan */
+const api=async(m,p,b)=>{const r=await fetch(`${DBU}/${p}.json${DBQ?"?"+DBQ:""}`,{method:m,body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok){const e=new Error("db "+r.status);e.code=r.status;throw e}return r.json()};
+const STAMP={".sv":"timestamp"};
+async function clock(id){let best=null;for(let i=0;i<4;i++){const a=Date.now();const s=await api("PUT","clock/"+id,STAMP);const b=Date.now();if(!best||b-a<best[0])best=[b-a,s-(a+b)/2]}return best[1]}
+let R=null,setup={mode:"auto",tot:MN,per:80,play:true},avSel=+(mem.get("kuis-av")??Math.random()*AVN|0),view="",stopSure=0,rvI=0;
+const T=()=>Date.now()+R.off;
+const P0=()=>Object.entries(R.d.players||{}).filter(([,p])=>p&&p.info).sort((a,b)=>a[1].info.at-b[1].info.at||(a[0]<b[0]?-1:1));
+const cntA=p=>Object.keys(p.ans||{}).length,mine=()=>R.pid&&R.d.players?.[R.pid];
+const sync=()=>R.d.meta.mode==="sync",tEnd=()=>R.d.start+R.d.meta.tot*1000;
+function listen(){
+ R.es&&R.es.close();const es=R.es=new EventSource(`${DBU}/rooms/${R.code}.json${DBQ?"?"+DBQ:""}`);
+ const put=(path,v)=>{const k=path.split("/").filter(Boolean);if(!k.length){R.d=v||{};return}let o=R.d;k.slice(0,-1).forEach(s=>{o=o[s]=o[s]&&typeof o[s]==="object"?o[s]:{}});const l=k[k.length-1];if(v===null)delete o[l];else o[l]=v};
+ es.addEventListener("put",e=>{const m=JSON.parse(e.data);put(m.path,m.data);step()});
+ es.addEventListener("patch",e=>{const m=JSON.parse(e.data);for(const k in m.data)put(m.path+"/"+k,m.data[k]);step()});
+}
+async function enter(code,pid,d){
+ const off=await clock(pid||rnd(8)),pend=pid?JSON.parse(mem.get("kuis-pend-"+pid)||"{}"):{};
+ R={code,pid,d,off,host:mem.get("kuis-host-"+code)==="1",i:0,locked:false,q:Promise.resolve(),play:false,phase:"",pend};
+ if(d.players?.[pid])for(let i=0;i<NQ&&(d.players[pid].ans?.["q"+i]||pend[i]);i++)R.i=i+1;
+ for(const i in pend)send(+i,pend[i]);
+ if(pid)mem.set("kuis-pid-"+code,pid,sessionStorage),mem.set("kuis-pid-"+code,pid);
+ try{if(location.hash.slice(1)!==code)history.replaceState(null,"","#"+code)}catch(e){location.hash=code}
+ listen();beat();step();
+}
+const beat=()=>{if(R&&R.pid&&R.phase!=="end")api("PUT",`rooms/${R.code}/players/${R.pid}/seen`,STAMP).catch(()=>{})};
+setInterval(beat,20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&R){if(R.es.readyState===2)listen();beat()}});
+setInterval(()=>{if(R&&R.es.readyState===2)listen()},4000);
+async function join(code,name,d){
+ const names=Object.values(d.players||{}).map(p=>p?.info?.name);let nm=name,k=2;while(names.includes(nm))nm=`${name.slice(0,16)} ${k++}`;
+ const pid=rnd(12);await api("PUT",`rooms/${code}/players/${pid}/info`,{name:nm,av:avSel,at:STAMP});
+ mem.set("kuis-name",name);mem.set("kuis-av",avSel);await enter(code,pid,await api("GET","rooms/"+code));
+}
+async function create(o,name){
+ const code=rnd(5),tot=o.mode==="sync"?o.per*NQ:o.tot*60;
+ await api("PUT",`rooms/${code}/meta`,{quiz:K,mode:o.mode,per:o.mode==="sync"?o.per:tot/NQ,tot,n:NQ,at:STAMP});
+ mem.set("kuis-host-"+code,"1");const d=await api("GET","rooms/"+code);
+ if(o.play)await join(code,name,d);else await enter(code,null,d);return code;
+}
+/* nilai */
+function tally(upto=NQ){
+ const s=R.d.start,L=R.d.meta.tot*1000/NQ,G=L*.75;
+ return P0().map(([id,p])=>{let prev=s,o={id,name:p.info.name,av:p.info.av,pts:0,ok:0,n:0,time:0,bonus:0,pen:0,run:0,fast:null,rows:[]},run=0;
+  for(let i=0;i<upto;i++){const a=p.ans?.["q"+i];if(!a){o.rows.push(null);run=0;continue}
+   let t=sync()?a.at-(s+i*L):a.at-prev;prev=a.at;t=Math.max(0,sync()?Math.min(L,t):t);
+   const c=String(a.c).split(",").map(Number),ok=isOk(Q[i],c),b=ok?Math.round(300*Math.max(0,1-t/G)):0,pe=Math.round(200*Math.min(1,Math.max(0,(t-G)/G))),v=(ok?1000:0)+b-pe;
+   o.rows.push({c,t,ok,b,pe,v});o.n++;o.time+=t;o.pts+=v;o.bonus+=b;o.pen+=pe;
+   if(ok){o.ok++;o.run=Math.max(o.run,++run);if(!o.fast||t<o.fast[0])o.fast=[t,i]}else run=0}
+  o.pts=Math.max(0,o.pts);return o}).sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.time-b.time);
+}
+/* tahapan */
+function phase(t){
+ const d=R.d;if(!d.start)return"lobby";if(t<d.start)return"count";
+ const ps=P0(),dn=p=>cntA(p)>=NQ;
+ if((d.stop&&t>=d.stop)||t>=tEnd()+2000||(ps.some(([,p])=>dn(p))&&ps.every(([,p])=>dn(p)||t-(p.seen||p.info.at)>90000&&t-d.start>90000)))return"end";
+ if(t>=tEnd())return"up";
+ return R.pid&&mine()&&(sync()||R.i<NQ)?"play":"watch";
+}
+const ansOf=q=>q.dd?(put(q).includes(null)?null:put(q).slice()):sel.length===q.a.length?sel.slice().sort((a,b)=>a-b):null;
+function send(i,c){
+ const p=`rooms/${R.code}/players/${R.pid}/ans/q${i}`,r=R;
+ // unsent answers survive a reload or a dropped connection
+ const keep=()=>mem.set("kuis-pend-"+r.pid,JSON.stringify(r.pend));r.pend[i]=c;keep();const done=()=>{delete r.pend[i];keep()};
+ r.q=r.q.then(async()=>{for(let k=0;k<40;k++){try{await api("PUT",p,{c:c.join(","),at:STAMP});return done()}catch(e){if(e.code===401||e.code===403)return done();await wait(500+k*250)}}});
+}
+function lock(){
+ const q=Q[R.i];if(!R.play||R.locked||!q)return;const c=ansOf(q);if(!c)return;
+ R.locked=true;send(R.i,c);render();
+ if(!sync()){const r=R;setTimeout(()=>{if(R===r&&r.play&&r.locked)nextQ(r.i+1)},calmM?250:520)}
+}
+function nextQ(i){R.i=i;R.locked=!!(mine()?.ans?.["q"+i]||R.pend[i]);sel=[];dt=null;R.qAt=T();for(const k of["note","trp"])P[k]=false;if(i>=NQ){step();return}S.cur=Q[i].id;render();scrollTo(0,0);const b=$("qbody");b.classList.remove("in");void b.offsetWidth;b.classList.add("in")}
+function play(on){
+ if(on===R.play)return;
+ if(on){R.S0=S;S={ans:{},f:"all",wrong:false,shuf:false,cur:null,order:null,lang:S.lang,hl:{},x:{},hlm:false,xm:false,tl:T0,T:T0,tr:false,qt:{},bk:0,fl:{},flo:false,nt:{}};P={};$("noteTx").dataset.q="";R.play=true;$("tm").hidden=true;view="";
+  nextQ(sync()?Math.min(NQ-1,Math.floor((T()-R.d.start)/(R.d.meta.per*1000))):R.i)}
+ else{R.S0.lang=S.lang;S=R.S0;R.play=false;P={};sel=[];$("noteTx").dataset.q="";render();$("tm").hidden=false}
+ document.body.classList.toggle("test",on);$("strip").hidden=$("tbarx").hidden=!on;
+}
+function step(){
+ if(!R||!R.d.meta)return;const t=T();let ph=R.phase==="end"?"end":phase(t);
+ if(R.play&&(ph==="up"||ph==="end")&&!R.locked){const c=ansOf(Q[R.i]);if(c){R.locked=true;send(R.i,c)}}
+ if(ph==="play"&&R.play&&sync()){const i=Math.min(NQ-1,Math.floor((t-R.d.start)/(R.d.meta.per*1000)));if(i!==R.i){if(!R.locked){const c=ansOf(Q[R.i]);if(c)send(R.i,c)}nextQ(i)}}
+ if(ph!==R.phase){R.phase=ph;play(ph==="play")}
+ if(ph==="play")return hud(t);
+ ({lobby,count,up:upV,watch,end:endV})[ph](t);
+}
+setInterval(step,200);
+function hud(t){
+ const m=R.d.meta,L=m.per*1000,ps=P0(),end=sync()?R.d.start+(R.i+1)*L:tEnd(),left=Math.max(0,end-t),full=sync()?L:m.tot*1000;
+ $("tMin").textContent=fmt(Math.ceil(left/1000));$("tUnit").hidden=true;const low=left<=(sync()?10000:60000);$("tt").className="tt"+(low?" warn":"");$("tt").title=x().left;
+ const qt=t-(sync()?R.d.start+R.i*L:R.qAt||t),c=$("tQ");c.hidden=false;c.textContent="⏱ "+fmt(Math.floor(qt/1000));c.className="qchip"+(qt>L*.75?" over":"");c.title=x().tq;
+ $("tbarx").className=low?"low":"";$("tbarx").firstChild.style.transform=`scaleX(${left/full})`;
+ const val=p=>sync()?R.i+(p.ans?.["q"+R.i]?1:0):cntA(p);
+ lanes($("lane"),ps,val);
+ $("stripT").textContent=sync()?x().lk(ps.filter(([,p])=>p.ans?.["q"+R.i]).length,ps.length):x().fin(ps.filter(([,p])=>cntA(p)>=NQ).length,ps.length);
+ const lm=$("lockS");if(lm)lm.textContent=sync()?x().lockW(Math.ceil(left/1000)):x().locked;
+}
+function lanes(el,ps,val){ps.forEach(([id,p])=>{let a=el.querySelector(`[data-p="${id}"]`);if(!a){el.insertAdjacentHTML("beforeend",av(p.info.av,id===R.pid?"mine":""));a=el.lastElementChild;a.dataset.p=id}const l=`calc((100% - 0px) * ${val(p)/NQ})`;if(a.dataset.l!==l){a.dataset.l=l;a.style.left=l}})}
+/* layar */
+function show(v,html){if(view===v)return false;view=v;const e=$("tm");e.hidden=false;e.innerHTML=html;e.scrollTop=0;return true}
+const topbar=(b)=>`<div class="bar">${b||"<span></span>"}<button class="gh" data-tm="lang">${S.lang==="id"?"English":"Bahasa Indonesia"}</button></div>`;
+const backB=t=>`<button class="gh" data-tm="${t}">${x().back}</button>`;
+function home(){
+ const a=Q.filter(q=>S.ans[q.id]).length;
+ const dl=`<svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="70" y="30" width="160" height="112" rx="8" fill="#fff"/><path d="M88 54h90M88 70h64" stroke="#3b6e72" stroke-width="7" stroke-linecap="round"/><rect x="86" y="86" width="128" height="18" rx="4" fill="#cdebd8"/><path d="M94 95l5 5 9-10" stroke="#0b7a3b" stroke-width="4" fill="none"/><rect x="86" y="110" width="128" height="18" rx="4" fill="#e7eded"/><g transform="translate(196 92) scale(.86)">${av(33)}</g></svg>`;
+ const dt=`<svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="112" y="92" width="76" height="98" fill="#ffc93c"/><rect x="36" y="122" width="76" height="68" fill="#cfd8dc"/><rect x="188" y="140" width="76" height="50" fill="#e39a5f"/><g transform="translate(116 20) scale(.7)">${av(0)}</g><g transform="translate(42 54) scale(.66)">${av(13)}</g><g transform="translate(194 72) scale(.66)">${av(64)}</g></svg>`;
+ const tb=`${dt}<b>${x().tT}</b><span>${x().tD}</span>`;
+ show("home",`${SKY}<div class="wrap">${topbar(`<b>${esc(C.h1[S.lang])}</b>`)}<h1>${x().pickT}</h1><div class="two" style="margin-top:22px"><button class="door l" data-tm="practice">${dl}<b>${x().lT}</b><span>${a?x().lC(a,NQ):x().lD}</span></button>${DBU?`<button class="door t" data-tm="lobbyhome">${tb}</button>`:`<a class="door t" href="${KUIS_SITE+DIR}/#test" target="_blank" rel="noopener">${tb}</a>`}</div></div>`);
+}
+function testHome(code){
+ show("th",`${SKY}<div class="wrap">${topbar(backB("home"))}<h1>${x().homeT}</h1><p class="mut">${esc(C.h1[S.lang])}</p><div class="two">
+ <form id="jf"><h2 style="margin-top:16px">${x().jn}</h2><p class="mut">${x().jnD}</p><label class="f" for="jc">${x().code}</label><input id="jc" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(code||"")}" style="text-transform:uppercase;letter-spacing:.15em"><p class="err" id="je" role="alert"></p><button class="cta">${x().jn}</button></form>
+ <div><h2 style="margin-top:16px">${x().mk}</h2><p class="mut">${x().mkD}</p><button class="cta" data-tm="setup" style="margin-top:24px">${x().mk}</button></div></div></div>`);
+}
+const nameF=()=>`<label class="f" for="nm">${x().name}</label><div class="me"><span id="avp">${av(avSel)}</span><div style="flex:1 1 220px"><input id="nm" maxlength="18" autocomplete="nickname" placeholder="${x().namePh}" value="${esc(mem.get("kuis-name")||"")}"><button type="button" class="gh" data-tm="dice" style="margin-top:8px">${x().dice}</button></div></div>`;
+const perOf=()=>setup.mode==="sync"?setup.per:setup.tot*60/NQ;
+function setupV(){
+ const nm=$("nm")?.value,seg=(k,vs,l)=>`<div class="seg">${vs.map(v=>`<button type="button" data-set="${k}" data-v="${v}" aria-pressed="${setup[k]===v}">${l(v)}</button>`).join("")}</div>`;
+ const tots=[...new Set([Math.max(1,Math.round(NQ/2)),NQ,MN,NQ*2])].sort((a,b)=>a-b);view="";
+ show("setup",`${SKY}<div class="wrap" style="max-width:760px">${topbar(backB("lobbyhome"))}<h1>${x().mk}</h1><form id="sf">
+ <label class="f">${x().mv}</label><div class="way"><button type="button" data-set="mode" data-v="auto" aria-pressed="${setup.mode==="auto"}"><b>${x().mvA}</b><span>${x().mvAD}</span></button><button type="button" data-set="mode" data-v="sync" aria-pressed="${setup.mode==="sync"}"><b>${x().mvS}</b><span>${x().mvSD}</span></button></div>
+ <label class="f">${setup.mode==="sync"?x().per:x().tot}</label>${setup.mode==="sync"?seg("per",[30,45,60,80,120],v=>`${v} ${x().se}`):seg("tot",tots,v=>`${v} ${x().mi}`)}
+ <label class="f">${x().play}</label><div class="seg"><button type="button" data-set="play" data-v="1" aria-pressed="${setup.play}">${x().plY}</button><button type="button" data-set="play" data-v="" aria-pressed="${!setup.play}">${x().plN}</button></div>
+ ${setup.play?nameF():""}
+ <h2>${x().rules}</h2><p>${x().rule(Math.round(perOf()*.75))}</p><p class="err" id="je" role="alert"></p><button class="cta">${x().open}</button></form></div>`);
+ if(nm!=null&&$("nm"))$("nm").value=nm;
+}
+let JD=null;
+async function tryCode(code){
+ code=code.trim().toUpperCase();const er=m=>{if(!$("je"))testHome(code);$("je").textContent=m};
+ if(!/^[A-Z2-9]{5}$/.test(code))return er(x().noCode);
+ let d;try{d=await api("GET","rooms/"+code)}catch(e){return er(x().net)}
+ if(!d||!d.meta)return er(x().noRoom);
+ if(d.meta.quiz!==K){const o=(window.KUIS_LIST||[]).find(q=>q.key===d.meta.quiz);if(o){location.href=`../${o.dir}/#${code}`;return}return er(x().other)}
+ const ses=mem.get("kuis-pid-"+code,sessionStorage);if(ses&&d.players?.[ses]?.info)return enter(code,ses,d);
+ if(mem.get("kuis-host-"+code)==="1"&&!mem.get("kuis-pid-"+code))return enter(code,null,d);
+ const off=await clock(rnd(8)),old=mem.get("kuis-pid-"+code),op=old&&d.players?.[old]?.info,late=d.start&&Date.now()+off>=d.start;
+ if(late&&!op)return enter(code,null,d);
+ if(!mem.get("kuis-av")){const used=Object.values(d.players||{}).map(p=>p?.info?.av%10);for(let k=0;k<40&&used.includes(avSel%10);k++)avSel=Math.random()*AVN|0}
+ JD={code,d,old};view="";
+ show("join",`${SKY}<div class="wrap" style="max-width:640px">${topbar(backB("lobbyhome"))}<h1>${esc(C.h1[S.lang])}</h1><p class="mut">${x().code} ${code} · ${metaT(d.meta)}</p>${op?`<p style="margin-top:18px"><button class="cta" data-tm="rejoin">${esc(x().again(op.name))}</button></p>`:""}${late?"":`<form id="nf">${nameF()}<p class="err" id="je" role="alert"></p><button class="${op?"gh":"cta"}">${x().enter}</button></form>`}<h2>${x().rules}</h2><p>${x().rule(Math.round(d.meta.per*.75))}</p></div>`);
+}
+const metaT=m=>m.mode==="sync"?x().setS(m.n,m.per):x().setA(m.n,Math.round(m.tot/6)/10);
+const linkOf=c=>location.href.split("#")[0]+"#"+c;
+function qrSvg(t){if(!window.qrcode)return"";const q=qrcode(0,"M");q.addData(t);q.make();const n=q.getModuleCount();let p="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;return`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR"><path d="${p}" fill="#13282a"/></svg>`}
+function lobby(){
+ const ps=P0();
+ if(show("lobby",`${SKY}<div class="wrap" style="padding-top:0"><div class="hang" style="padding-top:44px"><div class="plate"><small>${x().lobH}</small><div class="code">${R.code}</div><small>${metaT(R.d.meta)}</small></div></div>
+ <div class="lob"><div><h2 style="margin:0 0 4px">${x().lobT} <span id="pc"></span></h2><div class="crew" id="crew"><p class="mut" id="nop">${x().none}</p></div>
+ ${R.host?`<button class="cta" id="goB" data-tm="start"></button>`:`<p><b>${x().wait}</b></p>`}<p class="err" id="je" role="alert"></p></div>
+ <div><div class="qr">${qrSvg(linkOf(R.code))}<div style="margin-top:6px">${x().scan}</div></div><button class="gh" id="cp" data-tm="copy" style="width:100%;margin-top:10px">${x().copy}</button><button class="gh" data-tm="leave" style="width:100%;margin-top:8px">${x().leave}</button></div></div></div>`)){}
+ const c=$("crew");$("nop").hidden=ps.length>0;$("pc").textContent=ps.length?`(${ps.length})`:"";
+ ps.forEach(([id,p])=>{let f=c.querySelector(`[data-p="${id}"]`);if(!f){c.insertAdjacentHTML("beforeend",`<figure data-p="${id}" class="${id===R.pid?"mine":""}">${av(p.info.av)}<figcaption>${esc(p.info.name)}</figcaption></figure>`);f=c.lastElementChild}f.classList.toggle("off",T()-(p.seen||p.info.at)>60000)});
+ const g=$("goB");if(g){g.textContent=x().go(ps.length);g.disabled=!ps.length||R.busy}
+}
+function count(t){
+ const n=Math.ceil((R.d.start-t)/1000);show("count",`${SKY}<div class="cd3"><div><p style="font-size:26px;font-weight:800;margin:0">${x().ready}</p><div id="cn"></div></div></div>`);
+ const c=$("cn");if(c.dataset.n!=n){c.dataset.n=n;c.innerHTML=`<b>${n}</b>`}
+}
+function upV(){show("up",`${SKY}<div class="cd3"><div><h1>${x().up}</h1><p>${x().upD}</p></div></div>`)}
+function watch(t){
+ const ps=P0(),me=mine();
+ show("watch",`${SKY}<div class="wrap"><div class="bar"><span></span><b id="wl" style="font-size:26px;font-variant-numeric:tabular-nums"></b></div><h1>${me?x().doneT:x().watchT}</h1><p class="mut">${x().doneD}</p><div class="lanes" id="wls" style="margin:24px 0"></div>${R.host?`<button class="gh" data-tm="stop" id="stB"></button>`:""}</div>`);
+ $("wl").textContent=fmt(Math.ceil(Math.max(0,tEnd()-t)/1000));if($("stB"))$("stB").textContent=stopSure>Date.now()?x().stopS:x().stop;
+ const w=$("wls");ps.forEach(([id,p])=>{let e=w.querySelector(`[data-r="${id}"]`);if(!e){w.insertAdjacentHTML("beforeend",`<div data-r="${id}"><span class="nm">${esc(p.info.name)}</span><div class="rail"><div></div></div><em></em></div>`);e=w.lastElementChild}
+  lanes(e.querySelector(".rail div"),[[id,p]],cntA);e.lastElementChild.textContent=`${cntA(p)}/${NQ}`});
+}
+/* akhir: balapan poin, podium, review */
+let endRun=0;
+function endV(){
+ const sig=P0().reduce((a,[,p])=>a+cntA(p),0);
+ if(!R.ended){R.ended=true;R.sig=sig;R.nx=R.d.next;setTimeout(()=>R&&calmM?result(false):R&&race(),0);return}
+ if((sig!==R.sig||R.d.next!==R.nx)&&view==="res"){R.sig=sig;R.nx=R.d.next;result(false,true)}
+}
+async function race(){
+ const my=++endRun,r=R,all=tally();if(!all.length)return result(false);
+ const H=52,vis=Math.min(all.length,10);view="";
+ show("race",`${SKY}<div class="wrap" style="max-width:860px"><div class="bar"><div><h1 style="margin:0">${x().raceT}</h1><p id="rq" class="mut" style="margin:4px 0 0"></p></div><button class="gh" data-tm="skip">${x().skip}</button></div><div class="race" id="rc" style="height:${vis*H}px;overflow:hidden">${P0().map(([id,p],i)=>`<div class="rw ${id===R.pid?"mine":""}" data-r="${id}" style="transform:translateY(${i*H}px)"><u></u>${av(p.info.av)}<div class="tr"><i style="width:0"></i><span>${esc(p.info.name)}</span></div><em>0</em></div>`).join("")}</div></div>`);
+ const mx=Math.max(1,...all.map(o=>o.pts)),st=Math.max(1,Math.ceil(NQ/10));await wait(700);
+ for(let k=st;;k=Math.min(NQ,k+st)){
+  if(my!==endRun||R!==r)return;$("rq").textContent=x().raceQ(k,NQ);
+  tally(k).forEach((o,i)=>{const e=$("rc").querySelector(`[data-r="${o.id}"]`);if(!e)return;e.style.transform=`translateY(${i*H}px)`;e.querySelector("u").textContent=i+1;e.querySelector("i").style.width=o.pts/mx*100+"%";e.querySelector("em").textContent=nf(o.pts)});
+  await wait(950);if(k>=NQ)break}
+ await wait(700);if(my===endRun&&R===r)result(true);
+}
+function result(anim,keep){
+ endRun++;const all=tally(),top=all.slice(0,3),me=all.find(o=>o.id===R.pid),y=keep?$("tm").scrollTop:0;view="";
+ const best=(f,g)=>{const l=all.filter(o=>f(o)>0).sort((a,b)=>f(b)-f(a));return l[0]&&g(l[0])},gi=(k,o,t)=>`<div>${av(o.av)}<div><b>${x().g[k]}</b><span>${esc(o.name)}, ${t}</span></div></div>`;
+ const gifts=[best(o=>o.ok,o=>gi("acc",o,x().gv.acc(o.ok,NQ))),best(o=>o.fast?1e9-o.fast[0]:0,o=>gi("fast",o,x().gv.fast(sec(o.fast[0]),o.fast[1]+1))),best(o=>o.run>1?o.run:0,o=>gi("run",o,x().gv.run(o.run))),best(o=>o.bonus,o=>gi("calm",o,x().gv.calm(nf(o.bonus))))].filter(Boolean).join("");
+ const d0=anim?3.4:0;
+ show("res",`${SKY}<canvas id="conf"></canvas><div class="wrap">${topbar(`<button class="gh" data-tm="practice">${x().toL}</button>`)}
+ <h1 style="text-align:center" class="late" ><span style="display:block" class="late" >${top[0]?esc(x().win(top[0].name)):x().res}</span></h1>${top.length?"":`<p style="text-align:center">${x().nobody}</p>`}
+ ${top.length?`<div class="pod${anim?"":" still"}">${[1,0,2].map(i=>top[i]?`<div class="p${i+1}"><div class="top">${av(top[i].av)}<div class="n">${esc(top[i].name)}</div></div><div class="col"><b>${i+1}</b><span>${nf(top[i].pts)}</span></div></div>`:"<div></div>").join("")}</div>
+ <h2>${x().rank}</h2><div class="tbl">${all.map((o,i)=>`<div class="late ${o.id===R.pid?"mine":""}" style="--d:${d0+Math.min(i,12)*.09}"><span>${i+1}</span>${av(o.av)}<div style="overflow-wrap:anywhere">${esc(o.name)}<small>${o.ok}/${NQ} ${x().ok}</small></div><div class="x">${pct(o.ok/NQ)}<small>${x().ok}</small></div><div class="x">${o.n?sec(o.time/o.n):"–"} ${S.lang==="en"?"s":"dtk"}<small>${x().avg}</small></div><div class="x plus">+${nf(o.bonus)}<small>${x().bon}</small></div><div class="x minus">${o.pen?"−"+nf(o.pen):0}<small>${x().pen}</small></div><div class="pt">${nf(o.pts)}</div></div>`).join("")}</div>
+ ${gifts?`<h2>${x().gT}</h2><div class="gift">${gifts}</div>`:""}`:""}
+ <h2>${x().rvT}</h2><p class="mut">${x().rvD}</p><div class="qn" id="qn"></div><div id="rvb"></div>
+ <div class="bar" style="margin:28px 0 0;justify-content:flex-start">${R.d.next?`<button class="cta" data-tm="nextroom">${x().nextR}</button>`:R.host?`<button class="cta" data-tm="again">${x().more}</button>`:""}<button class="gh" data-tm="replay">${x().replay}</button><button class="gh" data-tm="copy" id="cp">${x().copy}</button><button class="gh" data-tm="leave">${x().leave}</button></div><p class="mut" style="margin-top:10px">${x().dup}</p><p class="err" id="je" role="alert"></p></div>`);
+ if(!keep)rvI=Math.max(0,me?me.rows.findIndex(r=>!r||!r.ok):0);review(all);$("tm").scrollTop=y;
+ if(anim&&top.length)setTimeout(()=>view==="res"&&confetti(),2500);
+}
+function review(all=tally()){
+ const me=all.find(o=>o.id===R.pid),i=rvI,q=Q[i],N=all.length||1,sh=k=>Math.round(all.filter(o=>o.rows[k]?.ok).length/N*100);
+ $("qn").innerHTML=Q.map((_,k)=>`<button data-rv="${k}" class="${me?(me.rows[k]?.ok?"c":"w"):""}${k===i?" cur":""}" aria-label="${u().qn(k+1)}">${k+1}<small>${sh(k)}%</small></button>`).join("");
+ const r=me?.rows[i],pick=j=>all.filter(o=>o.rows[i]&&(q.dd?o.rows[i].c[j]===q.a[j]:o.rows[i].c.includes(j))),o=F(q,"o");
+ const who=l=>`<span class="who">${l.length}<span style="width:12px"></span>${l.slice(0,5).map(p=>av(p.av)).join("")}</span>`;
+ const rows=q.dd?q.dd.map((l,j)=>{const p=pick(j),yk=r&&r.c[j]===q.a[j];return`<div class="ro ok"><i style="--w:${p.length/N*100}"></i><div><span>${j+1}) ${esc(l)} → <b>${LET[q.a[j]]}. ${esc(o[q.a[j]])}</b></span>${who(p)}${r&&!yk?`<span class="you" style="color:#8f1a12">✗ ${x().yourA}: ${LET[r.c[j]]}. ${esc(o[r.c[j]])}</span>`:r?`<span class="you" style="color:#07552a">✓ ${x().yourA}</span>`:""}</div></div>`}).join("")
+ :o.map((t,j)=>{const p=pick(j),k=q.a.includes(j),y=r&&r.c.includes(j);return`<div class="ro ${k?"ok":y?"no":""}"><i style="--w:${p.length/N*100}"></i><div><span>${LET[j]}. ${esc(t)}</span>${who(p)}${k||y?`<span class="you" style="color:${k?"#07552a":"#8f1a12"}">${k?"✓ "+x().key:"✗"}${y?" · "+x().yourA:""}</span>`:""}</div></div>`}).join("");
+ $("rvb").innerHTML=`<article class="rv"><div class="hdr"><i>${u().qn(i+1)}</i><i>${esc(tagOf(q))}</i><i>${x().rvC(sh(i))}</i>${me?r?`<i class="${r.ok?"g":"r"}">${x().rvY(sec(r.t),nf(r.v))}</i>`:`<i class="r">${x().rvN}</i>`:""}</div><div class="q">${esc(F(q,"q"))}</div>${q.img?`<div class="fig"><img src="${q.img.src}" alt="${esc(q.img.alt[S.lang])}"></div>`:""}${rows}<div class="why">${C.D?F(q,"e"):`<p>${F(q,"e")}</p>`}</div></article>`;
+}
+function confetti(){
+ const c=$("conf");if(!c)return;const g=c.getContext("2d"),w=c.width=innerWidth,h=c.height=innerHeight,t0=performance.now();
+ const a=Array.from({length:170},(_,i)=>({x:w/2+(Math.random()-.5)*w*.3,y:h*.55,vx:(Math.random()-.5)*w*.9,vy:-h*(.7+Math.random()*.9),s:6+Math.random()*8,r:Math.random()*6,k:COL[i%10]}));
+ (function f(n){const t=(n-t0)/1000;g.clearRect(0,0,w,h);if(t>5||!c.isConnected)return;for(const p of a){const X=p.x+p.vx*t*(1-t*.08),Y=p.y+p.vy*t+h*.55*t*t;g.save();g.translate(X,Y);g.rotate(p.r+t*4);g.scale(1,Math.cos(p.r+t*7));g.fillStyle=p.k;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()}requestAnimationFrame(f)})(t0);
+}
+function leave(keep){if(R){if(R.play)play(false);R.es&&R.es.close();R=null}endRun++;document.body.classList.remove("test");if(keep)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+const fail=e=>{const j=$("je");if(j)j.textContent=x().net;console.warn(e)};
+async function act(k,b){
+ if(k==="lang"){S.lang=S.lang==="id"?"en":"id";save();render();const v=view;view="";if(v==="home")home();else if(v==="th")testHome($("jc")?.value);else if(v==="setup")setupV();else if(v==="join")tryCode(JD.code);else if(v==="res")result(false,true)}
+ else if(k==="home"){leave();home()}
+ else if(k==="practice"){leave();view="";$("tm").hidden=true}
+ else if(k==="lobbyhome"){leave();testHome()}
+ else if(k==="leave"){leave();home()}
+ else if(k==="setup")setupV();
+ else if(k==="dice"){avSel=Math.random()*AVN|0;$("avp").innerHTML=av(avSel)}
+ else if(k==="rejoin")await enter(JD.code,JD.old,JD.d);
+ else if(k==="copy"){try{await navigator.clipboard.writeText(linkOf(R.code));$("cp").textContent=x().copied}catch(e){$("je").textContent=linkOf(R.code)}}
+ else if(k==="start"){R.busy=true;try{await api("PUT",`rooms/${R.code}/start`,Math.round(T())+5500)}finally{if(R)R.busy=false}}
+ else if(k==="stop"){if(stopSure>Date.now())await api("PUT",`rooms/${R.code}/stop`,STAMP);else stopSure=Date.now()+4000}
+ else if(k==="skip")result(true);
+ else if(k==="replay")race();
+ else if(k==="again"){b.disabled=true;const old=R,m=R.d.meta,me=mine();if(me)avSel=me.info.av;R.es.close();const c=await create({mode:m.mode,per:m.per,tot:m.tot/60,play:!!me},me?.info.name);await api("PUT",`rooms/${old.code}/next`,c)}
+ else if(k==="nextroom"){const c=R.d.next,me=mine();if(!me)return tryCode(c);avSel=me.info.av;const d=await api("GET","rooms/"+c);R.es.close();if(d.start)await enter(c,null,d);else await join(c,me.info.name,d)}
+}
+$("tm").addEventListener("click",ev=>{const b=ev.target.closest("[data-tm],[data-set],[data-rv]");if(!b||b.disabled)return;ev.stopPropagation();
+ if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;setup[k]=k==="mode"?v:k==="play"?!!v:+v;const y=$("tm").scrollTop;setupV();$("tm").scrollTop=y}
+ else if(b.dataset.rv){rvI=+b.dataset.rv;review()}
+ else act(b.dataset.tm,b).catch(fail)});
+$("tm").addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.target,b=f.querySelector("button.cta,button:not([type])"),nm=$("nm")?.value.trim();
+ if($("nm")&&!nm){$("je").textContent=x().noName;$("nm").focus();return}
+ b.disabled=true;try{if(f.id==="jf")await tryCode($("jc").value);else if(f.id==="sf")await create(setup,nm);else await join(JD.code,nm,JD.d)}catch(e){if(f.id==="nf"&&e.code===401)$("je").textContent=x().begun;else fail(e)}b.disabled=false});
+$("tm").addEventListener("keydown",e=>e.stopPropagation());
+const hashIn=()=>{const h=location.hash.slice(1);if(!DBU)return;if(/^[A-Z2-9]{5}$/i.test(h)&&(!R||R.code!==h.toUpperCase())){leave(true);tryCode(h).catch(fail)}else if(h==="test"&&!R)testHome()};
+addEventListener("hashchange",hashIn);
+let last=Date.now(),n=0;
+setInterval(()=>{const now=Date.now(),d=(now-last)/1000;last=now;
+ if(S.bk>0){S.bk-=d;if(S.bk<=0){S.bk=0;S.tr=S.tb||false;render()}}
+ else if(S.tr){if(S.tl>0)S.tl=Math.max(0,S.tl-d);if(qLive())S.qt[S.cur]=(S.qt[S.cur]||0)+d}
+ tdraw();if(++n%5===0)save();},1000);
+addEventListener("pagehide",save);
+cpress("C");
+render();
+if(DBU||KUIS_SITE){home();hashIn()}
+}
+</script>
+</body>
+</html>
