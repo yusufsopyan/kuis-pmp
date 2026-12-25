@@ -109,4 +109,7 @@ dialog{border:0;padding:0;border-radius:18px;width:min(720px,calc(100vw - 24px))
 .tdr{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:0 12px;font-size:13px;font-weight:650;color:var(--mut)}.tdr:hover{color:var(--ink);text-decoration:underline}
 .umr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .tnd{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.tnd .btn{display:grid;justify-items:start;justify-content:start;gap:0;padding:8px 12px;height:auto;text-align:start}.tnd small{font-weight:500;color:var(--mut)}
-.chip:is([data-a=abadi],[data-a=mtua]){padding:3px 14px}
+.chip:is([data-a=abadi],[data-a=mtua],[data-a=fd]){padding:3px 14px}
+.tel{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border-radius:18px;background:#cf3a3a;color:#fff;font-weight:750;font-size:14px;flex:none}.tel[hidden]{display:none}.tel[aria-pressed=true]{background:#fff;color:#a32222}.tel svg.i{width:17px;height:17px}
+.temu .sub svg.i{width:14px;height:14px}.temu>*{flex:none}button.k{text-align:start;color:inherit;font:inherit}
+@media(max-width:700px){.temu{flex-wrap:wrap;max-height:34vh;overflow-y:auto}.temu>*{flex:0 1 auto}}
