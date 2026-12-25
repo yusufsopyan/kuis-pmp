@@ -59,18 +59,30 @@ const lastPos=l=>(l.at(-1)?.pos||0)+1024;
 const colBaru=(u,b)=>(salinLabel(u,b),DEF.map(([name,c,done],j)=>{const id=uid();u["cols/"+id]={b,name,c,pos:(j+1)*1024,...(done?{done:true}:{})};return{id,name,done}}));
 const samaNama=(a,b)=>a.name.trim().toLowerCase()==b.name.trim().toLowerCase();
 
+// Kolom asal sebelum selesai dicatat per tempelan di cards/<id>/lab sebagai "asal_<tempelan>_<kolom>" (bukan label sungguhan).
+const asal=(c,pid)=>Object.keys(c.lab||{}).filter(x=>x.startsWith(`asal_${pid}_`));
+function catatAsal(u,k,pid,dari){for(const x of asal(T.cards[k],pid))u[`cards/${k}/lab/${x}`]=null;if(dari)u[`cards/${k}/lab/asal_${pid}_${dari}`]=true}
 // Pindah kolom. Kartu yang sama di papan lain ikut: ke kolom bernama sama, atau ke kolom selesai papan itu.
 function pindah(pid,col,pos){
- const p=T.place[pid],to=T.cols[col];if(!p||!to)return;const from=p.col,k=p.k,u={["place/"+pid+"/col"]:col,["place/"+pid+"/pos"]:pos??lastPos(X.in[col])};
+ const p=T.place[pid],to=T.cols[col];if(!p||!to)return;const from=p.col,fd=T.cols[from]?.done,k=p.k,u={["place/"+pid+"/col"]:col,["place/"+pid+"/pos"]:pos??lastPos(X.in[col])};
  if(from!=col){
-  const c=T.cards[k];if(to.done&&!c.doneAt)u[`cards/${k}/doneAt`]=Date.now();if(!to.done&&c.doneAt)u[`cards/${k}/doneAt`]=null;
-  for(const o of X.of[k])if(o.id!=pid){const cs=X.cols[o.b],now=T.cols[o.col];
-   const t=cs.find(x=>samaNama(x,to)&&!x.done==!to.done)||(to.done?cs.find(x=>x.done):now.done?cs.find(x=>!x.done):null);
-   if(t&&t.id!=o.col){u[`place/${o.id}/col`]=t.id;u[`place/${o.id}/pos`]=lastPos(X.in[t.id])}}
- }
- if(from!=col)catat(u,k,`memindahkan kartu ke ${to.name}`);
- upd(u);return to.done&&!T.cols[from]?.done&&from!=col;
+  const c=T.cards[k],tetap=c.doneAt&&!fd&&!to.done;if(to.done&&!c.doneAt)u[`cards/${k}/doneAt`]=Date.now();if(!to.done&&fd&&c.doneAt)u[`cards/${k}/doneAt`]=null;
+  if(to.done!=fd)catatAsal(u,k,pid,to.done&&from);
+  for(const o of X.of[k])if(o.id!=pid){const cs=X.cols[o.b],now=T.cols[o.col];if(tetap&&now.done)continue;
+   const t=cs.find(x=>samaNama(x,to)&&!x.done==!to.done)||(to.done?(now.done?null:cs.find(x=>x.done)):now.done?cs.find(x=>!x.done):null);
+   if(t&&t.id!=o.col){u[`place/${o.id}/col`]=t.id;u[`place/${o.id}/pos`]=lastPos(X.in[t.id]);if(!t.done!=!now.done)catatAsal(u,k,o.id,t.done&&o.col)}}
+  catat(u,k,`memindahkan kartu ke ${to.name}`)}
+ upd(u);return to.done&&!fd&&from!=col;
 }
+// Centang selesai: di tiap papan kartu masuk ke kolom selesai paling kiri; tanpa kolom selesai ia tetap di tempat.
+// Bila centang dilepas, kartu kembali ke kolom asalnya. Mengembalikan perubahan pembatalnya.
+function selesai(k,on){const c=T.cards[k];if(!c||!!c.doneAt==on)return;const u={[`cards/${k}/doneAt`]:on?Date.now():null},b={[`cards/${k}/doneAt`]:c.doneAt??null};let ke="";
+ for(const o of X.of[k]||[]){const cs=X.cols[o.b],now=T.cols[o.col],a=asal(c,o.id);let t=null;
+  if(on){if(!now.done)t=cs.find(x=>x.done)}else if(now.done){const id=a[0]?.split("_")[2];t=cs.find(x=>x.id==id&&!x.done)||cs.find(x=>!x.done)}
+  if(on?t:a.length||t){catatAsal(u,k,o.id,on&&o.col);for(const x of a)b[`cards/${k}/lab/${x}`]=true;if(on)b[`cards/${k}/lab/asal_${o.id}_${o.col}`]=a.includes(`asal_${o.id}_${o.col}`)||null}
+  if(t){u[`place/${o.id}/col`]=t.id;u[`place/${o.id}/pos`]=lastPos(X.in[t.id]);b[`place/${o.id}/col`]=o.col;b[`place/${o.id}/pos`]=o.pos;if(o.b==bd()||!ke)ke=t.name}}
+ catat(u,k,on?"menandai kartu selesai":"membatalkan tanda selesai");upd(u);
+ toast(on?"Selesai"+(ke?`, dipindahkan ke ${ke}`:""):"Belum selesai"+(ke?`, kembali ke ${ke}`:""),()=>{if(T.cards[k])upd(b)})}
 // Hapus tempelan; kartu yang tidak punya tempat lagi ikut terhapus beserta isi papannya. Mengembalikan perubahan pembatalnya.
 function buang(pids,extra={}){
  const rp=new Set(pids),rk=new Set,rc=new Set;let go=true;
@@ -81,8 +93,8 @@ function buang(pids,extra={}){
  upd(u);return[back,rk.size]}
 const adaDiPapan=(k,b)=>(X.of[k]||[]).find(p=>p.b==b);
 function tempel(k,b){if(k==b||below(k).has(b)||adaDiPapan(k,b))return;const u={},cur=T.cols[X.of[k]?.[0]?.col];let cs=X.cols[b];if(!cs?.length)cs=colBaru(u,b);
- const c=T.cards[k],t=(cur&&cs.find(x=>samaNama(x,cur)))||(c.doneAt?cs.find(x=>x.done):null)||cs.find(x=>!x.done)||cs[0];
- if(!!t.done!=!!c.doneAt)u[`cards/${k}/doneAt`]=t.done?Date.now():null;
+ const c=T.cards[k],D=!!c.doneAt,t=(cur&&cs.find(x=>samaNama(x,cur)&&!!x.done==D))||cs.find(x=>!!x.done==D)||cs[0];
+ if(t.done&&!D)u[`cards/${k}/doneAt`]=Date.now();
  u["place/"+uid()]={k,col:t.id,pos:lastPos(X.in[t.id]||[])};catat(u,k,`menautkan kartu ke ${nama(b)}`);upd(u)}
 function pulihkan(k){const u={[`cards/${k}/arc`]:null};if(!Object.values(T.place).some(p=>p.k==k&&T.cols[p.col])){const c=X.cols.root?.[0];if(!c)return;u["place/"+uid()]={k,col:c.id,pos:lastPos(X.in[c.id])}}upd(u)}
 function kartuBaru(col,t,x={}){const k=uid(),c=T.cols[col],u={};catat(u,k,"membuat kartu");upd({...u,["cards/"+k]:{t,at:Date.now(),by:me?.id||"",...(c.done?{doneAt:Date.now()}:{}),...x},["place/"+uid()]:{k,col,pos:lastPos(X.in[col])}});return k}
@@ -93,9 +105,10 @@ const av=(id,on)=>{const m=T.mem[id];return m?`<span class="av${on?" on":""}" st
 const due=c=>{if(!c.due)return"";const n=day(),d=c.due,s=c.doneAt?"ok":d<n?"late":d<=day(2)?"soon":"";return`<span class="due ${s}">${i("jam")}${s=="late"?"Lewat ":""}${d==n?"Hari ini":d==day(1)?"Besok":tgl(d)}</span>`};
 const cover=(id,c)=>{const g=T.img[id];return typeof g=="string"&&g.startsWith("data:image/")?`<img src="${h(g)}" alt="">`:c.cov?coverSVG(c.cov):""};
 function cocok(id){const c=T.cards[id],w=Object.keys(F.who),l=Object.keys(F.lab);if(q&&!(c.t+" "+(c.d||"")).toLowerCase().includes(q.toLowerCase()))return false;return(!w.length||w.some(x=>c.who?.[x]))&&(!l.length||l.some(x=>samaLab(c,x).length))}
+const centang=(k,c)=>`<button class="tick" data-a="tick" data-id="${k}" aria-pressed="${!!c.doneAt}" aria-label="${c.doneAt?"Selesai":"Tandai selesai"}: ${h(c.t)}" title="${c.doneAt?"Selesai. Tekan untuk membatalkan":"Tandai selesai"}">${i("cek")}</button>`;
 function cardHTML(p){const id=p.k,c=T.cards[id],cv=cover(id,c),ck=ceklis(c).flatMap(l=>l.it),cd=ck.filter(x=>x.ok).length,cm=Object.keys(T.com[id]||{}).length,ls=labKartu(c),wh=Object.keys(c.who||{}).filter(x=>T.mem[x]),[a,b]=prog(id),n=X.of[id].length,is=X.cols[id];
  const f=(c.d?`<span title="Ada catatan">${i("cat")}</span>`:"")+(c.start&&!c.doneAt&&c.start>day()?`<span title="Tanggal mulai">Mulai ${tgl(c.start)}</span>`:"")+due(c)+(ck.length?`<span title="Checklist">${i("list")}${cd}/${ck.length}</span>`:"")+(c.lnk?`<span title="Lampiran">${i("img")}${Object.keys(c.lnk).length}</span>`:"")+(c.vote?`<span title="Dukungan">${i("cek")}${Object.keys(c.vote).length}</span>`:"")+(cm?`<span title="Komentar">${i("chat")}${cm}</span>`:"")+(n>1?`<span title="Kartu ini tampil di ${n} papan">${i("taut")}${n} papan</span>`:"");
- return`<article class="card" data-k="${p.id}" data-id="${id}" tabindex="0" role="button" aria-label="${h(c.t)}">${cv?`<div class="cv">${cv}</div>`:""}<div class="cb">${ls.length?`<div class="lbs">${ls.map(l=>`<span class="lb" style="background:${WARNA[l.c][2]};color:${WARNA[l.c][3]}">${h(l.n)}</span>`).join("")}</div>`:""}<h3>${h(c.t)}</h3>${is&&b?`<div class="bar" title="${a} dari ${b} kartu di dalamnya selesai"><i style="width:${a/b*100}%"></i></div>`:""}${f?`<div class="ft">${f}</div>`:""}<div class="ft"><button class="sub${is?" is":""}" data-a="masuk" data-id="${id}">${i("papan")}${is?(b?`${a} dari ${b} selesai`:"Papan kosong"):"Buka papan"}</button>${wh.length?`<span class="avs">${wh.map(x=>av(x)).join("")}</span>`:""}</div></div></article>`}
+ return`<article class="card" data-k="${p.id}" data-id="${id}" tabindex="0" role="button" aria-label="${h(c.t)}">${cv?`<div class="cv">${cv}</div>`:""}<div class="cb">${ls.length?`<div class="lbs">${ls.map(l=>`<span class="lb" style="background:${WARNA[l.c][2]};color:${WARNA[l.c][3]}">${h(l.n)}</span>`).join("")}</div>`:""}<div class="jd">${centang(id,c)}<h3>${h(c.t)}</h3></div>${is&&b?`<div class="bar" title="${a} dari ${b} kartu di dalamnya selesai"><i style="width:${a/b*100}%"></i></div>`:""}${f?`<div class="ft">${f}</div>`:""}<div class="ft"><button class="sub${is?" is":""}" data-a="masuk" data-id="${id}">${i("papan")}${is?(b?`${a} dari ${b} selesai`:"Papan kosong"):"Buka papan"}</button>${wh.length?`<span class="avs">${wh.map(x=>av(x)).join("")}</span>`:""}</div></div></article>`}
 const el=s=>{const t=document.createElement("template");t.innerHTML=s.trim();return t.content.firstElementChild};
 // Perbarui hanya yang berubah, supaya posisi gulir dan ketikan tidak hilang.
 function patch(par,items,keep){const old=new Map([...par.children].filter(e=>e.dataset.k).map(e=>[e.dataset.k,e]));let at=par.firstElementChild;
@@ -166,11 +179,12 @@ function buka(s,html){dc=null;dlg.className=s;dlg.innerHTML=html;if(!dlg.open)dl
 const kepala=t=>`<div class="dh"><h2>${t}</h2><button class="ic" data-a="tutup" aria-label="Tutup">${i("x")}</button></div>`;
 const tutup=()=>{if(document.activeElement&&dlg.contains(document.activeElement))document.activeElement.blur();dc=null;dlg.close()};
 dlg.addEventListener("close",()=>{dc=null;dlg.innerHTML=""});dlg.addEventListener("mousedown",e=>{if(e.target===dlg)tutup()});
-function kartu(k,pid){if(!T.cards[k])return;const at=pid||adaDiPapan(k,bd())?.id||X.of[k]?.[0]?.id;buka("",`<div id="k-cov"></div><div class="db"><textarea class="ttl" id="k-t" rows="1" maxlength="300" aria-label="Judul kartu"></textarea><div id="k-isi"></div><div id="k-sub"></div><div class="tri"><div id="k-col"></div><div><label class="l" for="k-st">Mulai</label><input class="fld" type="date" id="k-st"></div><div><label class="l" for="k-due">Tenggat</label><input class="fld" type="date" id="k-due"></div></div><div id="k-who"></div><div id="k-lab"></div><div><div class="row" style="justify-content:space-between;margin-bottom:6px"><b class="sm">Catatan</b><button class="btn" data-a="catat" id="k-db">Ubah</button></div><div id="k-dv" class="md" data-a="catatv"></div><div id="k-de" hidden><div class="alat" role="toolbar" aria-label="Format tulisan">${ALAT.map(([k,n,t,s])=>`<button type="button" data-a="fmt" data-v="${k}" aria-label="${n}" title="${n}${s?` (${s})`:""}">${t}</button>`).join("")}</div><textarea class="fld" id="k-d" rows="6" maxlength="6000" aria-label="Catatan" placeholder="Tulis rincian, tautan, atau hasil yang diharapkan"></textarea><p class="mut sm" style="margin-top:6px">Bisa juga diketik langsung: **tebal**, *miring*, ~~coret~~, # judul, - daftar, 1. nomor, > kutipan.</p></div></div><div id="k-chk"></div><div id="k-lnk"></div><div id="k-pl"></div><div class="row" id="k-ak"></div><div id="k-com"></div></div>`);dc={k,pid:at};$("#k-t").focus({preventScroll:true});$("#k-t").blur();kartuIsi();gembok()}
+function kartu(k,pid){if(!T.cards[k])return;const at=pid||adaDiPapan(k,bd())?.id||X.of[k]?.[0]?.id;buka("",`<div id="k-cov"></div><div class="db"><div class="jd"><span id="k-tk"></span><textarea class="ttl" id="k-t" rows="1" maxlength="300" aria-label="Judul kartu"></textarea></div><div id="k-isi"></div><div id="k-sub"></div><div class="tri"><div id="k-col"></div><div><label class="l" for="k-st">Mulai</label><input class="fld" type="date" id="k-st"></div><div><label class="l" for="k-due">Tenggat</label><input class="fld" type="date" id="k-due"></div></div><div id="k-who"></div><div id="k-lab"></div><div><div class="row" style="justify-content:space-between;margin-bottom:6px"><b class="sm">Catatan</b><button class="btn" data-a="catat" id="k-db">Ubah</button></div><div id="k-dv" class="md" data-a="catatv"></div><div id="k-de" hidden><div class="alat" role="toolbar" aria-label="Format tulisan">${ALAT.map(([k,n,t,s])=>`<button type="button" data-a="fmt" data-v="${k}" aria-label="${n}" title="${n}${s?` (${s})`:""}">${t}</button>`).join("")}</div><textarea class="fld" id="k-d" rows="6" maxlength="6000" aria-label="Catatan" placeholder="Tulis rincian, tautan, atau hasil yang diharapkan"></textarea><p class="mut sm" style="margin-top:6px">Bisa juga diketik langsung: **tebal**, *miring*, ~~coret~~, # judul, - daftar, 1. nomor, > kutipan.</p></div></div><div id="k-chk"></div><div id="k-lnk"></div><div id="k-pl"></div><div class="row" id="k-ak"></div><div id="k-com"></div></div>`);dc={k,pid:at};$("#k-t").focus({preventScroll:true});$("#k-t").blur();kartuIsi();gembok()}
 function kartuIsi(force){
  const{k}=dc,c=T.cards[k];if(!c){tutup();toast("Kartu ini sudah dihapus");return}
  if(!T.place[dc.pid])dc.pid=X.of[k]?.[0]?.id;const p=T.place[dc.pid];if(!p||!X.of[k])return c.arc?tutup():0;
  for(const[s,v]of[["#k-t",c.t],["#k-d",c.d||""],["#k-due",c.due||""],["#k-st",c.start||""]]){const e=$(s);if(document.activeElement!==e&&e.value!==v)e.value=v}
+ setH($("#k-tk"),centang(k,c));
  setH($("#k-dv"),c.d?tulis(c.d):'<p class="mut">Belum ada catatan. Tekan untuk menulis.</p>');
  const cv=cover(k,c),b=T.cols[p.col].b,[a,n]=prog(k),cm=Object.entries(T.com[k]||{}).sort((x,y)=>x[1].at-y[1].at);
  setH($("#k-cov"),`<div class="dcv${cv?"":" none"}">${cv}<button class="btn ub" data-a="cov">${i("img")}${cv?"Ganti sampul":"Pasang sampul"}</button><button class="x" data-a="tutup" aria-label="Tutup">${i("x")}</button></div>`);
@@ -241,6 +255,8 @@ const A={
  who(e){const x=e.dataset.id;setC("who/"+x,T.cards[dc.k].who?.[x]?null:true)},lab(e){const x=e.dataset.id,on=samaLab(T.cards[dc.k],lurai(x).n);upd(Object.fromEntries((on.length?on:[x]).map(id=>[`cards/${dc.k}/lab/${id}`,on.length?null:true])))},
  catat(){const e=$("#k-de"),t=$("#k-d");e.hidden=!e.hidden;$("#k-dv").hidden=!e.hidden;$("#k-db").textContent=e.hidden?"Ubah":"Selesai";if(e.hidden){clearTimeout(tm);simpan(t)}else{t.focus();t.setSelectionRange(t.value.length,t.value.length)}},
  catatv(){if(P.edit&&!String(getSelection()))A.catat()},fmt(e){format($("#k-d"),e.dataset.v)},
+ tick(e){const k=e.dataset.id,c=T.cards[k];if(!c||!P.edit||e._t)return;if(c.doneAt)return selesai(k,false);
+  const r=e.getBoundingClientRect();e._t=1;e.setAttribute("aria-pressed","true");pesta(r.left+r.width/2,r.top+r.height/2);setTimeout(()=>{e._t=0;if(store&&T?.cards[k]&&!T.cards[k].doneAt)selesai(k,true)},matchMedia("(prefers-reduced-motion:reduce)").matches?0:450)},
  labatur(){dlg._l=dc?{b:T.cols[T.place[dc.pid].col].b,k:dc.k,pid:dc.pid}:{b:bd()};aturLabel()},labbalik(){const{k,pid}=dlg._l;k?kartu(k,pid):tutup()},
  lwb(e){const x=e.dataset.id;dlg._l.w=dlg._l.w==x?null:x;aturLabel()},lbw(e){const l=lurai(e.dataset.id);if(l)upd({["labs/"+l.id]:e.dataset.v+l.n});dlg._l.w=null;aturLabel()},
  lbx(e){const l=lurai(e.dataset.id);if(!l)return;const u={["labs/"+l.id]:null},bk={["labs/"+l.id]:l.c+l.n};let n=0;for(const k in T.cards)if(T.cards[k].lab?.[l.id]){u[`cards/${k}/lab/${l.id}`]=null;bk[`cards/${k}/lab/${l.id}`]=true;n++}upd(u);aturLabel();toast(`Label ${l.n} dihapus${n?` dari ${n} kartu`:""}`,()=>{upd(bk);if($("#lb-b"))aturLabel()})},ckx(e){const k=dc.k,p=`cards/${k}/chk/${e.dataset.id}`,x=T.cards[k].chk[e.dataset.id];upd({[p]:null});toast("Butir dihapus",()=>upd({[p]:x}))},
@@ -309,7 +325,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.id=="cari"){q=t.valu
 document.addEventListener("focusout",e=>{const t=e.target;if(t.id=="k-t"||t.id=="k-d"){clearTimeout(tm);simpan(t)}setTimeout(()=>{for(const x of $$("#dlg [id^=k-]"))if(x._late)setH(x,x._late)},50)});
 document.addEventListener("change",async e=>{const t=e.target,col=t.closest("[data-col]")?.dataset.col;
  if(t.dataset.pr)akses({[`orang/${t.dataset.pr}/r`]:t.value},"Peran diubah");
- if(t.id=="k-due"&&dc)setC("due",t.value||null);if(t.id=="k-st"&&dc)setC("start",t.value||null);if(t.dataset.sub){const p=adaDiPapan(t.dataset.sub,dc.k),cs=X.cols[dc.k],to=cs.find(x=>!x.done==!t.checked);if(to)pindah(p.id,to.id);else setTimeout(()=>{upd({[`cards/${p.k}/doneAt`]:t.checked?Date.now():null})})}if(t.id=="k-mv"){const r=t.getBoundingClientRect();if(pindah(dc.pid,t.value))pesta(r.left+r.width/2,r.top)}
+ if(t.id=="k-due"&&dc)setC("due",t.value||null);if(t.id=="k-st"&&dc)setC("start",t.value||null);if(t.dataset.sub)selesai(t.dataset.sub,t.checked);if(t.id=="k-mv"){const r=t.getBoundingClientRect();if(pindah(dc.pid,t.value))pesta(r.left+r.width/2,r.top)}
  if(t.dataset.ct&&dc){const l=ceklis(T.cards[dc.k]).find(x=>x.id==t.dataset.ct),v=t.value.trim();if(l){if(v)setC("chk/h_"+l.id,{t:v,pos:l.pos});else t.value=l.t}}
  if(t.dataset.ce&&dc){const v=t.value.trim();if(v&&T.cards[dc.k].chk?.[t.dataset.ce])setC(`chk/${t.dataset.ce}/t`,v)}
  if(t.dataset.ck)setC(`chk/${t.dataset.ck}/ok`,t.checked||null);if(t.dataset.lb){const l=lurai(t.dataset.lb),v=t.value.trim();if(l&&v!=l.n){const dup=labs(l.b).some(x=>x.id!=l.id&&kc(x.n)==kc(v));if(!v||dup){t.value=l.n;toast(v?"Nama label itu sudah ada di papan ini":"Nama label tidak boleh kosong")}else upd({["labs/"+l.id]:l.c+v})}}
