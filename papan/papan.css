@@ -113,3 +113,6 @@ dialog{border:0;padding:0;border-radius:18px;width:min(720px,calc(100vw - 24px))
 .tel{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border-radius:18px;background:#cf3a3a;color:#fff;font-weight:750;font-size:14px;flex:none}.tel[hidden]{display:none}.tel[aria-pressed=true]{background:#fff;color:#a32222}.tel svg.i{width:17px;height:17px}
 .temu .sub svg.i{width:14px;height:14px}.temu>*{flex:none}button.k{text-align:start;color:inherit;font:inherit}
 @media(max-width:700px){.temu{flex-wrap:wrap;max-height:34vh;overflow-y:auto}.temu>*{flex:0 1 auto}}
+.bljr{background:#fff;color:#1c2430;border-radius:14px;padding:18px 20px;margin-bottom:26px;display:grid;gap:10px;justify-items:start}.bljr h2{margin:0}
+.dash>.hero:has(>:nth-child(5)){grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.dash>.hero:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}}

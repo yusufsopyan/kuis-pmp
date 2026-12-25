@@ -55,7 +55,7 @@ const prog=b=>{const k=[...new Set([...kids(b),...(X.cols[b]||[]).flatMap(c=>X.t
 // labs/v2 menandai ruang yang sudah memakai susunan ini. Label pada kartu dicocokkan lewat nama, jadi
 // kartu yang tampil di beberapa papan tetap menampilkan labelnya di semua papan itu.
 const lid=(b,j)=>b+("0000000000"+j.toString(36)).slice(-10),lbaru=b=>b+Date.now().toString(36)+uid(2),kc=n=>n.trim().toLowerCase();
-const lurai=id=>{const v=T.labs[id];return typeof v=="string"&&id.length>10&&/^[0-7]./.test(v)?{id,b:id.slice(0,-10),n:v.slice(1),c:+v[0]}:null};
+const lurai=id=>{const v=T.labs[id];return typeof v=="string"&&id.length>10&&/^[0-9]./.test(v)?{id,b:id.slice(0,-10),n:v.slice(1),c:+v[0]}:null};
 const labs=(b=bd())=>Object.keys(T.labs).map(lurai).filter(l=>l&&l.b==b).sort((x,y)=>x.id<y.id?-1:1);
 function labKartu(c,b=bd()){const o={},own=labs(b);for(const id of Object.keys(c.lab||{}).sort()){const l=lurai(id);if(l&&(!o[kc(l.n)]||l.b==b))o[kc(l.n)]=l}
  return Object.entries(o).map(([n,l])=>own.find(x=>kc(x.n)==n)||l).sort((x,y)=>(x.b!=b)-(y.b!=b)||(x.id<y.id?-1:1))}
@@ -185,13 +185,15 @@ function kalender(m){
  let g="";for(let j=0;j<Math.ceil((off+n)/7)*7;j++){const d=ymd(new Date(y,mo-1,1-off+j));g+=`<div class="day${d.slice(0,7)!=bulan?" o":""}${d==now?" now":""}"><button class="dn" data-a="dayadd" data-d="${d}" title="Tambah kartu di tanggal ini" aria-label="Tambah kartu ${tgl(d)}">${+d.slice(8)}</button>${(D[d]||[]).map(evHTML).join("")}</div>`}
  const ag=Object.keys(D).filter(d=>d.slice(0,7)==bulan).sort();
  const sc=$(".pg",m)?.scrollTop||0;setH(m,`<div class="pg"><div class="sheet"><div class="calh"><h2>${first.toLocaleDateString("id-ID",{month:"long",year:"numeric"})}</h2><button class="btn" data-a="bln" data-n="0">Bulan ini</button><button class="btn" data-a="bln" data-n="-1" aria-label="Bulan sebelumnya">${i("kr")}</button><button class="btn" data-a="bln" data-n="1" aria-label="Bulan berikutnya">${i("kn")}</button></div><div class="cal">${["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"].map(x=>`<b>${x}</b>`).join("")}${g}</div><div class="agenda">${ag.map(d=>`<div class="ag${d==now?" now":""}"><div class="t"><b>${+d.slice(8)}</b>${tgl(d,{weekday:"short"})}</div><div>${D[d].map(evHTML).join("")}</div></div>`).join("")||`<p class="mut">Belum ada kartu dengan tenggat di bulan ini.</p>`}<button class="btn" style="margin-top:12px" data-a="dayadd" data-d="${bulan==now.slice(0,7)?now:bulan+"-01"}">${i("plus")}Tambah kartu bertanggal</button></div><p class="mut sm" style="margin-top:12px">Termasuk kartu dari papan di dalamnya.${tanpa?` ${tanpa} kartu belum punya tenggat.`:""}</p></div></div>`);if(sc)$(".pg",m).scrollTop=sc}
+// Hitung mundur ke tenggat kartu "Hari ujian PMP" (hanya di papan belajar).
+function hitungMundur(){const c=papanBelajar()&&T.cards.ujianpmp;if(!c||!c.due||c.doneAt)return"";const n=Math.round((dt(c.due)-dt(day()))/864e5);return n<0?"":`<button class="k" data-a="open" data-id="ujianpmp" title="${h(c.t)}, ${tgl(c.due)}"><b>${n||"Hari ini"}</b><u>${n?"hari lagi ke ujian":"hari ujian"}</u></button>`}
 function dashboard(m){
  const all=[...below(bd())].filter(cocok).map(k=>({k,...T.cards[k]})),dn=all.filter(c=>c.doneAt),op=all.filter(c=>!c.doneAt),now=day(),late=op.filter(c=>c.due&&c.due<now),soon=op.filter(c=>c.due>=now&&c.due<=day(7)),pct=all.length?Math.round(dn.length/all.length*100):0;
  const hb=(r,emp)=>{const mx=Math.max(1,...r.map(x=>x[1]));return r.length?r.map(([n,v])=>`<div class="hb" title="${v} kartu"><span>${n}</span><span class="trk"><i style="width:${v/mx*82}%"></i><b>${v}</b></span></div>`).join(""):`<p class="mut">${emp}</p>`};
  const mon=day(-((new Date().getDay()+6)%7)),wk=[...Array(8)].map((_,j)=>{const a=day((j-7)*7,dt(mon)),b=day(7,dt(a));return[a,dn.filter(c=>{const d=ymd(new Date(c.doneAt));return d>=a&&d<b}).length]}),mw=Math.max(1,...wk.map(x=>x[1]));
  const per=Object.keys(T.mem).map(id=>[av(id)+h(T.mem[id].name),op.filter(c=>c.who?.[id]).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),nob=op.filter(c=>!Object.keys(c.who||{}).some(x=>T.mem[x])).length;if(nob)per.push(["Belum ada",nob]);
  const subs=[...new Set(kids(bd()))].filter(k=>kids(k).length),at=[...late,...soon].sort((a,b)=>a.due<b.due?-1:1).slice(0,8);
- const sc=$(".pg",m)?.scrollTop||0;setH(m,`<div class="pg"><div class="dash"><section class="hero"><div><div class="big">${pct}%</div><p>${dn.length} dari ${all.length} kartu selesai, termasuk isi papan di dalamnya</p><div class="bar"><i style="width:${pct}%"></i></div></div>${late.length?`<button class="k" data-a="telat" title="Tampilkan kartunya di papan"><b>${late.length}</b><u>lewat tenggat</u></button>`:`<div class="k"><b>0</b>lewat tenggat</div>`}<div class="k"><b>${soon.length}</b>jatuh tempo 7 hari ini</div><div class="k"><b>${op.length}</b>belum selesai</div></section>
+ const sc=$(".pg",m)?.scrollTop||0;setH(m,`<div class="pg"><div class="dash"><section class="hero"><div><div class="big">${pct}%</div><p>${dn.length} dari ${all.length} kartu selesai, termasuk isi papan di dalamnya</p><div class="bar"><i style="width:${pct}%"></i></div></div>${late.length?`<button class="k" data-a="telat" title="Tampilkan kartunya di papan"><b>${late.length}</b><u>lewat tenggat</u></button>`:`<div class="k"><b>0</b>lewat tenggat</div>`}<div class="k"><b>${soon.length}</b>jatuh tempo 7 hari ini</div><div class="k"><b>${op.length}</b>belum selesai</div>${hitungMundur()}</section>
  <section><h2>Perlu perhatian</h2>${at.map(c=>`<button class="att" data-a="open" data-id="${c.k}"><span>${h(c.t)}</span><span class="ft">${due(c)}</span></button>`).join("")||`<p class="mut">Tidak ada yang lewat tenggat atau jatuh tempo minggu ini.</p>`}</section>
  <section><h2>Kemajuan papan di dalamnya</h2>${subs.map(k=>{const s=[...below(k)],a=s.filter(x=>T.cards[x].doneAt).length;return`<button class="att" data-a="masuk" data-id="${k}"><span>${h(T.cards[k].t)}<span class="bar" style="display:block;margin-top:6px"><i style="width:${a/s.length*100}%"></i></span></span><b>${a}/${s.length}</b></button>`}).join("")||`<p class="mut">Belum ada kartu yang punya isi. Tekan “Buka papan” pada sebuah kartu untuk mengisinya.</p>`}</section>
  <section><h2>Tugas yang belum selesai per orang</h2>${hb(per,"Belum ada tugas yang terbuka.")}</section>
@@ -322,7 +324,7 @@ const A={
  async salin(){const e=$("#lnk");try{await navigator.clipboard.writeText(e.value);toast("Tautan disalin")}catch{e.select();toast("Tekan lama tautannya, lalu pilih Salin")}},
  undo(){tst.classList.remove("v");undoFn?.()},reset(){localStorage.removeItem("papan.data.demo");path=["root"];if(location.hash=="#demo")mulai();else location.hash="demo"},
  cadang(){const{on,...t}=T,a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({papan:1,...t})],{type:"application/json"}));a.download=`cadangan-${nama("root").replace(/[^\w-]+/g,"-").slice(0,40)}-${day()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
- ruang(e){location.hash=e.dataset.id},lupa(e){const id=e.dataset.id,l=LS.get("papan.ruang",[]),it=l.find(x=>x.id==id);LS.set("papan.ruang",l.filter(x=>x.id!=id));beranda();toast("Dihapus dari daftar ini. Papannya tetap ada bagi yang punya tautan.",()=>{LS.set("papan.ruang",[it,...LS.get("papan.ruang",[])]);beranda()})},
+ ruang(e){location.hash=e.dataset.id},lupa(e){const id=e.dataset.id,l=LS.get("papan.ruang",[]),it=l.find(x=>x.id==id);LS.set("papan.ruang",l.filter(x=>x.id!=id));if(LS.get("papan.belajar","")==id)LS.set("papan.belajar","");beranda();toast("Dihapus dari daftar ini. Papannya tetap ada bagi yang punya tautan.",()=>{LS.set("papan.ruang",[it,...LS.get("papan.ruang",[])]);beranda()})},
  demo(){location.hash="demo"},pulih(){$("#pulih").click()},saya(e){if(P.uid)upd({[`mem/${e.dataset.id}/u`]:P.uid});jadi(e.dataset.id)},hsc(e){$$(".sc button").forEach(b=>b.setAttribute("aria-pressed",b==e))}
 };
 document.addEventListener("click",e=>{if(e.target.closest(".md a"))return;const b=e.target.closest("[data-a]");if(b){if(!b.disabled)A[b.dataset.a]?.(b);return}const c=e.target.closest(".card");if(c&&!c._drag)kartu(c.dataset.id,c.dataset.k)});
@@ -439,11 +441,22 @@ const pesan=(t,p,b="")=>{app.innerHTML=`<div class="mid"><div><h2>${t}</h2><p>${
 function gabung(){const m=Object.keys(T.mem).filter(x=>!P.uid||!T.mem[x].u);if(P.uid&&!m.length){const id=uid(8),v=(Akun.u.displayName||Akun.u.email).slice(0,30);anggota(id,v);return jadi(id,v)}tema(bgOf());app.innerHTML=`<div class="mid"><div><h2>${h(T.meta.name)}</h2><form data-f="join" style="display:grid;gap:10px"><label class="l" for="j-n" style="margin:0">Siapa nama Anda?</label><input class="fld" id="j-n" required maxlength="30" value="${h(LS.get("papan.nama",Akun.u?.displayName||"").slice(0,30))}"><button class="btn p">Masuk ke papan</button></form>${m.length?`<div><b class="sm">Sudah pernah masuk? Pilih nama Anda</b><div class="chips" style="margin-top:8px">${m.map(x=>`<button class="chip" data-a="saya" data-id="${x}">${av(x)}${h(T.mem[x].name)}</button>`).join("")}</div></div>`:""}</div></div>`}
 function jadi(id,nm){const m=LS.get("papan.saya",{});m[code]=id;LS.set("papan.saya",m);if(nm)LS.set("papan.nama",nm);me={id};store.hadir(id);app.innerHTML="";render()}
 let wt,mentah;
+// Pintu dari halaman Belajar PMP: #belajar[.kartu...][~kode-kode] membuka papan belajar yang dikenal perangkat ini.
+// Papan belajar dikenali dari kartunya (petapmp dan ujianpmp). Kode setelah ~ adalah langkah yang sudah dicentang di halaman itu.
+let kirim=null;const papanBelajar=()=>!!(T?.cards.petapmp&&T.cards.ujianpmp);
+function belajarBaru(){beranda();const e=el(`<section class="bljr"><h2>Papan Belajar PMP</h2><p>Papan ini belum pernah dibuka di perangkat ini.</p><div id="bl-a"></div><p class="mut sm">Sudah membuatnya di perangkat lain? Tempel tautannya di bagian “Sudah punya tautan?” di bawah.</p></section>`);$(".home>div").prepend(e);
+ const isi=u=>{const a=$("#bl-a");if(a)a.innerHTML=u?`<p>Pilih berkas <b>Papan Belajar PMP.json</b>. Kedua papan langsung dibuat dan hanya bisa dibuka oleh Anda.</p><button class="btn p lg" data-a="pulih">Pilih berkas</button>`:`<p>Masuk dulu, supaya papannya tersimpan sebagai milik Anda.</p>${TG}${WV}`};
+ if(!Akun.pakai())return isi(1);Akun.siap().then(()=>isi(Akun.u),()=>isi(0))}
+function terimaCentang(){const l=kirim;kirim=null;if(!l||!papanBelajar()||!P.edit)return;const u={},b={};let n=0,ada=0;
+ for(const k of new Set(l)){const c=T.cards[k];if(!c||k[0]!="s")continue;ada++;if(c.doneAt)continue;n++;u[`cards/${k}/doneAt`]=Date.now();b[`cards/${k}/doneAt`]=null;
+  for(const o of X.of[k]||[]){const t=X.cols[o.b].find(x=>x.done);if(!t||T.cols[o.col].done)continue;catatAsal(u,k,o.id,o.col);b[`cards/${k}/lab/asal_${o.id}_${o.col}`]=null;u[`place/${o.id}/col`]=t.id;u[`place/${o.id}/pos`]=lastPos(X.in[t.id])+n;b[`place/${o.id}/col`]=o.col;b[`place/${o.id}/pos`]=o.pos}}
+ if(n){upd(u);toast(`${n} langkah dari Belajar PMP ditandai selesai`,()=>upd(b))}else toast(ada?"Semua centang dari Belajar PMP sudah ada di papan":"Belum ada centang yang bisa disalin")}
 async function mulai(paksa){
+ const B=location.hash.match(/^#belajar((?:\.[a-z0-9]{1,24})*)(?:~([a-z0-9-]*))?$/);if(B){if(B[2]!=null)kirim=B[2].split("-");const id=LS.get("papan.belajar","");if(/^[a-z0-9]{20}$/.test(id))return location.replace("#"+id+B[1])}
  const[c,...p]=location.hash.slice(1).split(".");batal();
- if(!paksa&&store&&c==code&&T&&me){path=["root",...p.filter(x=>T.cards[x])];render();return}
+ if(!paksa&&store&&c==code&&T&&me){path=["root",...p.filter(x=>T.cards[x])];render();if(kirim)terimaCentang();return}
  clearTimeout(wt);store?.close();store=T=X=me=null;P=BEBAS;AK={};document.body.classList.remove("ro");code=c;path=["root"];q="";F={who:{},lab:{},due:{}};app.innerHTML="";if(dlg.open)dlg.close();
- if(c!="demo"&&!/^[a-z0-9]{20}$/.test(c)){code=null;return beranda()}
+ if(c!="demo"&&!/^[a-z0-9]{20}$/.test(c)){code=null;return B?belajarBaru():beranda()}
  view=LS.get("papan.view","papan");if(!["papan","kal","dash"].includes(view))view="papan";
  if(c=="demo"&&!LS.get("papan.data.demo"))LS.set("papan.data.demo",CONTOH());
  const s=store=c=="demo"?Lokal(c):Bersama(c);let first=true,baruBuka=true;
@@ -457,7 +470,7 @@ async function mulai(paksa){
   if(first){first=false;path=["root",...p.filter(x=>T.cards[x])];app.innerHTML="";if(P.uid&&P.edit)harian(s,t);
    const id=c=="demo"?"rina":P.uid?Object.keys(T.mem).find(x=>T.mem[x].u==P.uid):LS.get("papan.saya",{})[c];if(!P.edit)me={id:""};else if(id&&T.mem[id]){me={id};s.hadir(id)}else gabung()}
   if(c!="demo"){const l=LS.get("papan.ruang",[]),o=l.find(x=>x.id==c);if(!o||o.name!=T.meta.name||o.bg!=T.meta.bg)LS.set("papan.ruang",[{id:c,name:T.meta.name,bg:T.meta.bg},...l.filter(x=>x.id!=c)])}
-  if(me){if(baruBuka){baruBuka=false;if(P.edit)pindahLabel()}render()}
+  if(me){if(baruBuka){baruBuka=false;if(P.edit)pindahLabel();if(c!="demo"&&papanBelajar())LS.set("papan.belajar",c);render();if(kirim)terimaCentang()}else render()}
  },e=>{console.warn(e);clearTimeout(wt);if(store!==s)return;if(P.uid||Akun.pakai())return mulai(1);pesan("Papan belum bisa dibuka","Aturan penyimpanan menolak halaman ini. Muat ulang halamannya, atau periksa tautannya.",'<button class="btn p" data-a="demo">Buka mode coba</button>')},v=>{online=v;if(T&&me)setTimeout(()=>{if(store===s)render()},v?0:2500)});
 }
 let kemarin=day();setInterval(()=>{if(day()!=kemarin){kemarin=day();render()}},60000);

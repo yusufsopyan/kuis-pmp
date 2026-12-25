@@ -71,24 +71,38 @@ function norm(t){const o={};for(const k of["cards","cols","place","img","com","m
  for(const id in o.cards){const c=o.cards[id];if(typeof c.t!="string")delete o.cards[id]}
  return o}
 function index(){
- X={cols:{},in:{},of:{}};
+ X={cols:{},in:{},of:{},tidur:{},akt:{},bangun:Infinity};const now=Date.now();
  const by=(a,b)=>a.pos-b.pos||(a.id<b.id?-1:1);
  for(const id in T.cols){const c=T.cols[id];(X.cols[c.b]??=[]).push({...c,id});X.in[id]=[]}
- for(const id in T.place){const p=T.place[id];if(X.in[p.col]&&T.cards[p.k]&&!T.cards[p.k].arc){X.in[p.col].push({...p,id});(X.of[p.k]??=[]).push({...p,id,b:T.cols[p.col].b})}}
+ for(const id in T.place){const p=T.place[id];if(X.in[p.col]&&T.cards[p.k]&&!T.cards[p.k].arc){const z=tidur(T.cards[p.k]);if(z>now){(X.tidur[p.col]??=[]).push(p.k);X.bangun=Math.min(X.bangun,z);continue}X.in[p.col].push({...p,id});(X.of[p.k]??=[]).push({...p,id,b:T.cols[p.col].b})}}
  for(const k in X.cols)X.cols[k].sort(by);for(const k in X.in)X.in[k].sort(by);
 }
+// Tunda (snooze) dan penuaan memakai kunci di cards/<id>/lab, seperti "asal_": tidur_<waktu bangun>, aktif_<perubahan terakhir>, abadi.
+// Kartu yang ditunda disembunyikan oleh index() dan muncul lagi sendiri begitu waktunya lewat, tanpa perlu ditulis ulang.
+const tanda=(c,x)=>Object.keys(c.lab||{}).filter(k=>k.startsWith(x+"_")),saat=k=>parseInt(k.split("_")[1],36)||0;
+const tidur=c=>Math.max(0,...tanda(c,"tidur").map(saat));
+// Catat waktu perubahan terakhir pada kartu yang diubah, dikomentari, atau dipindah kolom. Tanda tunda yang sudah lewat ikut dibersihkan.
+function jejakAktif(u){const ks=new Set,now=Date.now(),o={...u};for(const p in u){const[a,b,f]=p.split("/");if((a=="cards"&&f)||(a=="com"&&f&&u[p]))ks.add(b);if(a=="place"&&f=="col"&&T.place[b])ks.add(T.place[b].k);if(a=="place"&&!f&&u[p])ks.add(u[p].k)}
+ for(const k of ks){const c=T.cards[k];if(!c||("cards/"+k) in u)continue;const l=tanda(c,"aktif");if(!l.some(x=>now-saat(x)<36e5)){for(const x of l)o[`cards/${k}/lab/${x}`]=null;o[`cards/${k}/lab/aktif_${now.toString(36)}`]=true}
+  for(const x of tanda(c,"tidur"))if(saat(x)<=now&&!(`cards/${k}/lab/${x}` in u))o[`cards/${k}/lab/${x}`]=null}
+ return o}
+// Aktivitas terakhir sebuah kartu. Kegiatan di papan di dalamnya ikut dihitung.
+function aktif(k){if(X.akt[k])return X.akt[k];const c=T.cards[k],now=Date.now();let m=Math.max(+c.at||0,+c.doneAt||0,...tanda(c,"aktif").map(saat),...tanda(c,"tidur").map(saat).filter(x=>x<=now),...["com","act"].flatMap(a=>Object.values(T[a][k]||{}).map(x=>+x.at||0)));X.akt[k]=m;for(const x of kids(k))m=Math.max(m,aktif(x));return X.akt[k]=m}
+const hariDiam=k=>Math.max(0,Math.floor((Date.now()-aktif(k))/864e5));
+// Tingkat tua seperti di Trello: 1, 2, dan 4 minggu tanpa kegiatan. Kartu selesai dan kartu "abadi" tidak menua.
+const tua=k=>{const c=T.cards[k],d=c.doneAt||c.lab?.abadi?0:hariDiam(k);return d>=28?3:d>=14?2:d>=7?1:0};
 const kids=b=>(X.cols[b]||[]).flatMap(c=>X.in[c.id].map(p=>p.k));
 function below(b){const s=new Set,go=x=>{for(const k of kids(x))if(!s.has(k)&&k!=b){s.add(k);go(k)}};go(b);return s}
 function atas(k){const s=new Set,go=x=>{for(const o of X.of[x]||[])if(!s.has(o.b)){s.add(o.b);go(o.b)}};go(k);return s}
 const catat=(u,k,t)=>{u[`act/${k}/${uid(8)}`]={m:me?.id||"",t:t.slice(0,200),at:Date.now()}};
 const nama=b=>b=="root"?T.meta.name:T.cards[b]?.t||"";
 function jalur(b){const p=[b],s=new Set(p);while(p[0]!="root"){const o=(X.of[p[0]]||[]).find(x=>!s.has(x.b));if(!o)break;p.unshift(o.b);s.add(o.b)}return p[0]=="root"?p:["root",...p]}
-const prog=b=>{const k=[...new Set(kids(b))];return[k.filter(x=>T.cards[x].doneAt).length,k.length]};
+const prog=b=>{const k=[...new Set([...kids(b),...(X.cols[b]||[]).flatMap(c=>X.tidur[c.id]||[])])];return[k.filter(x=>T.cards[x].doneAt).length,k.length]};
 // Label milik tiap papan. Kuncinya id papan + 10 huruf urutan, isinya nomor warna + nama ("0Penting").
 // labs/v2 menandai ruang yang sudah memakai susunan ini. Label pada kartu dicocokkan lewat nama, jadi
 // kartu yang tampil di beberapa papan tetap menampilkan labelnya di semua papan itu.
 const lid=(b,j)=>b+("0000000000"+j.toString(36)).slice(-10),lbaru=b=>b+Date.now().toString(36)+uid(2),kc=n=>n.trim().toLowerCase();
-const lurai=id=>{const v=T.labs[id];return typeof v=="string"&&id.length>10&&/^[0-7]./.test(v)?{id,b:id.slice(0,-10),n:v.slice(1),c:+v[0]}:null};
+const lurai=id=>{const v=T.labs[id];return typeof v=="string"&&id.length>10&&/^[0-9]./.test(v)?{id,b:id.slice(0,-10),n:v.slice(1),c:+v[0]}:null};
 const labs=(b=bd())=>Object.keys(T.labs).map(lurai).filter(l=>l&&l.b==b).sort((x,y)=>x.id<y.id?-1:1);
 function labKartu(c,b=bd()){const o={},own=labs(b);for(const id of Object.keys(c.lab||{}).sort()){const l=lurai(id);if(l&&(!o[kc(l.n)]||l.b==b))o[kc(l.n)]=l}
  return Object.entries(o).map(([n,l])=>own.find(x=>kc(x.n)==n)||l).sort((x,y)=>(x.b!=b)-(y.b!=b)||(x.id<y.id?-1:1))}
@@ -97,7 +111,7 @@ function salinLabel(u,b){if(!labs(b).length)labs(X.of[b]?.[0]?.b||"root").forEac
 function pindahLabel(){const lama=/^l[0-5]$/,u={},v2=T.labs.v2;
  if(!v2){u["labs/v2"]="1";for(const b of new Set(["root",...Object.keys(X.cols)]))LB.forEach(([n,c],j)=>u["labs/"+lid(b,j)]=c+String(T.labs["l"+j]||n).slice(0,23));for(const id in T.labs)if(lama.test(id))u["labs/"+id]=null}
  for(const k in T.cards)for(const id in T.cards[k].lab||{})if(lama.test(id)){u[`cards/${k}/lab/${id}`]=null;const t=lid(X.of[k]?.[0]?.b||"root",+id[1]);if(!v2||T.labs[t])u[`cards/${k}/lab/${t}`]=true}
- if(Object.keys(u).length)upd(u)}
+ if(Object.keys(u).length)upd(u,1)}
 // Beberapa checklist per kartu, semuanya di cards/<id>/chk: judulnya di kunci h_<daftar>, butirnya di <daftar>_<butir>.
 // Butir tanpa garis bawah berasal dari versi pertama dan masuk ke daftar "0".
 function ceklis(c){const o={},g=l=>o[l]??={id:l,t:"Checklist",pos:0,it:[]};
@@ -136,7 +150,7 @@ function buang(pids,extra={}){
  const rp=new Set(pids),rk=new Set,rc=new Set;let go=true;
  while(go){go=false;for(const k in X.of)if(!rk.has(k)&&X.of[k].every(p=>rp.has(p.id))){rk.add(k);go=true;for(const c of X.cols[k]||[]){rc.add(c.id);for(const p of X.in[c.id])rp.add(p.id)}}}
  const u={...extra},add=(a,b)=>{if(T[a][b]!=null)u[a+"/"+b]=null};
- rp.forEach(x=>add("place",x));rc.forEach(x=>add("cols",x));rk.forEach(x=>{for(const l of labs(x))add("labs",l.id)});rk.forEach(x=>["cards","img","com","boards","act"].forEach(a=>add(a,x)));
+ rp.forEach(x=>add("place",x));rc.forEach(x=>add("cols",x));rk.forEach(x=>{for(const l of labs(x))add("labs",l.id);add("labs","tua"+x)});rk.forEach(x=>["cards","img","com","boards","act"].forEach(a=>add(a,x)));
  const back={};for(const p in u){const[a,b]=p.split("/");back[p]=T[a][b]}
  upd(u);return[back,rk.size]}
 const adaDiPapan=(k,b)=>(X.of[k]||[]).find(p=>p.b==b);

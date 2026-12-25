@@ -47,7 +47,7 @@ const memo={};
 const sceneURL=k=>memo[k]??=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">${DRAW[k]()}</svg>`)}")`;
 
 // Warna: [nama, warna penuh, warna muda, tinta di atas warna muda]. Urutan tetap, karena nomor ini yang disimpan.
-const WARNA=[["Merah","#cf3a3a","#fbdedb","#8f1f1f"],["Oranye","#ef8a2e","#fde6cd","#8a4308"],["Kuning","#f4bf2a","#fdf0c0","#6d4f00"],["Hijau","#25854c","#d5f0dd","#135a30"],["Toska","#0e7f88","#cdeef0","#07565d"],["Biru","#2a6bd0","#d9e7fc","#184894"],["Ungu","#7650c4","#e8dffa","#4f2f96"],["Merah muda","#cf3c84","#fbdcea","#8d1d55"]];
+const WARNA=[["Merah","#cf3a3a","#fbdedb","#8f1f1f"],["Oranye","#ef8a2e","#fde6cd","#8a4308"],["Kuning","#f4bf2a","#fdf0c0","#6d4f00"],["Hijau","#25854c","#d5f0dd","#135a30"],["Toska","#0e7f88","#cdeef0","#07565d"],["Biru","#2a6bd0","#d9e7fc","#184894"],["Ungu","#7650c4","#e8dffa","#4f2f96"],["Merah muda","#cf3c84","#fbdcea","#8d1d55"],["Cokelat","#7a5230","#efe2d6","#573617"],["Abu baja","#56657a","#e1e7ee","#33404f"]];
 const GELAP="#1c2430";const onC=i=>i==1||i==2?GELAP:"#fff";
 const lens=(x,y,a)=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0-3C12-14 12-34 0-44-12-34-12-14 0-3z"/>`;
 const pat=(w,h,b)=>`<defs><pattern id="p" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${b}</pattern></defs><rect width="400" height="130" fill="url(#p)"/>`;
