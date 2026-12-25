@@ -1,0 +1,13 @@
+{
+  "name": "papan-konektor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4" },
+  "cloudflare": {
+    "bindings": {
+      "KUNCI": { "description": "Kata sandi panjang (24 huruf atau lebih) yang Anda buat sendiri. Simpan, karena nanti diisikan juga di Claude." }
+    }
+  }
+}
