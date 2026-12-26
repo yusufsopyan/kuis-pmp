@@ -307,6 +307,7 @@ const A={
  salinK(){const{k,pid}=dc,c=T.cards[k],n=uid(),{doneAt,vote,...o}=c,p=T.place[pid],_=o.lab=Object.fromEntries(Object.entries(c.lab||{}).filter(([x])=>!/^(aktif|tidur|asal)_/.test(x))),u={["cards/"+n]:{...o,t:(c.t+" (salinan)").slice(0,300),at:Date.now(),by:me?.id||"",...(doneAt?{doneAt}:{})},["place/"+uid()]:{k:n,col:p.col,pos:p.pos+.5}};if(T.img[k])u["img/"+n]=T.img[k];catat(u,n,"menggandakan kartu");upd(u);kartu(n);toast("Kartu digandakan")},
  lepas(e){const o=T.place[e.dataset.id];if(X.of[o.k].length==1&&T.cols[o.col].b!="root"){const cs=(X.cols.root||[]),c=T.cards[o.k],t=cs.find(x=>!x.done==!c.doneAt)||cs[0];if(t){upd({[`place/${e.dataset.id}/col`]:t.id,[`place/${e.dataset.id}/pos`]:lastPos(X.in[t.id])});toast("Dilepas, sekarang ada di "+nama("root"),()=>upd({["place/"+e.dataset.id]:o}));return}}const[back]=buang([e.dataset.id]);toast("Kartu dilepas dari papan itu",()=>upd(back))},
  keluar(){tutup();Akun.keluar().then(()=>{location.hash="";location.reload()})},
+ cariLagi(e){e.disabled=true;mulai(1)},
  async masukG(e){e.disabled=true;try{await Akun.masuk();mulai(1)}catch(x){e.disabled=false;gagalMasuk(x)}},
  async minta(e){e.disabled=true;const u=Akun.u;try{await store.ubahAkses({["minta/"+u.uid]:{n:(u.displayName||u.email).slice(0,60),em:u.email,at:Date.now()}});layarIzin("tunggu")}catch(x){console.warn(x);e.disabled=false;toast("Permintaan gagal dikirim. Coba lagi.")}},
  async ambil(e){e.disabled=true;const u=Akun.u;try{await store.ubahAkses({pemilik:{u:u.uid,n:(u.displayName||u.email).slice(0,60),em:u.email}});mulai(1)}catch(x){e.disabled=false;toast(tolak(x)?"Akun ini tidak bisa mengambil papan ini":"Belum tersambung. Coba lagi.")}},
@@ -441,19 +442,23 @@ const pesan=(t,p,b="")=>{app.innerHTML=`<div class="mid"><div><h2>${t}</h2><p>${
 function gabung(){const m=Object.keys(T.mem).filter(x=>!P.uid||!T.mem[x].u);if(P.uid&&!m.length){const id=uid(8),v=(Akun.u.displayName||Akun.u.email).slice(0,30);anggota(id,v);return jadi(id,v)}tema(bgOf());app.innerHTML=`<div class="mid"><div><h2>${h(T.meta.name)}</h2><form data-f="join" style="display:grid;gap:10px"><label class="l" for="j-n" style="margin:0">Siapa nama Anda?</label><input class="fld" id="j-n" required maxlength="30" value="${h(LS.get("papan.nama",Akun.u?.displayName||"").slice(0,30))}"><button class="btn p">Masuk ke papan</button></form>${m.length?`<div><b class="sm">Sudah pernah masuk? Pilih nama Anda</b><div class="chips" style="margin-top:8px">${m.map(x=>`<button class="chip" data-a="saya" data-id="${x}">${av(x)}${h(T.mem[x].name)}</button>`).join("")}</div></div>`:""}</div></div>`}
 function jadi(id,nm){const m=LS.get("papan.saya",{});m[code]=id;LS.set("papan.saya",m);if(nm)LS.set("papan.nama",nm);me={id};store.hadir(id);app.innerHTML="";render()}
 let wt,mentah;
-// Pintu dari halaman Belajar PMP: #belajar[.kartu...][~kode-kode] membuka papan belajar yang dikenal perangkat ini.
+// Pintu dari halaman Belajar PMP: #belajar[.kartu...][~kode-kode] membuka papan belajar milik akun yang masuk, atau yang diingat peramban ini.
 // Papan belajar dikenali dari kartunya (petapmp dan ujianpmp). Kode setelah ~ adalah kartu yang sudah dicentang di halaman itu atau di widget HP.
 // Kartu peta dan hari ujian tidak ikut: hitungan mundur bergantung pada kartu hari ujian.
 let kirim=null;const papanBelajar=()=>!!(T?.cards.petapmp&&T.cards.ujianpmp);
-function belajarBaru(){beranda();const e=el(`<section class="bljr"><h2>Papan Belajar PMP</h2><p>Papan ini belum pernah dibuka di perangkat ini.</p><div id="bl-a"></div><p class="mut sm">Sudah membuatnya di perangkat lain? Tempel tautannya di bagian “Sudah punya tautan?” di bawah.</p></section>`);$(".home>div").prepend(e);
- const isi=u=>{const a=$("#bl-a");if(a)a.innerHTML=u?`<p>Pilih berkas <b>Papan Belajar PMP.json</b>. Kedua papan langsung dibuat dan hanya bisa dibuka oleh Anda.</p><button class="btn p lg" data-a="pulih">Pilih berkas</button>`:`<p>Masuk dulu, supaya papannya tersimpan sebagai milik Anda.</p>${TG}${WV}`};
- if(!Akun.pakai())return isi(1);Akun.siap().then(()=>isi(Akun.u),()=>isi(0))}
+function belajarBaru(){beranda();const e=el(`<section class="bljr"><h2>Papan Belajar PMP</h2><div id="bl-a"></div></section>`);$(".home>div").prepend(e);
+ const file=`<p>Pilih berkas <b>Papan Belajar PMP.json</b>. Kedua papan langsung dibuat dan hanya bisa dibuka oleh Anda.</p><button class="btn" data-a="pulih">Pilih berkas</button>`;
+ const isi=u=>{const a=$("#bl-a");if(a)a.innerHTML=u?`<p>Akun <b>${h(u.email)}</b> belum punya papan yang dikenali. Buka papannya sekali di perangkat tempat Anda biasa memakainya, dengan akun yang sama. Setelah itu papan langsung terbuka di sini.</p><button class="btn p lg" data-a="cariLagi">Coba lagi</button><p class="mut sm">Bisa juga dengan menempel tautan papannya di bagian “Sudah punya tautan?” di bawah.</p><details><summary>Belum pernah membuat papannya</summary>${file}</details>`:`<p>Masuk dengan akun Google yang Anda pakai di papan. Papan Anda langsung terbuka, cukup sekali di peramban ini.</p>${TG}${WV}`};
+ if(!Akun.pakai()){$("#bl-a").innerHTML=file;return}Akun.siap().then(()=>isi(Akun.u),()=>isi(0))}
+// Papan belajar yang dituju #belajar: yang tercatat di akun, lalu yang diingat peramban ini.
+async function papanDituju(){const l=LS.get("papan.belajar","");try{return await Promise.race([Penunjuk.ambil(),new Promise((_,g)=>setTimeout(()=>g(Error("lama")),6000))])||l}catch(e){console.warn(e);return l}}
 function terimaCentang(){const l=kirim;kirim=null;if(!l||!papanBelajar()||!P.edit)return;const u={},b={};let n=0,ada=0;
  for(const k of new Set(l)){const c=T.cards[k];if(!c||k=="petapmp"||k=="ujianpmp")continue;ada++;if(c.doneAt)continue;n++;u[`cards/${k}/doneAt`]=Date.now();b[`cards/${k}/doneAt`]=null;
   for(const o of X.of[k]||[]){const t=X.cols[o.b].find(x=>x.done);if(!t||T.cols[o.col].done)continue;catatAsal(u,k,o.id,o.col);b[`cards/${k}/lab/asal_${o.id}_${o.col}`]=null;u[`place/${o.id}/col`]=t.id;u[`place/${o.id}/pos`]=lastPos(X.in[t.id])+n;b[`place/${o.id}/col`]=o.col;b[`place/${o.id}/pos`]=o.pos}}
  if(n){upd(u);toast(`${n} langkah dari Belajar PMP ditandai selesai`,()=>upd(b))}else toast(ada?"Semua centang dari Belajar PMP sudah ada di papan":"Belum ada centang yang bisa disalin")}
 async function mulai(paksa){
- const B=location.hash.match(/^#belajar((?:\.[a-z0-9]{1,24})*)(?:~([a-z0-9-]*))?$/);if(B){if(B[2]!=null)kirim=B[2].split("-");const id=LS.get("papan.belajar","");if(/^[a-z0-9]{20}$/.test(id))return location.replace("#"+id+B[1])}
+ const B=location.hash.match(/^#belajar((?:\.[a-z0-9]{1,24})*)(?:~([a-z0-9-]*))?$/);if(B){if(B[2]!=null)kirim=B[2].split("-");const dari=location.hash;if(!T)app.innerHTML='<div class="mid" style="justify-items:center"><span class="spin" role="status" aria-label="Mencari papan"></span></div>';
+  const id=await papanDituju();if(location.hash!=dari)return;if(/^[a-z0-9]{20}$/.test(id))return location.replace("#"+id+B[1])}
  const[c,...p]=location.hash.slice(1).split(".");batal();
  if(!paksa&&store&&c==code&&T&&me){path=["root",...p.filter(x=>T.cards[x])];render();if(kirim)terimaCentang();return}
  clearTimeout(wt);store?.close();store=T=X=me=null;P=BEBAS;AK={};document.body.classList.remove("ro");code=c;path=["root"];q="";F={who:{},lab:{},due:{}};app.innerHTML="";if(dlg.open)dlg.close();
@@ -471,7 +476,7 @@ async function mulai(paksa){
   if(first){first=false;path=["root",...p.filter(x=>T.cards[x])];app.innerHTML="";if(P.uid&&P.edit)harian(s,t);
    const id=c=="demo"?"rina":P.uid?Object.keys(T.mem).find(x=>T.mem[x].u==P.uid):LS.get("papan.saya",{})[c];if(!P.edit)me={id:""};else if(id&&T.mem[id]){me={id};s.hadir(id)}else gabung()}
   if(c!="demo"){const l=LS.get("papan.ruang",[]),o=l.find(x=>x.id==c);if(!o||o.name!=T.meta.name||o.bg!=T.meta.bg)LS.set("papan.ruang",[{id:c,name:T.meta.name,bg:T.meta.bg},...l.filter(x=>x.id!=c)])}
-  if(me){if(baruBuka){baruBuka=false;if(P.edit)pindahLabel();if(c!="demo"&&papanBelajar())LS.set("papan.belajar",c);render();if(kirim)terimaCentang()}else render()}
+  if(me){if(baruBuka){baruBuka=false;if(P.edit)pindahLabel();if(c!="demo"&&papanBelajar()){LS.set("papan.belajar",c);if(P.uid)Penunjuk.simpan(c).catch(e=>console.warn(e))}render();if(kirim)terimaCentang()}else render()}
  },e=>{console.warn(e);clearTimeout(wt);if(store!==s)return;if(P.uid||Akun.pakai())return mulai(1);pesan("Papan belum bisa dibuka","Aturan penyimpanan menolak halaman ini. Muat ulang halamannya, atau periksa tautannya.",'<button class="btn p" data-a="demo">Buka mode coba</button>')},v=>{online=v;if(T&&me)setTimeout(()=>{if(store===s)render()},v?0:2500)});
 }
 let kemarin=day();setInterval(()=>{if(day()!=kemarin){kemarin=day();render()}},60000);
