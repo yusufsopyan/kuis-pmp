@@ -1,1 +1,1 @@
-window.KUIS_DB="https://kuis-pmp-5657e-default-rtdb.asia-southeast1.firebasedatabase.app";
+/* Kuis pindah ke kuis.yusufsopyan.id. Kode ruang di link lama ikut terbawa. */location.replace("https://kuis.yusufsopyan.id/"+location.pathname.replace(/index\.html$/,"").split("/").filter(Boolean).pop()+"/"+location.hash);
