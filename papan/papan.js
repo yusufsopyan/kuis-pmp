@@ -442,13 +442,14 @@ function gabung(){const m=Object.keys(T.mem).filter(x=>!P.uid||!T.mem[x].u);if(P
 function jadi(id,nm){const m=LS.get("papan.saya",{});m[code]=id;LS.set("papan.saya",m);if(nm)LS.set("papan.nama",nm);me={id};store.hadir(id);app.innerHTML="";render()}
 let wt,mentah;
 // Pintu dari halaman Belajar PMP: #belajar[.kartu...][~kode-kode] membuka papan belajar yang dikenal perangkat ini.
-// Papan belajar dikenali dari kartunya (petapmp dan ujianpmp). Kode setelah ~ adalah langkah yang sudah dicentang di halaman itu.
+// Papan belajar dikenali dari kartunya (petapmp dan ujianpmp). Kode setelah ~ adalah kartu yang sudah dicentang di halaman itu atau di widget HP.
+// Kartu peta dan hari ujian tidak ikut: hitungan mundur bergantung pada kartu hari ujian.
 let kirim=null;const papanBelajar=()=>!!(T?.cards.petapmp&&T.cards.ujianpmp);
 function belajarBaru(){beranda();const e=el(`<section class="bljr"><h2>Papan Belajar PMP</h2><p>Papan ini belum pernah dibuka di perangkat ini.</p><div id="bl-a"></div><p class="mut sm">Sudah membuatnya di perangkat lain? Tempel tautannya di bagian “Sudah punya tautan?” di bawah.</p></section>`);$(".home>div").prepend(e);
  const isi=u=>{const a=$("#bl-a");if(a)a.innerHTML=u?`<p>Pilih berkas <b>Papan Belajar PMP.json</b>. Kedua papan langsung dibuat dan hanya bisa dibuka oleh Anda.</p><button class="btn p lg" data-a="pulih">Pilih berkas</button>`:`<p>Masuk dulu, supaya papannya tersimpan sebagai milik Anda.</p>${TG}${WV}`};
  if(!Akun.pakai())return isi(1);Akun.siap().then(()=>isi(Akun.u),()=>isi(0))}
 function terimaCentang(){const l=kirim;kirim=null;if(!l||!papanBelajar()||!P.edit)return;const u={},b={};let n=0,ada=0;
- for(const k of new Set(l)){const c=T.cards[k];if(!c||k[0]!="s")continue;ada++;if(c.doneAt)continue;n++;u[`cards/${k}/doneAt`]=Date.now();b[`cards/${k}/doneAt`]=null;
+ for(const k of new Set(l)){const c=T.cards[k];if(!c||k=="petapmp"||k=="ujianpmp")continue;ada++;if(c.doneAt)continue;n++;u[`cards/${k}/doneAt`]=Date.now();b[`cards/${k}/doneAt`]=null;
   for(const o of X.of[k]||[]){const t=X.cols[o.b].find(x=>x.done);if(!t||T.cols[o.col].done)continue;catatAsal(u,k,o.id,o.col);b[`cards/${k}/lab/asal_${o.id}_${o.col}`]=null;u[`place/${o.id}/col`]=t.id;u[`place/${o.id}/pos`]=lastPos(X.in[t.id])+n;b[`place/${o.id}/col`]=o.col;b[`place/${o.id}/pos`]=o.pos}}
  if(n){upd(u);toast(`${n} langkah dari Belajar PMP ditandai selesai`,()=>upd(b))}else toast(ada?"Semua centang dari Belajar PMP sudah ada di papan":"Belum ada centang yang bisa disalin")}
 async function mulai(paksa){
