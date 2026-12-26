@@ -118,3 +118,5 @@ dialog{border:0;padding:0;border-radius:18px;width:min(720px,calc(100vw - 24px))
 @media(max-width:760px){.dash>.hero:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .bljr h3{margin:14px 0 4px;font-size:1rem}.bljr ol{margin:6px 0 12px;padding-left:20px;display:grid;gap:4px}.bljr #bl-a{display:grid;gap:8px;justify-items:start}
+.kc{display:grid;gap:8px;justify-items:start;margin-top:14px;padding-top:14px;border-top:1px solid #0002;text-align:left}
+.kc a.btn{text-decoration:none}.kc a.btn.p{color:#fff}

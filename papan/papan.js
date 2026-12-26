@@ -428,8 +428,12 @@ function gagalMasuk(e){console.warn(e);const c=e?.code||"";if(/closed-by-user|ca
 const akses=(u,t,b)=>store.ubahAkses(u).then(()=>toast(t,b&&(()=>akses(b,"Dikembalikan"))),e=>{console.warn(e);toast("Perubahan akses gagal disimpan")});
 const anggota=(id,v)=>upd({["mem/"+id]:{name:v,c:Object.keys(T.mem).length%8,at:Date.now(),...(P.uid?{u:P.uid}:{})}});
 const TG=`<button class="btn p" data-a="masukG">Masuk dengan Google</button>`,WV=/FBAN|FBAV|Instagram|Line\/|; wv\)/.test(navigator.userAgent)?`<p class="mut sm">Google tidak mengizinkan masuk dari dalam aplikasi chat. Buka tautan ini di Chrome atau Safari.</p>`:"";
+// Android: jendela di dalam aplikasi lain (misalnya yang dibuka widget Claude) bisa tidak menyimpan login. Tombol ini memindahkan halaman ke Chrome,
+// yang menyimpannya. Tujuan dibawa lewat ?ke= karena bagian # dipakai oleh tautan intent.
+const keChrome=()=>{if(!/Android/.test(navigator.userAgent))return"";const u=location.host+location.pathname+"?ke="+encodeURIComponent(location.hash.slice(1));
+ return`<div class="kc"><p><b>Dibuka dari widget?</b> Jendela dari widget tidak menyimpan login, jadi Google ditanyakan terus. Pindah ke Chrome dan masuk sekali saja di sana.</p><a class="btn p" href="intent://${h(u)}#Intent;scheme=https;package=com.android.chrome;end">Buka di Chrome</a><p class="mut sm">Kalau tidak berpindah, ketuk titik tiga di kanan atas, lalu pilih buka di Chrome atau di browser.</p></div>`};
 function layarIzin(z){const e=h(Akun.u?.email||""),ganti=`<p class="mut sm">Masuk sebagai ${e}. <button data-a="masukG" style="text-decoration:underline;min-height:32px">Ganti akun</button></p>`;
- z=="login"?pesan("Masuk untuk membuka papan","Papan ini hanya untuk orang yang diizinkan pemiliknya.",TG+WV):
+ z=="login"?pesan("Masuk untuk membuka papan","Papan ini hanya untuk orang yang diizinkan pemiliknya.",TG+WV+keChrome()):
  z=="tunggu"?pesan("Menunggu izin pemilik","Permintaan Anda sudah terkirim. Halaman ini terbuka sendiri begitu disetujui.",ganti):
  z=="kosong"?pesan("Papan ini belum punya pemilik","Kalau ini papan Anda, ambil sekarang supaya orang lain tidak bisa mengubahnya tanpa izin. Isinya tetap sama. Kalau bukan, periksa lagi tautannya.",`<button class="btn p" data-a="ambil">Jadikan saya pemilik</button>`+ganti):
  pesan("Anda belum punya izin","Minta izin ke pemilik papan ini. Pemilik akan memilih apakah Anda bisa mengubah atau hanya melihat.",`<button class="btn p" data-a="minta">Minta izin</button>`+ganti)}
@@ -449,7 +453,7 @@ let kirim=null;const papanBelajar=()=>!!(T?.cards.petapmp&&T.cards.ujianpmp);
 let tunggu;
 function belajarBaru(){beranda();clearInterval(tunggu);const e=el(`<section class="bljr"><h2>Papan Belajar PMP</h2><div id="bl-a"></div></section>`);$(".home>div").prepend(e);
  const file=`<p>Pilih berkas <b>Papan Belajar PMP.json</b>. Papannya langsung dibuat dan hanya bisa dibuka oleh Anda.</p><button class="btn" data-a="pulih">Pilih berkas</button>`;
- const isi=u=>{const a=$("#bl-a");if(!a)return;if(!u){a.innerHTML=`<p>Masuk dengan akun Google yang Anda pakai di papan. Cukup sekali di peramban ini.</p>${TG}${WV}`;return}
+ const isi=u=>{const a=$("#bl-a");if(!a)return;if(!u){a.innerHTML=`<p>Masuk dengan akun Google yang Anda pakai di papan.</p>${TG}${WV}${keChrome()}`;return}
   a.innerHTML=`<p>Anda sudah masuk sebagai <b>${h(u.email)}</b>, tetapi akun ini belum punya Papan Belajar PMP yang tercatat. Daftar di widget adalah salinan jadwal belajar, jadi tetap tampil walaupun papannya belum ada.</p>
 <h3>Papannya sudah ada di perangkat lain</h3><ol><li>Di perangkat itu, buka papannya dengan akun <b>${h(u.email)}</b>.</li><li>Tunggu pesan “Papan ini tercatat di akun Anda”. Kalau tidak muncul, muat ulang halamannya.</li><li>Papan terbuka sendiri di sini.</li></ol><button class="btn p" data-a="cariLagi">Cari lagi sekarang</button>
 <h3>Papannya belum pernah dibuat</h3>${file}`;
@@ -492,5 +496,8 @@ async function mulai(paksa){
 let kemarin=day();setInterval(()=>{if(day()!=kemarin){kemarin=day();render()}},60000);
 // Kartu yang waktu tundanya habis muncul lagi tanpa memuat ulang.
 setInterval(()=>{if(!T||!me||!X||X.bangun>Date.now())return;const l=Object.values(X.tidur).flat();index();render();const b=[...new Set(l)].filter(k=>X.of[k]);if(b.length)toast(b.length>1?`${b.length} kartu kembali dari tunda`:`${T.cards[b[0]].t} kembali dari tunda`)},5000);
-addEventListener("hashchange",()=>{if(dlg.open)dlg.close();if(drag)taruh(false);mulai()});mulai();setTimeout(catatLama,3000);
+addEventListener("hashchange",()=>{if(dlg.open)dlg.close();if(drag)taruh(false);mulai()});
+// ?ke=tujuan (dari tombol Buka di Chrome) dan ?ke=awal (dari ikon di layar utama) diubah menjadi # biasa.
+{const k=new URLSearchParams(location.search).get("ke");if(k!=null)history.replaceState(null,"",location.pathname+(k=="awal"?belajarDiSini()?"#belajar":"":/^[a-z0-9.~-]{1,1500}$/.test(k)?"#"+k:""))}
+mulai();setTimeout(catatLama,3000);
 }
