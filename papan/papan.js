@@ -120,7 +120,7 @@ const av=(id,on)=>{const m=T.mem[id];return m?`<span class="av${on?" on":""}" st
 const due=c=>{if(!c.due)return"";const n=day(),d=c.due,s=c.doneAt?"ok":d<n?"late":d<=day(2)?"soon":"";return`<span class="due ${s}">${i("jam")}${s=="late"?"Lewat ":""}${d==n?"Hari ini":d==day(1)?"Besok":tgl(d)}</span>`};
 const cover=(id,c)=>{const g=T.img[id];return typeof g=="string"&&g.startsWith("data:image/")?`<img src="${h(g)}" alt="">`:c.cov?coverSVG(c.cov):""};
 // Saringan tenggat. Kartu selesai tidak pernah dianggap lewat atau jatuh tempo.
-const TGT={lewat:["Lewat tenggat",c=>c.due&&c.due<day()],ini:["Hari ini",c=>c.due==day()],minggu:["7 hari ke depan",c=>c.due>day()&&c.due<=day(7)],tanpa:["Tanpa tenggat",c=>!c.due]};
+const TGT={lewat:["Lewat tenggat",c=>c.due&&c.due<day()],ini:["Hari ini",c=>c.due==day()],besok:["Besok",c=>c.due==day(1)],minggu:["7 hari ke depan",c=>c.due>day()&&c.due<=day(7)],tanpa:["Tanpa tenggat",c=>!c.due]};
 const kena=(c,x)=>!c.doneAt&&!!TGT[x][1](c),adaF=()=>Object.values(F).reduce((n,o)=>n+Object.keys(o).length,0);
 function cocok(id){const d=Object.keys(F.due);if(d.length&&!d.some(x=>kena(T.cards[id],x)))return false;return cocok1(id)}
 function cocok1(id){const c=T.cards[id],w=Object.keys(F.who),l=Object.keys(F.lab);if(q&&!(c.t+" "+(c.d||"")).toLowerCase().includes(q.toLowerCase()))return false;return(!w.length||w.some(x=>c.who?.[x]))&&(!l.length||l.some(x=>samaLab(c,x).length))}
