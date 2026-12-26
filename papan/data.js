@@ -31,9 +31,9 @@ const Penunjuk={
  async kode(){const b=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("papan-belajar:"+Akun.u.uid)));return[...b.slice(0,20)].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("")},
  async ambil(){if(!Akun.pakai())return"";await Akun.siap();if(!Akun.u)return"";
   try{const c=await baca(`ruang/${await this.kode()}/labs/belajar`);return/^[a-z0-9]{20}$/.test(c)?c:""}catch(e){if(tolak(e))return"";throw e}},
- async simpan(c){const u=Akun.u;if(!u||await this.ambil()==c)return;const k=await this.kode(),r=p=>sambung().ref(p);
+ async simpan(c){const u=Akun.u;if(!u||await this.ambil()==c)return false;const k=await this.kode(),r=p=>sambung().ref(p);
   if(!await baca(`akses/${k}/pemilik/u`))await r(`akses/${k}/pemilik`).set({u:u.uid,n:(u.displayName||u.email||"").slice(0,60),em:u.email||""});
-  await r(`ruang/${k}/meta`).set({name:"Penunjuk papan belajar",bg:"sawah",at:Date.now()});await r(`ruang/${k}/labs/belajar`).set(c)}
+  await r(`ruang/${k}/meta`).set({name:"Penunjuk papan belajar",bg:"sawah",at:Date.now()});await r(`ruang/${k}/labs/belajar`).set(c);return true}
 };
 // Peran di sebuah ruang: "lama" (aturan lama, tanpa login), "login", "kosong" (belum ada pemilik), "tolak", atau o/e/v.
 async function izin(c){

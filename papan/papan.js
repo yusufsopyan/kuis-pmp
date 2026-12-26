@@ -446,12 +446,22 @@ let wt,mentah;
 // Papan belajar dikenali dari kartunya (petapmp dan ujianpmp). Kode setelah ~ adalah kartu yang sudah dicentang di halaman itu atau di widget HP.
 // Kartu peta dan hari ujian tidak ikut: hitungan mundur bergantung pada kartu hari ujian.
 let kirim=null;const papanBelajar=()=>!!(T?.cards.petapmp&&T.cards.ujianpmp);
-function belajarBaru(){beranda();const e=el(`<section class="bljr"><h2>Papan Belajar PMP</h2><div id="bl-a"></div></section>`);$(".home>div").prepend(e);
- const file=`<p>Pilih berkas <b>Papan Belajar PMP.json</b>. Kedua papan langsung dibuat dan hanya bisa dibuka oleh Anda.</p><button class="btn" data-a="pulih">Pilih berkas</button>`;
- const isi=u=>{const a=$("#bl-a");if(a)a.innerHTML=u?`<p>Akun <b>${h(u.email)}</b> belum punya papan yang dikenali. Buka papannya sekali di perangkat tempat Anda biasa memakainya, dengan akun yang sama. Setelah itu papan langsung terbuka di sini.</p><button class="btn p lg" data-a="cariLagi">Coba lagi</button><p class="mut sm">Bisa juga dengan menempel tautan papannya di bagian “Sudah punya tautan?” di bawah.</p><details><summary>Belum pernah membuat papannya</summary>${file}</details>`:`<p>Masuk dengan akun Google yang Anda pakai di papan. Papan Anda langsung terbuka, cukup sekali di peramban ini.</p>${TG}${WV}`};
+let tunggu;
+function belajarBaru(){beranda();clearInterval(tunggu);const e=el(`<section class="bljr"><h2>Papan Belajar PMP</h2><div id="bl-a"></div></section>`);$(".home>div").prepend(e);
+ const file=`<p>Pilih berkas <b>Papan Belajar PMP.json</b>. Papannya langsung dibuat dan hanya bisa dibuka oleh Anda.</p><button class="btn" data-a="pulih">Pilih berkas</button>`;
+ const isi=u=>{const a=$("#bl-a");if(!a)return;if(!u){a.innerHTML=`<p>Masuk dengan akun Google yang Anda pakai di papan. Cukup sekali di peramban ini.</p>${TG}${WV}`;return}
+  a.innerHTML=`<p>Anda sudah masuk sebagai <b>${h(u.email)}</b>, tetapi akun ini belum punya Papan Belajar PMP yang tercatat. Daftar di widget adalah salinan jadwal belajar, jadi tetap tampil walaupun papannya belum ada.</p>
+<h3>Papannya sudah ada di perangkat lain</h3><ol><li>Di perangkat itu, buka papannya dengan akun <b>${h(u.email)}</b>.</li><li>Tunggu pesan “Papan ini tercatat di akun Anda”. Kalau tidak muncul, muat ulang halamannya.</li><li>Papan terbuka sendiri di sini.</li></ol><button class="btn p" data-a="cariLagi">Cari lagi sekarang</button>
+<h3>Papannya belum pernah dibuat</h3>${file}`;
+  let n=0;tunggu=setInterval(async()=>{if(!$("#bl-a")||++n>120)return clearInterval(tunggu);if(document.hidden)return;try{if(await Penunjuk.ambil()&&$("#bl-a")){clearInterval(tunggu);mulai(1)}}catch{}},5000)};
  if(!Akun.pakai()){$("#bl-a").innerHTML=file;return}Akun.siap().then(()=>isi(Akun.u),()=>isi(0))}
 // Papan belajar yang dituju #belajar: yang tercatat di akun, lalu yang diingat peramban ini.
-async function papanDituju(){const l=LS.get("papan.belajar","");try{return await Promise.race([Penunjuk.ambil(),new Promise((_,g)=>setTimeout(()=>g(Error("lama")),6000))])||l}catch(e){console.warn(e);return l}}
+const belajarDiSini=()=>LS.get("papan.belajar","")||LS.get("papan.ruang",[]).find(x=>x.name=="Perjalanan ke lulus PMP")?.id||"";
+async function papanDituju(){const l=belajarDiSini();try{return await Promise.race([Penunjuk.ambil(),new Promise((_,g)=>setTimeout(()=>g(Error("lama")),6000))])||l}catch(e){console.warn(e);return l}}
+// diam: jangan menimpa pesan centang yang punya tombol Batalkan.
+const catatPapan=(c,diam)=>Penunjuk.simpan(c).then(x=>{if(x&&!diam)toast("Papan ini tercatat di akun Anda. Tautan di widget dan di Belajar PMP kini langsung membukanya.")}).catch(e=>console.warn(e));
+// Papan belajar yang sudah lama dikenal peramban ini dicatat begitu halaman mana pun di sini dibuka, asal akunnya memang punya akses.
+async function catatLama(){const l=belajarDiSini();if(!Akun.pakai()||!/^[a-z0-9]{20}$/.test(l))return;try{await Akun.siap();if(Akun.u&&!await Penunjuk.ambil()&&/^[oev]$/.test(await izin(l)))await catatPapan(l)}catch(e){console.warn(e)}}
 function terimaCentang(){const l=kirim;kirim=null;if(!l||!papanBelajar()||!P.edit)return;const u={},b={};let n=0,ada=0;
  for(const k of new Set(l)){const c=T.cards[k];if(!c||k=="petapmp"||k=="ujianpmp")continue;ada++;if(c.doneAt)continue;n++;u[`cards/${k}/doneAt`]=Date.now();b[`cards/${k}/doneAt`]=null;
   for(const o of X.of[k]||[]){const t=X.cols[o.b].find(x=>x.done);if(!t||T.cols[o.col].done)continue;catatAsal(u,k,o.id,o.col);b[`cards/${k}/lab/asal_${o.id}_${o.col}`]=null;u[`place/${o.id}/col`]=t.id;u[`place/${o.id}/pos`]=lastPos(X.in[t.id])+n;b[`place/${o.id}/col`]=o.col;b[`place/${o.id}/pos`]=o.pos}}
@@ -476,11 +486,11 @@ async function mulai(paksa){
   if(first){first=false;path=["root",...p.filter(x=>T.cards[x])];app.innerHTML="";if(P.uid&&P.edit)harian(s,t);
    const id=c=="demo"?"rina":P.uid?Object.keys(T.mem).find(x=>T.mem[x].u==P.uid):LS.get("papan.saya",{})[c];if(!P.edit)me={id:""};else if(id&&T.mem[id]){me={id};s.hadir(id)}else gabung()}
   if(c!="demo"){const l=LS.get("papan.ruang",[]),o=l.find(x=>x.id==c);if(!o||o.name!=T.meta.name||o.bg!=T.meta.bg)LS.set("papan.ruang",[{id:c,name:T.meta.name,bg:T.meta.bg},...l.filter(x=>x.id!=c)])}
-  if(me){if(baruBuka){baruBuka=false;if(P.edit)pindahLabel();if(c!="demo"&&papanBelajar()){LS.set("papan.belajar",c);if(P.uid)Penunjuk.simpan(c).catch(e=>console.warn(e))}render();if(kirim)terimaCentang()}else render()}
+  if(me){if(baruBuka){baruBuka=false;if(P.edit)pindahLabel();if(c!="demo"&&papanBelajar()){LS.set("papan.belajar",c);if(P.uid)catatPapan(c,!!kirim)}render();if(kirim)terimaCentang()}else render()}
  },e=>{console.warn(e);clearTimeout(wt);if(store!==s)return;if(P.uid||Akun.pakai())return mulai(1);pesan("Papan belum bisa dibuka","Aturan penyimpanan menolak halaman ini. Muat ulang halamannya, atau periksa tautannya.",'<button class="btn p" data-a="demo">Buka mode coba</button>')},v=>{online=v;if(T&&me)setTimeout(()=>{if(store===s)render()},v?0:2500)});
 }
 let kemarin=day();setInterval(()=>{if(day()!=kemarin){kemarin=day();render()}},60000);
 // Kartu yang waktu tundanya habis muncul lagi tanpa memuat ulang.
 setInterval(()=>{if(!T||!me||!X||X.bangun>Date.now())return;const l=Object.values(X.tidur).flat();index();render();const b=[...new Set(l)].filter(k=>X.of[k]);if(b.length)toast(b.length>1?`${b.length} kartu kembali dari tunda`:`${T.cards[b[0]].t} kembali dari tunda`)},5000);
-addEventListener("hashchange",()=>{if(dlg.open)dlg.close();if(drag)taruh(false);mulai()});mulai();
+addEventListener("hashchange",()=>{if(dlg.open)dlg.close();if(drag)taruh(false);mulai()});mulai();setTimeout(catatLama,3000);
 }

@@ -116,3 +116,5 @@ dialog{border:0;padding:0;border-radius:18px;width:min(720px,calc(100vw - 24px))
 .bljr{background:#fff;color:#1c2430;border-radius:14px;padding:18px 20px;margin-bottom:26px;display:grid;gap:10px;justify-items:start}.bljr h2{margin:0}
 .dash>.hero:has(>:nth-child(5)){grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr))}
 @media(max-width:760px){.dash>.hero:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.bljr h3{margin:14px 0 4px;font-size:1rem}.bljr ol{margin:6px 0 12px;padding-left:20px;display:grid;gap:4px}.bljr #bl-a{display:grid;gap:8px;justify-items:start}
