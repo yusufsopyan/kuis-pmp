@@ -1,4 +1,1 @@
-window.PAPAN_DB="https://kuis-pmp-5657e-default-rtdb.asia-southeast1.firebasedatabase.app";
-// Login Google (Firebase > Project settings > Your apps). Nilai ini memang untuk umum; yang menjaga data adalah Rules.
-// null = login mati.
-window.PAPAN_AUTH??={apiKey:"AIzaSyAhbx3mpWJZJYBHZeYdRHZReJy-049uqMw",authDomain:"kuis-pmp-5657e.firebaseapp.com"};
+/* Papan pindah ke papan.yusufsopyan.id. Tautan papan dan daftar papan di peramban ini ikut terbawa. */(()=>{let h=location.hash;try{const g=k=>JSON.parse(localStorage.getItem("papan."+k)),d={ruang:g("ruang"),saya:g("saya"),belajar:g("belajar"),nama:g("nama")};if(d.ruang&&!localStorage.getItem("papan.pindah")){h=(h||"#")+"!pindah="+encodeURIComponent(JSON.stringify(d));localStorage.setItem("papan.pindah","1")}}catch(e){}location.replace("https://papan.yusufsopyan.id/"+location.search+h)})();
